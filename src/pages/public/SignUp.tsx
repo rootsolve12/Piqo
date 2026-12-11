@@ -15,6 +15,8 @@ const schema = z.object({
   fullName: z.string().trim().min(2, 'Enter your full name').max(120),
   email: z.email('Enter a valid email'),
   password: z.string().min(8, 'Use at least 8 characters'),
+  terms: z.boolean().refine((v) => v, 'Accept the Terms and Privacy policy to continue'),
+  age: z.boolean().refine((v) => v, 'Confirm that you are 16 or older'),
 })
 type Values = z.infer<typeof schema>
 
@@ -30,7 +32,10 @@ export function SignUp() {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { full_name: fullName }, emailRedirectTo: `${window.location.origin}/onboarding` },
+      options: {
+        data: { full_name: fullName, terms_accepted: 'true', age_confirmed: 'true' },
+        emailRedirectTo: `${window.location.origin}/onboarding`,
+      },
     })
     if (error) {
       toast.error(error.message)
@@ -86,6 +91,28 @@ export function SignUp() {
           />
           <FieldError message={errors.password?.message} />
         </div>
+        <div className="flex flex-col gap-2 text-sm">
+          <label className="flex items-start gap-2">
+            <input type="checkbox" className="mt-0.5 size-4 accent-[var(--primary)]" aria-invalid={!!errors.terms} {...register('terms')} />
+            <span>
+              I accept the{' '}
+              <Link to="/terms" className="underline">
+                Terms
+              </Link>{' '}
+              and the{' '}
+              <Link to="/privacy" className="underline">
+                Privacy policy
+              </Link>
+              .
+            </span>
+          </label>
+          <FieldError message={errors.terms?.message} />
+          <label className="flex items-start gap-2">
+            <input type="checkbox" className="mt-0.5 size-4 accent-[var(--primary)]" aria-invalid={!!errors.age} {...register('age')} />
+            <span>I am 16 years old or older.</span>
+          </label>
+          <FieldError message={errors.age?.message} />
+        </div>
         <Button type="submit" disabled={isSubmitting} className="w-full">
           {isSubmitting ? 'Creating account…' : 'Create account'}
         </Button>
@@ -95,17 +122,6 @@ export function SignUp() {
         <Link to="/sign-in" className="font-medium text-primary hover:underline">
           Sign in
         </Link>
-      </p>
-      <p className="mt-2 text-center text-xs text-muted-foreground">
-        By creating an account you accept the{' '}
-        <Link to="/terms" className="underline">
-          Terms
-        </Link>{' '}
-        and{' '}
-        <Link to="/privacy" className="underline">
-          Privacy policy
-        </Link>
-        .
       </p>
     </AuthLayout>
   )

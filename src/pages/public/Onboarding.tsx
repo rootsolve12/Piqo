@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { useAuth } from '@/auth/useAuth'
@@ -16,6 +16,7 @@ const NOT_LISTED = 'not-listed'
 const schema = z.object({
   fullName: z.string().trim().min(2, 'Enter your full name').max(120),
   collegeId: z.string().min(1, 'Choose your college, or pick “My college isn’t listed”'),
+  consent: z.boolean().refine((v) => v, 'Accept the Terms and Privacy policy, and confirm you are 16 or older'),
 })
 type Values = z.infer<typeof schema>
 
@@ -38,10 +39,19 @@ export function Onboarding() {
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
-    values: { fullName: profile?.full_name ?? '', collegeId: profile?.college_id ?? '' },
+    values: {
+      fullName: profile?.full_name ?? '',
+      collegeId: profile?.college_id ?? '',
+      consent: Boolean(profile?.terms_accepted_at && profile?.age_confirmed_at),
+    },
   })
 
   const onSubmit = async ({ fullName, collegeId }: Values) => {
+    const consented = await supabase.rpc('accept_terms')
+    if (consented.error) {
+      toast.error(consented.error.message)
+      return
+    }
     const { data, error } = await supabase
       .from('profiles')
       .update({
@@ -90,6 +100,25 @@ export function Onboarding() {
             You can only set this once. If your college isn’t on Orin yet, you can ask to represent it later.
           </p>
         </div>
+        {!(profile?.terms_accepted_at && profile?.age_confirmed_at) && (
+          <div className="flex flex-col gap-1.5 text-sm">
+            <label className="flex items-start gap-2">
+              <input type="checkbox" className="mt-0.5 size-4 accent-[var(--primary)]" aria-invalid={!!errors.consent} {...register('consent')} />
+              <span>
+                I accept the{' '}
+                <Link to="/terms" className="underline">
+                  Terms
+                </Link>{' '}
+                and{' '}
+                <Link to="/privacy" className="underline">
+                  Privacy policy
+                </Link>
+                , and I am 16 or older.
+              </span>
+            </label>
+            <FieldError message={errors.consent?.message} />
+          </div>
+        )}
         <Button type="submit" disabled={isSubmitting} className="mt-2 w-full">
           {isSubmitting ? 'Saving…' : 'Continue'}
         </Button>

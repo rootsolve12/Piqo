@@ -93,6 +93,12 @@ export function AppShell({
 
   return (
     <div data-shell={shell} className="min-h-screen bg-background text-foreground">
+      <a
+        href="#main"
+        className="sr-only z-50 rounded-md bg-surface px-3 py-2 text-sm font-medium text-primary-text focus:not-sr-only focus:fixed focus:left-3 focus:top-3"
+      >
+        Skip to content
+      </a>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-border bg-sidebar px-3 py-3.5 lg:flex">
         <div className="flex items-center gap-2.5 px-2 pt-1.5 pb-3.5">
           <Link to="/" aria-label="Orin home">
@@ -150,7 +156,7 @@ export function AppShell({
         </div>
       )}
 
-      <main className="lg:pl-[248px]">
+      <main id="main" tabIndex={-1} className="outline-none lg:pl-[248px]">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
           <CrumbContext.Provider value={setPageTitle}>
             <OfflineBanner />

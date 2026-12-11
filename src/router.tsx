@@ -1,4 +1,4 @@
-import { Privacy, Terms } from '@/pages/public/Legal'
+import { Contact, Cookies, Privacy, Refunds, Terms } from '@/pages/public/Legal'
 import { createBrowserRouter } from 'react-router'
 import { RedirectIfSignedIn, RequireOnboarding, RequireRole } from '@/auth/guards'
 import { BrowseShell } from '@/layouts/BrowseShell'
@@ -35,6 +35,7 @@ import { EventDetail } from '@/pages/student/EventDetail'
 import { Inbox } from '@/pages/student/Inbox'
 import { Journey } from '@/pages/student/Journey'
 import { NotificationSettings } from '@/pages/student/NotificationSettings'
+import { PrivacySettings } from '@/pages/student/PrivacySettings'
 import { RegisterPage } from '@/pages/student/RegisterPage'
 import { Saved } from '@/pages/student/Saved'
 import { Explore, ExploreSearch } from '@/pages/student/Explore'
@@ -88,6 +89,9 @@ export const router = createBrowserRouter([
   { path: '/', element: <Landing /> },
   { path: '/terms', element: <Terms /> },
   { path: '/privacy', element: <Privacy /> },
+  { path: '/cookies', element: <Cookies /> },
+  { path: '/refunds', element: <Refunds /> },
+  { path: '/contact', element: <Contact /> },
   {
     element: <RedirectIfSignedIn />,
     children: [
@@ -162,6 +166,7 @@ export const router = createBrowserRouter([
           { path: '/journey', element: <Journey /> },
           { path: '/inbox', element: <Inbox /> },
           { path: '/settings/notifications', element: <NotificationSettings /> },
+          { path: '/settings/privacy', element: <PrivacySettings /> },
           { path: '/certificates', element: <Certificates /> },
           { path: '/certificates/:code', element: <CertificateDetail /> },
           { path: '/profile', element: <ProfilePage /> },
