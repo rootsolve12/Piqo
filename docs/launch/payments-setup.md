@@ -19,3 +19,15 @@ Razorpay has no setup or monthly fee. It keeps a small percentage of each paymen
 - Who receives the money. Today all payments go to one Razorpay account (yours). Paying each college directly needs Razorpay Route and each college's KYC.
 - Whether Orin keeps a fee. None is added today.
 - A lawyer or accountant should review the money flow, refunds and tax (GST) before live payments.
+
+## Showcase run in test mode (no real money)
+Use Razorpay **Test mode** keys. Razorpay's checkout shows a "Test Mode" label, so nobody mistakes it for a real charge.
+
+1. Sign in as an organizer. Create an event, set **Entry** to Paid with a fee (for example ₹100), and publish it.
+2. Sign in as a student (a different account). Open the event. The fee shows on the event page and the register page.
+3. Register. The page shows "Pay ₹100 to complete your registration".
+4. Press Pay. In Razorpay's test window, choose Card and use the test card `4111 1111 1111 1111`, any future expiry, any 3 digit CVV, and any one time code. For UPI, use the test address `success@razorpay`. To see a failure, use `failure@razorpay`.
+5. After a few seconds the page shows "Paid". The organizer's Registrations tab shows the payment as Paid, and the organizer can now approve the registration.
+6. As the organizer, also try "Mark paid" on a second student (cash case) and "Mark refunded".
+
+If the payment window opens but the status never changes to Paid, the webhook is not reaching the server. Check the webhook address and that `RAZORPAY_WEBHOOK_SECRET` matches Razorpay's webhook secret.
