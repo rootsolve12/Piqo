@@ -24,6 +24,10 @@ import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material3.Button
@@ -130,6 +134,8 @@ fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
     }
 }
 
+private data class Dest(val id: Int, val label: String, val icon: ImageVector)
+
 @Composable
 fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onJudge: (String, String) -> Unit, onSignOut: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
@@ -141,17 +147,40 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
         collegeAdmin = runCatching { api.isCollegeAdmin() }.getOrDefault(false)
         judge = runCatching { api.judging().isNotEmpty() }.getOrDefault(false)
     }
+    // Tab ids are stable; the list is what the signed-in role can use.
+    val dests = buildList {
+        add(Dest(0, "Explore", Icons.Default.Explore))
+        add(Dest(1, "My events", Icons.Default.ConfirmationNumber))
+        add(Dest(2, "Alerts", Icons.Default.Notifications))
+        add(Dest(3, "Wallet", Icons.Default.WorkspacePremium))
+        add(Dest(7, "Community", Icons.Default.Groups))
+        if (organizer) add(Dest(4, "Scan", Icons.Default.QrCodeScanner))
+        if (judge) add(Dest(5, "Judge", Icons.Default.Gavel))
+        if (collegeAdmin) add(Dest(6, "Approve", Icons.Default.VerifiedUser))
+    }
+    var moreOpen by remember { mutableStateOf(false) }
     Scaffold(
         bottomBar = {
             NavigationBar {
-                NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(Icons.Default.Explore, null) }, label = { Text("Explore") })
-                NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Default.ConfirmationNumber, null) }, label = { Text("My events") })
-                NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Icon(Icons.Default.Notifications, null) }, label = { Text("Alerts") })
-                NavigationBarItem(selected = tab == 3, onClick = { tab = 3 }, icon = { Icon(Icons.Default.WorkspacePremium, null) }, label = { Text("Wallet") })
-                if (organizer) NavigationBarItem(selected = tab == 4, onClick = { tab = 4 }, icon = { Icon(Icons.Default.QrCodeScanner, null) }, label = { Text("Scan") })
-                if (judge) NavigationBarItem(selected = tab == 5, onClick = { tab = 5 }, icon = { Icon(Icons.Default.Gavel, null) }, label = { Text("Judge") })
-                if (collegeAdmin) NavigationBarItem(selected = tab == 6, onClick = { tab = 6 }, icon = { Icon(Icons.Default.VerifiedUser, null) }, label = { Text("Approve") })
-                NavigationBarItem(selected = tab == 7, onClick = { tab = 7 }, icon = { Icon(Icons.Default.Groups, null) }, label = { Text("Community") })
+                val overflow = dests.size > 5
+                val shown = if (overflow) dests.take(4) else dests
+                shown.forEach { d ->
+                    NavigationBarItem(selected = tab == d.id, onClick = { tab = d.id }, icon = { Icon(d.icon, null) }, label = { Text(d.label) })
+                }
+                if (overflow) {
+                    val rest = dests.drop(4)
+                    NavigationBarItem(
+                        selected = rest.any { it.id == tab },
+                        onClick = { moreOpen = true },
+                        icon = { Icon(Icons.Default.MoreHoriz, null) },
+                        label = { Text("More") },
+                    )
+                    DropdownMenu(expanded = moreOpen, onDismissRequest = { moreOpen = false }) {
+                        rest.forEach { d ->
+                            DropdownMenuItem(text = { Text(d.label) }, leadingIcon = { Icon(d.icon, null) }, onClick = { tab = d.id; moreOpen = false })
+                        }
+                    }
+                }
             }
         },
     ) { pad ->
