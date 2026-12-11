@@ -82,9 +82,6 @@ export const PROOF = [
   },
 ]
 
-export const PLACEHOLDER_PROOF = '{{testimonial}}'
-export const PLACEHOLDER_PERSON = '{{person name}}, {{role}}, {{college}}'
-
 export const FAQ = [
   {
     q: 'Who is Orin for?',
