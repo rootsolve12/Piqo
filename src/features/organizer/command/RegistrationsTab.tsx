@@ -20,11 +20,11 @@ const LABEL: Record<RegistrationStatus, string> = {
   withdrawn: 'Withdrawn',
 }
 const TONE: Record<RegistrationStatus, string> = {
-  pending: 'bg-amber-50 text-amber-800',
-  approved: 'bg-green-50 text-green-700',
-  waitlisted: 'bg-orange-50 text-orange-700',
-  rejected: 'bg-red-50 text-red-700',
-  withdrawn: 'bg-slate-100 text-slate-500',
+  pending: 'bg-warning-soft text-warning',
+  approved: 'bg-success-soft text-success',
+  waitlisted: 'bg-warning-soft text-warning',
+  rejected: 'bg-danger-soft text-danger',
+  withdrawn: 'bg-surface-3 text-muted-foreground',
 }
 
 export function RegistrationsTab({ event }: { event: OrinEvent }) {

@@ -58,7 +58,7 @@ export function OrganizerOverview() {
               <li key={n.key}>
                 <Link to={n.to} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm hover:bg-surface-muted">
                   <span className="flex items-center gap-2">
-                    <span className={`size-2 shrink-0 rounded-full ${n.tone === 'action' ? 'bg-primary' : 'bg-slate-400'}`} />
+                    <span className={`size-2 shrink-0 rounded-full ${n.tone === 'action' ? 'bg-primary' : 'bg-muted-foreground'}`} />
                     {n.text}
                   </span>
                   <ArrowRight className="size-4 shrink-0 text-muted-foreground" />

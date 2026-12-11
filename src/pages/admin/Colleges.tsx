@@ -82,7 +82,7 @@ export function Colleges() {
               <span
                 className={cn(
                   'rounded-full px-2 py-0.5 text-xs font-medium',
-                  c.status === 'active' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800',
+                  c.status === 'active' ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger',
                 )}
               >
                 {c.status === 'active' ? 'Active' : 'Suspended'}

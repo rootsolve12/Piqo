@@ -68,7 +68,7 @@ function Review({ event, rounds }: { event: OrinEvent; rounds: Round[] }) {
           const ok = filled(s.key, event, rounds)
           return (
             <li key={s.key} className="flex items-center gap-2">
-              {ok ? <Check className="size-4 text-green-600" /> : <CircleDashed className="size-4 text-muted-foreground" />}
+              {ok ? <Check className="size-4 text-success" /> : <CircleDashed className="size-4 text-muted-foreground" />}
               <span className={ok ? '' : 'text-muted-foreground'}>
                 {s.label}
                 {!ok && (s.optional ? ' (skipped)' : ' (needed)')}
@@ -154,7 +154,7 @@ export function EventWizard() {
                     <span
                       className={cn(
                         'flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px]',
-                        filled(s.key, e, rounds.data) ? 'border-green-600 bg-green-600 text-white' : 'border-border',
+                        filled(s.key, e, rounds.data) ? 'border-success bg-success text-white' : 'border-border',
                       )}
                     >
                       {filled(s.key, e, rounds.data) ? <Check className="size-3" /> : i + 1}

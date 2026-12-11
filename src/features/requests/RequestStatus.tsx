@@ -3,9 +3,9 @@ import { relative } from '@/lib/dates'
 import type { RequestStatus as Status } from '@/lib/database.types'
 
 const META: Record<Status, { icon: typeof Clock; label: string; tone: string }> = {
-  pending: { icon: Clock, label: 'Waiting for review', tone: 'border-amber-200 bg-amber-50 text-amber-800' },
-  approved: { icon: CheckCircle2, label: 'Approved', tone: 'border-green-200 bg-green-50 text-green-800' },
-  rejected: { icon: XCircle, label: 'Not approved', tone: 'border-red-200 bg-red-50 text-red-800' },
+  pending: { icon: Clock, label: 'Waiting for review', tone: 'border-warning/40 bg-warning-soft text-warning' },
+  approved: { icon: CheckCircle2, label: 'Approved', tone: 'border-success/40 bg-success-soft text-success' },
+  rejected: { icon: XCircle, label: 'Not approved', tone: 'border-danger/40 bg-danger-soft text-danger' },
 }
 
 export function RequestStatus({ status, createdAt, note }: { status: Status; createdAt: string; note: string | null }) {

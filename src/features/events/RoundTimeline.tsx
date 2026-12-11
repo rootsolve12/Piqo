@@ -21,7 +21,7 @@ export function RoundTimeline({ rounds }: { rounds: Round[] | undefined }) {
               aria-hidden
               className={cn(
                 'absolute top-0.5 -left-[33px] flex size-6 items-center justify-center rounded-full border-2 bg-surface text-xs font-semibold',
-                state === 'done' && 'border-green-600 text-green-700',
+                state === 'done' && 'border-success text-success',
                 state === 'live' && 'border-primary bg-primary text-primary-foreground',
                 state === 'upcoming' && 'border-border text-muted-foreground',
               )}

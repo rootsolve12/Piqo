@@ -202,9 +202,9 @@ function RoundReview({ round, earlierRounds }: { round: Round; earlierRounds: st
             header: 'Result',
             cell: (r) =>
               r.outcome === 'advanced' ? (
-                <span className="text-green-700">Advanced</span>
+                <span className="text-success">Advanced</span>
               ) : r.outcome === 'eliminated' ? (
-                <span className="text-red-700">Out</span>
+                <span className="text-danger">Out</span>
               ) : (
                 '–'
               ),

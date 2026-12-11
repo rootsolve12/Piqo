@@ -147,7 +147,7 @@ export function Workspace() {
               <h2 className="flex items-center gap-2 font-semibold">
                 <QrCode className="size-4" aria-hidden /> Check-in pass
               </h2>
-              <div className="rounded-lg bg-white p-3">
+              <div className="rounded-lg bg-surface p-3">
                 <QRCodeSVG value={`orin:checkin:${reg.id}`} size={168} level="M" aria-label="Check-in QR code" />
               </div>
               <p className="text-sm font-medium">{profile?.full_name}</p>

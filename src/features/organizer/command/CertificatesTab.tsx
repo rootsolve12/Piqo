@@ -34,7 +34,7 @@ export function CertificatesTab({ event }: { event: OrinEvent }) {
   return (
     <div className="flex flex-col gap-6">
       {!done && (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+        <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning">
           Most events issue certificates after they’re marked completed. You can still issue them now.
         </p>
       )}
@@ -81,7 +81,7 @@ export function CertificatesTab({ event }: { event: OrinEvent }) {
                 />
                 {r.name}
                 {r.teamName && <span className="text-muted-foreground">· {r.teamName}</span>}
-                {issued(r.user_id, 'winner') && <span className="ml-auto text-xs text-green-700">Issued</span>}
+                {issued(r.user_id, 'winner') && <span className="ml-auto text-xs text-success">Issued</span>}
               </label>
             </li>
           ))}

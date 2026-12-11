@@ -11,7 +11,7 @@ import type { AchievementKind, AchievementStatus } from '@/lib/database.types'
 import { formatDate } from '@/lib/dates'
 
 const STATUS: Record<AchievementStatus, { label: string; icon: typeof Clock; tone: string }> = {
-  pending: { label: 'Waiting for verification', icon: Clock, tone: 'text-amber-800' },
+  pending: { label: 'Waiting for verification', icon: Clock, tone: 'text-warning' },
   verified: { label: 'Verified by your college', icon: CheckCircle2, tone: 'text-success' },
   rejected: { label: 'Not verified', icon: XCircle, tone: 'text-danger' },
 }
