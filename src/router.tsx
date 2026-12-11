@@ -57,6 +57,7 @@ import { CollegeDepartments } from '@/pages/college/CollegeDepartments'
 import { CollegeAchievements } from '@/pages/college/CollegeAchievements'
 import { Achievements } from '@/pages/student/Achievements'
 import { CollegeReports } from '@/pages/college/CollegeReports'
+import { SystemHealth } from '@/pages/admin/SystemHealth'
 import { CollegeSettings } from '@/pages/college/CollegeSettings'
 import { Users } from '@/pages/admin/Users'
 import { PlatformAnalytics } from '@/pages/admin/PlatformAnalytics'
@@ -214,6 +215,7 @@ export const router = createBrowserRouter([
           { path: '/admin/moderation', element: <Moderation /> },
           { path: '/admin/audit-log', element: <AuditLog /> },
           { path: '/admin/users', element: <Users /> },
+          { path: '/admin/health', element: <SystemHealth /> },
           { path: '/admin/platform', element: <PlatformControls /> },
           { path: '/admin/analytics', element: <PlatformAnalytics /> },
           { path: '/admin/support', element: <SupportDesk staff /> },

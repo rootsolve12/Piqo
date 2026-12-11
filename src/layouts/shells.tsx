@@ -1,6 +1,7 @@
 import { useFeature } from '@/features/platform/api'
 import { useMyJudging } from '@/features/evaluate/api'
 import {
+  Activity,
   Award,
   Bookmark,
   Inbox,
@@ -224,6 +225,7 @@ export function SuperAdminShell() {
           items: [
             { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
             { to: '/admin/platform', label: 'Platform controls', icon: ToggleRight },
+            { to: '/admin/health', label: 'System health', icon: Activity },
             { to: '/admin/support', label: 'Support', icon: LifeBuoy },
           ],
         },

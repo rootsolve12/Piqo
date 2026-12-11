@@ -323,6 +323,7 @@ export type Database = {
       track_event_view: Fn<{ p_event: string }, undefined>
       my_feedback: Fn<{ p_registration: string }, RoundFeedback[]>
       review_achievement: Fn<{ p_id: string; p_approve: boolean; p_note?: string | null }, undefined>
+      admin_system_health: Fn<Record<string, never>, SystemHealth>
       platform_status: Fn<Record<string, never>, PlatformStatus>
       admin_set_maintenance: Fn<{ p_on: boolean; p_message?: string }, undefined>
       admin_set_flag: Fn<{ p_flag: PlatformFlag; p_enabled: boolean }, undefined>
@@ -637,6 +638,23 @@ export type Achievement = {
   reviewed_at: string | null
   review_note: string | null
   created_at: string
+}
+export type SystemHealth = {
+  database_mb: number
+  notifications_24h: number
+  notifications_unread: number
+  audit_24h: number
+  events_awaiting_approval: number
+  oldest_approval_hours: number | null
+  organizer_requests_pending: number
+  college_requests_pending: number
+  open_flags: number
+  open_tickets: number
+  reminders_sent_24h: number
+  last_reminder_at: string | null
+  reminder_job_scheduled: boolean
+  reminder_job_last_status: string | null
+  reminder_job_last_run: string | null
 }
 export type PlatformFlag = 'circles' | 'careers'
 export type PlatformStatus = { maintenance: boolean; maintenance_message: string; flags: Record<PlatformFlag, boolean> }

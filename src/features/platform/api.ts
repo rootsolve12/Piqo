@@ -75,3 +75,16 @@ export function useSetSuspended() {
     onError: (e: Error) => toast.error(e.message),
   })
 }
+
+/** Live health numbers for the super admin. Refreshed every 30 seconds while the page is open. */
+export function useSystemHealth() {
+  return useQuery({
+    queryKey: ['admin', 'system-health'],
+    refetchInterval: 30_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('admin_system_health')
+      if (error) throw error
+      return data
+    },
+  })
+}
