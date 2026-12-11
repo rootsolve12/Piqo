@@ -18,6 +18,8 @@ import app.orin.ui.EventDetailScreen
 import app.orin.ui.HomeScreen
 import app.orin.ui.OrinTheme
 import app.orin.ui.SignInScreen
+import app.orin.ui.ReviewQueueScreen
+import app.orin.ui.ReviewScreen
 import app.orin.ui.TicketScreen
 import app.orin.ui.WorkspaceScreen
 
@@ -46,6 +48,7 @@ fun OrinApp(api: OrinApi) {
                 onEvent = { nav.navigate("event/$it") },
                 onTicket = { id, title -> nav.navigate("ticket/$id/${android.net.Uri.encode(title)}") },
                 onWorkspace = { e, r, t -> nav.navigate("workspace/$e/$r/${android.net.Uri.encode(t)}") },
+                onJudge = { e, t -> nav.navigate("judge/$e/${android.net.Uri.encode(t)}") },
                 onSignOut = {
                     api.signOut()
                     signedIn = false
@@ -59,6 +62,19 @@ fun OrinApp(api: OrinApi) {
         composable("workspace/{event}/{reg}/{title}") {
             val a = it.arguments!!
             WorkspaceScreen(api, a.getString("event")!!, a.getString("reg")!!, a.getString("title").orEmpty(), onBack = { nav.popBackStack() })
+        }
+        composable("judge/{event}/{title}") {
+            val a = it.arguments!!
+            val eventId = a.getString("event")!!
+            ReviewQueueScreen(
+                api, eventId, a.getString("title").orEmpty(),
+                onOpen = { r -> nav.navigate("review/${r.submissionId}/${r.roundId}/${android.net.Uri.encode(r.label)}") },
+                onBack = { nav.popBackStack() },
+            )
+        }
+        composable("review/{sub}/{round}/{label}") {
+            val a = it.arguments!!
+            ReviewScreen(api, a.getString("sub")!!, a.getString("round")!!, a.getString("label").orEmpty(), onBack = { nav.popBackStack() })
         }
         composable("ticket/{id}/{title}") {
             TicketScreen(it.arguments!!.getString("id")!!, it.arguments!!.getString("title").orEmpty(), onBack = { nav.popBackStack() })

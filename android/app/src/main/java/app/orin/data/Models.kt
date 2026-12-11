@@ -134,3 +134,42 @@ data class CheckInResult(
     @SerialName("team_name") val teamName: String? = null,
     val already: Boolean = false,
 )
+
+@Serializable
+data class JudgeAssignment(
+    @SerialName("event_id") val eventId: String,
+    val status: String,
+    val events: EventRef? = null,
+)
+
+@Serializable
+data class RespondInviteBody(@SerialName("p_event") val event: String, @SerialName("p_accept") val accept: Boolean)
+
+@Serializable
+data class QueueBody(@SerialName("p_event") val event: String)
+
+@Serializable
+data class QueueRow(
+    @SerialName("submission_id") val submissionId: String,
+    @SerialName("round_id") val roundId: String,
+    @SerialName("round_name") val roundName: String,
+    val label: String,
+    val status: String,
+    @SerialName("my_total") val myTotal: Double? = null,
+)
+
+@Serializable
+data class RubricItem(val name: String, val max: Double)
+
+@Serializable
+data class RubricRow(val rubric: List<RubricItem> = emptyList())
+
+@Serializable
+data class SubmissionBody(val content: String? = null)
+
+@Serializable
+data class EvaluationBody(
+    @SerialName("p_submission") val submission: String,
+    @SerialName("p_criteria") val criteria: Map<String, Double>,
+    @SerialName("p_comment") val comment: String? = null,
+)

@@ -199,4 +199,37 @@ class OrinApi(context: Context) {
         val text = call { request("$base/rest/v1/rpc/check_in", json.encodeToString(CheckInBody.serializer(), CheckInBody(registrationId))) }
         return json.decodeFromString(ListSerializer(CheckInResult.serializer()), text).first()
     }
+
+    suspend fun judging(): List<JudgeAssignment> {
+        val uid = userId ?: return emptyList()
+        val text = call {
+            request(rest("event_judges", "select" to "event_id,status,events(title,starts_at,venue)", "user_id" to "eq.$uid", "status" to "neq.declined"))
+        }
+        return json.decodeFromString(ListSerializer(JudgeAssignment.serializer()), text)
+    }
+
+    suspend fun respondInvite(eventId: String, accept: Boolean) {
+        call { request("$base/rest/v1/rpc/respond_judge_invite", json.encodeToString(RespondInviteBody.serializer(), RespondInviteBody(eventId, accept))) }
+    }
+
+    suspend fun judgeQueue(eventId: String): List<QueueRow> {
+        val text = call { request("$base/rest/v1/rpc/judge_queue", json.encodeToString(QueueBody.serializer(), QueueBody(eventId))) }
+        return json.decodeFromString(ListSerializer(QueueRow.serializer()), text)
+    }
+
+    suspend fun rubric(roundId: String): List<RubricItem> {
+        val text = call { request(rest("rounds", "select" to "rubric", "id" to "eq.$roundId")) }
+        return json.decodeFromString(ListSerializer(RubricRow.serializer()), text).firstOrNull()?.rubric.orEmpty()
+    }
+
+    suspend fun submissionContent(id: String): String? {
+        val text = call { request(rest("submissions", "select" to "content", "id" to "eq.$id")) }
+        return json.decodeFromString(ListSerializer(SubmissionBody.serializer()), text).firstOrNull()?.content
+    }
+
+    suspend fun submitEvaluation(submissionId: String, criteria: Map<String, Double>, comment: String) {
+        call {
+            request("$base/rest/v1/rpc/submit_evaluation", json.encodeToString(EvaluationBody.serializer(), EvaluationBody(submissionId, criteria, comment.ifBlank { null })))
+        }
+    }
 }

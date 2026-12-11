@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material3.Button
@@ -127,10 +128,14 @@ fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
 }
 
 @Composable
-fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onSignOut: () -> Unit) {
+fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onJudge: (String, String) -> Unit, onSignOut: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
     var organizer by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { organizer = runCatching { api.isOrganizer() }.getOrDefault(false) }
+    var judge by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        organizer = runCatching { api.isOrganizer() }.getOrDefault(false)
+        judge = runCatching { api.judging().isNotEmpty() }.getOrDefault(false)
+    }
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -139,6 +144,7 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
                 NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Icon(Icons.Default.Notifications, null) }, label = { Text("Alerts") })
                 NavigationBarItem(selected = tab == 3, onClick = { tab = 3 }, icon = { Icon(Icons.Default.WorkspacePremium, null) }, label = { Text("Wallet") })
                 if (organizer) NavigationBarItem(selected = tab == 4, onClick = { tab = 4 }, icon = { Icon(Icons.Default.QrCodeScanner, null) }, label = { Text("Scan") })
+                if (judge) NavigationBarItem(selected = tab == 5, onClick = { tab = 5 }, icon = { Icon(Icons.Default.Gavel, null) }, label = { Text("Judge") })
             }
         },
     ) { pad ->
@@ -148,7 +154,8 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
                 1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onSignOut)
                 2 -> AlertsTab(api)
                 3 -> WalletTab(api)
-                else -> ScanTab(api)
+                4 -> ScanTab(api)
+                else -> JudgeTab(api, onJudge)
             }
         }
     }
