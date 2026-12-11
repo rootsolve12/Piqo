@@ -45,7 +45,7 @@ The work was built as a chain of 44 small pull requests, each based on the one b
 - Scheduled report exports. Saved reports exist, but nothing is sent automatically.
 - Verified achievements are not shown on the public portfolio yet
 - Maintenance mode and feature flags are enforced in the web app only. Android does not read them.
-- Android: file uploads, team workspace details, Google sign-in
+- Google sign-in on Android (needs credentials)
 - Terms and Privacy text is placeholder and needs legal review
 - The six judging rubric factors are still the atlas defaults and need your confirmation
 
@@ -55,3 +55,9 @@ The work was built as a chain of 44 small pull requests, each based on the one b
 - Pages: /terms, /privacy, /cookies, /refunds, /contact. Contact details come from `VITE_OPERATOR_NAME`, `VITE_OPERATOR_ADDRESS`, `VITE_CONTACT_EMAIL`; nothing is invented. All text is draft until a lawyer reviews it.
 - Accessibility: three failing contrast pairs fixed, skip-to-content link added.
 - Five launch documents in `docs/launch/`.
+
+## One-time codes (OTP)
+- Forgot password is also by code on web (/forgot-password) and Android: email, code, then a new password.
+- Web sign-up asks for the emailed code to finish creating the account; sign-in has "Email me a code instead". Android sign-in has the same. Codes are verified by Supabase Auth (`verifyOtp`, `/auth/v1/verify`).
+- Needs dashboard settings, see `docs/launch/supabase-dashboard-setup.md`. Until the email templates include the code, emails still carry only a link.
+- The web build is connected to the live project through `.env.production`; Android through `android/gradle.properties`. Both hold only the public (publishable) key.

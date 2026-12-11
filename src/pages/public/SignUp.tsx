@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { MailCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router'
@@ -10,6 +9,7 @@ import { FieldError, Input, Label } from '@/components/ui/input'
 import { signInWithGoogle } from '@/auth/oauth'
 import { supabase } from '@/lib/supabase'
 import { AuthLayout, GoogleIcon } from './AuthLayout'
+import { OtpForm } from './OtpForm'
 
 const schema = z.object({
   fullName: z.string().trim().min(2, 'Enter your full name').max(120),
@@ -47,16 +47,8 @@ export function SignUp() {
 
   if (sentTo) {
     return (
-      <AuthLayout title="Check your inbox" subtitle={`We sent a confirmation link to ${sentTo}.`}>
-        <div className="flex flex-col items-center gap-4 text-center">
-          <span className="flex size-12 items-center justify-center rounded-full bg-primary-soft text-primary">
-            <MailCheck className="size-6" aria-hidden />
-          </span>
-          <p className="text-sm text-muted-foreground">Open the link to finish setting up your Orin account.</p>
-          <Button variant="secondary" asChild>
-            <Link to="/sign-in">Back to sign in</Link>
-          </Button>
-        </div>
+      <AuthLayout title="Check your email" subtitle="Enter the code we sent to finish creating your account.">
+        <OtpForm email={sentTo} kind="signup" onBack={() => setSentTo(null)} />
       </AuthLayout>
     )
   }

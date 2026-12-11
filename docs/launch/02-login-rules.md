@@ -3,7 +3,7 @@
 Who gets in, how, and what each person can see. Version 1, 2026-12-11.
 
 ## 2.1 Who signs in
-Four roles, one login each: **student**, **organizer**, **college admin**, **super admin**. Judges are students or organizers assigned to an event. Sign in with email and password, or with Google (needs Google credentials set up in Supabase; Open).
+Four roles, one login each: **student**, **organizer**, **college admin**, **super admin**. Judges are students or organizers assigned to an event. Sign in with email and password, with a one-time code emailed to them, or with Google (needs Google credentials set up in Supabase; Open).
 
 ## 2.2 How long they stay signed in
 Supabase issues a short-lived access token that refreshes itself while the person keeps using Orin. Signing out ends it. The app has no separate idle timer. **Open:** if you want "signed out after 30 minutes of no activity", it must be added and the Supabase session settings changed; today it does not do that.

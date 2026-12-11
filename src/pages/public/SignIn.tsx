@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase'
 import { signInWithGoogle } from '@/auth/oauth'
 import { SESSION_EXPIRED } from '@/auth/AuthProvider'
 import { AuthLayout, GoogleIcon } from './AuthLayout'
+import { OtpForm } from './OtpForm'
 
 const schema = z.object({
   email: z.email('Enter a valid email'),
@@ -23,16 +24,35 @@ export function SignIn() {
     sessionStorage.removeItem(SESSION_EXPIRED)
     return was
   })
+  const [otpEmail, setOtpEmail] = useState<string | null>(null)
   const {
     register,
     handleSubmit,
+    getValues,
+    trigger,
     formState: { errors, isSubmitting },
   } = useForm<Values>({ resolver: zodResolver(schema) })
+
+  const emailMeCode = async () => {
+    if (!(await trigger('email'))) return
+    const email = getValues('email')
+    const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
+    if (error) toast.error(error.message)
+    else setOtpEmail(email)
+  }
 
   const onSubmit = async (values: Values) => {
     const { error } = await supabase.auth.signInWithPassword(values)
     if (error) toast.error(error.message)
     // On success the auth listener redirects to the right home page.
+  }
+
+  if (otpEmail) {
+    return (
+      <AuthLayout title="Check your email" subtitle="Enter the code we sent to sign in.">
+        <OtpForm email={otpEmail} kind="email" onBack={() => setOtpEmail(null)} />
+      </AuthLayout>
+    )
   }
 
   return (
@@ -64,9 +84,15 @@ export function SignIn() {
             {...register('password')}
           />
           <FieldError message={errors.password?.message} />
+          <Link to="/forgot-password" className="self-end text-sm text-primary hover:underline">
+            Forgot password?
+          </Link>
         </div>
         <Button type="submit" disabled={isSubmitting} className="w-full">
           {isSubmitting ? 'Signing in…' : 'Sign in'}
+        </Button>
+        <Button type="button" variant="secondary" className="w-full" onClick={() => void emailMeCode()}>
+          Email me a code instead
         </Button>
       </form>
       <p className="mt-6 text-center text-sm text-muted-foreground">
