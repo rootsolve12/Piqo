@@ -4,7 +4,7 @@
  * Orin design tokens, taken from the ORIN UI Atlas (v1.0). One component library, three shells:
  *   [data-shell='student']  light, iris accent (students and organizers)
  *   [data-shell='college']  light, teal accent (institution admins)
- *   [data-shell='admin']    dark control panel, amber accent (platform admins)
+ *   [data-shell='admin']    dark control panel, same teal accent as college (platform admins)
  */
 :root,
 [data-shell='student'] {
@@ -63,6 +63,17 @@
 }
 
 [data-shell='college'] {
+  --background: #f7f9fa;
+  --surface-muted: #f0f4f5;
+  --surface-3: #e6ecee;
+  --sunken: #eef2f3;
+  --border: #dbe3e6;
+  --border-strong: #c0cbd0;
+  --divider: #e6ecee;
+  --foreground: #10191c;
+  --text-2: #3f4e54;
+  --muted-foreground: #5f6f76;
+  --sidebar-foreground: #3f4e54;
   --primary: #0a7d70;
   --primary-hover: #0a6e63;
   --primary-soft: #e5f7f3;
@@ -152,18 +163,18 @@
   --foreground: #edecf3;
   --text-2: #b3b0c2;
   --muted-foreground: #86829a;
-  --primary: #e8a33b;
-  --primary-hover: #f0b654;
-  --primary-soft: #2a2012;
-  --primary-soft-2: #3a2c15;
-  --primary-text: #f0b654;
-  --primary-foreground: #16130b;
+  --primary: #2fc2ae;
+  --primary-hover: #5fd8c6;
+  --primary-soft: #0e2b28;
+  --primary-soft-2: #14403a;
+  --primary-text: #5fd8c6;
+  --primary-foreground: #06201c;
   --accent: #2fc2ae;
   --accent-soft: #0e2b28;
   --accent-text: #5fd8c6;
   --sidebar: #14131b;
   --sidebar-foreground: #b3b0c2;
-  --ring: rgba(232, 163, 59, 0.35);
+  --ring: rgba(47, 194, 174, 0.4);
   --success: #4ade80;
   --success-soft: #11291b;
   --warning: #f0b654;
