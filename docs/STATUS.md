@@ -61,3 +61,9 @@ The work was built as a chain of 44 small pull requests, each based on the one b
 - Web sign-up asks for the emailed code to finish creating the account; sign-in has "Email me a code instead". Android sign-in has the same. Codes are verified by Supabase Auth (`verifyOtp`, `/auth/v1/verify`).
 - Needs dashboard settings, see `docs/launch/supabase-dashboard-setup.md`. Until the email templates include the code, emails still carry only a link.
 - The web app is connected to the live project through the committed `.env` (used by `npm run dev` and `npm run build`; a local `.env.local` overrides it); Android through `android/gradle.properties`. Both hold only the public (publishable) key.
+
+## Hosting on GitHub Pages
+- `.github/workflows/pages.yml` builds with `VITE_BASE=/Piqo/` and deploys `dist` on every push to main. The site address is `https://rootsolve12.github.io/Piqo/`.
+- Pages has no "send every address to index.html" option, so the workflow copies `index.html` to `404.html`, which does the same job.
+- Links that include the site address (certificate verify, portfolio, sign-up and Google redirects) go through `src/lib/appUrl.ts` so they keep the `/Piqo/` folder.
+- Checked locally: built with the sub-folder, served with the same 404 fallback, and /sign-in, /forgot-password, /sign-up and /privacy all load, including on a direct address.
