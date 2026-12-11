@@ -140,6 +140,11 @@ export function RegisterPage() {
                 Open event workspace <ArrowRight />
               </Link>
             </Button>
+            {reg.team_id && (
+              <Button asChild variant="secondary">
+                <Link to={`/teams/${reg.team_id}`}>Team space</Link>
+              </Button>
+            )}
             <Button asChild variant="secondary">
               <Link to={`/events/${e.id}`}>Back to event</Link>
             </Button>

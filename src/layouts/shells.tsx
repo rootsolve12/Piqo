@@ -36,7 +36,10 @@ const discoverNav: NavSection = {
 
 const myWorkNav: NavSection = {
   title: 'My work',
-  items: [{ to: '/journey', label: 'My Journey', icon: Route }],
+  items: [
+    { to: '/journey', label: 'My Journey', icon: Route },
+    { to: '/teams', label: 'Teams', icon: Users },
+  ],
 }
 
 function communityNav(unread: number): NavSection {

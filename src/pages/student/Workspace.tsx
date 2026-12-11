@@ -157,6 +157,9 @@ export function Workspace() {
             <Card className="flex flex-col gap-3 p-5">
               <h2 className="font-semibold">Your team</h2>
               <TeamCode teamId={reg.team_id} />
+              <Button asChild variant="secondary" size="sm">
+                <Link to={`/teams/${reg.team_id}`}>Open team space: chat, tasks, files</Link>
+              </Button>
             </Card>
           )}
         </aside>

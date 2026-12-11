@@ -32,8 +32,46 @@ export const TABLES = {
     ev('e5', 'Data Dash', 'published', 9, { category: 'Competition', mode: 'online', rewards: [{ title: 'Winner', amount: '₹60,000' }], summary: 'Python and SQL analytics sprint' }),
     ev('e6', 'Quantum Computing Workshop', 'published', 5, { category: 'Workshop', mode: 'online', team_max: 1, team_min: 1 }),
   ],
+  teams: [{ id: 't1', event_id: 'e1', name: 'Byte Me', join_code: 'K7Q2M9XA', leader_id: USER, created_at: iso(-9) }],
+  team_members: [USER, 'p2', 'p3', 'p4'].map((u, i) => ({ team_id: 't1', user_id: u, joined_at: iso(-9 + i) })),
+  team_channels: [
+    { id: 'ch1', team_id: 't1', name: 'general', created_by: USER, created_at: iso(-9) },
+    { id: 'ch2', team_id: 't1', name: 'round-2', created_by: USER, created_at: iso(-5) },
+    { id: 'ch3', team_id: 't1', name: 'hardware', created_by: 'p3', created_at: iso(-4) },
+  ],
+  team_messages: [
+    { id: 'm1', team_id: 't1', channel_id: 'ch1', author_id: 'p3', body: 'Calibration finished on all 6 sensors. Drift is under 2% now.', file_id: null, created_at: iso(-0.3) },
+    { id: 'm2', team_id: 't1', channel_id: 'ch1', author_id: 'p2', body: "Nice. I'll re-record the demo segment with the live dashboard.", file_id: null, created_at: iso(-0.29) },
+    { id: 'm3', team_id: 't1', channel_id: 'ch1', author_id: USER, body: 'I pushed the anomaly model v0.4.2. Kabir, can you write the architecture note tonight? Template is in Files.', file_id: 'f3', created_at: iso(-0.25) },
+    { id: 'm4', team_id: 't1', channel_id: 'ch1', author_id: 'p4', body: 'Deck v2 is up. I added the cost slide: ₹900 per node.', file_id: null, created_at: iso(-0.2) },
+  ],
+  team_tasks: [
+    ['k1', 'Architecture note', 'todo', 'high', 'p3', 2],
+    ['k2', 'Final review by lead', 'todo', 'high', USER, 2],
+    ['k3', 'Order spare sensors', 'todo', 'low', 'p3', 7],
+    ['k4', 'Re-record demo with live dashboard', 'in_progress', 'medium', 'p2', 1],
+    ['k5', 'Edge-case tests for anomaly model', 'in_progress', 'medium', USER, 1],
+    ['k6', 'Pitch deck v2', 'review', 'medium', 'p4', 2],
+    ['k7', 'Repository cleanup', 'done', 'medium', USER, null],
+    ['k8', 'Sensor calibration', 'done', 'medium', 'p3', null],
+  ].map(([id, title, status, priority, assignee_id, due]) => ({
+    id, team_id: 't1', title, notes: null, status, priority, assignee_id, due_on: due === null ? null : iso(due).slice(0, 10),
+    created_by: USER, created_at: iso(-5), updated_at: iso(-1),
+  })),
+  team_files: [
+    { id: 'f1', team_id: 't1', folder: 'round-2', name: 'demo-v3.mp4', path: 't1/a-demo-v3.mp4', size_bytes: 184 * 1024 * 1024, mime: 'video/mp4', task_id: null, uploaded_by: 'p2', created_at: iso(-0.1) },
+    { id: 'f2', team_id: 't1', folder: 'round-2', name: 'FloodLine-pitch-v2.pdf', path: 't1/b-pitch.pdf', size_bytes: 6.2 * 1024 * 1024, mime: 'application/pdf', task_id: 'k6', uploaded_by: 'p4', created_at: iso(-0.2) },
+    { id: 'f3', team_id: 't1', folder: null, name: 'architecture-note-template.md', path: 't1/c-arch.md', size_bytes: 4096, mime: 'text/markdown', task_id: 'k1', uploaded_by: USER, created_at: iso(-1) },
+    { id: 'f4', team_id: 't1', folder: 'hardware', name: 'sensor-calibration.csv', path: 't1/d-cal.csv', size_bytes: 1.1 * 1024 * 1024, mime: 'text/csv', task_id: null, uploaded_by: 'p3', created_at: iso(-3) },
+  ],
+  team_activity: [
+    { id: 4, team_id: 't1', actor_id: 'p2', kind: 'file_uploaded', subject: 'demo-v3.mp4', created_at: iso(-0.1) },
+    { id: 3, team_id: 't1', actor_id: 'p4', kind: 'task_done', subject: 'Pitch deck v1', created_at: iso(-0.2) },
+    { id: 2, team_id: 't1', actor_id: 'p3', kind: 'task_created', subject: 'Order spare sensors', created_at: iso(-1) },
+    { id: 1, team_id: 't1', actor_id: 'p4', kind: 'joined', subject: 'the team', created_at: iso(-6) },
+  ],
   registrations: [
-    { id: 'r1', event_id: 'e1', user_id: USER, team_id: null, status: 'approved', answers: {}, checked_in_at: null, created_at: iso(-9), updated_at: iso(-9) },
+    { id: 'r1', event_id: 'e1', user_id: USER, team_id: 't1', status: 'approved', answers: {}, checked_in_at: null, created_at: iso(-9), updated_at: iso(-9) },
     { id: 'r2', event_id: 'e2', user_id: USER, team_id: null, status: 'pending', answers: {}, checked_in_at: null, created_at: iso(-3), updated_at: iso(-3) },
   ],
   notifications: [
@@ -94,3 +132,7 @@ export const RPC = {
     event_ids: ['e1', 'e2', 'e3', 'e4'], events_hosted: 4, participants: 1284, certificates_issued: 612,
   },
 }
+
+export const PEOPLE = [
+  ['p2', 'Aarav Shah'], ['p3', 'Kabir Menon'], ['p4', 'Riya Desai'],
+].map(([id, full_name]) => ({ ...profile('student'), id, full_name, headline: null }))

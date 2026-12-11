@@ -267,6 +267,11 @@ export type Database = {
       rounds: Table<Round, 'event_id' | 'name' | 'position'>
       teams: Table<Team, 'event_id' | 'name' | 'leader_id'>
       team_members: Table<TeamMember, 'team_id' | 'user_id'>
+      team_channels: Table<TeamChannel, 'team_id' | 'name' | 'created_by'>
+      team_messages: Table<TeamMessage, 'team_id' | 'channel_id' | 'body'>
+      team_tasks: Table<TeamTask, 'team_id' | 'title'>
+      team_files: Table<TeamFile, 'team_id' | 'name' | 'path'>
+      team_activity: Table<TeamActivity>
       registrations: Table<Registration, 'event_id' | 'user_id'>
       watchlist: Table<WatchlistItem, 'user_id' | 'event_id'>
       recently_viewed: Table<RecentlyViewed, 'user_id' | 'event_id'>
@@ -412,4 +417,55 @@ export type PublicPortfolio = {
   stats: { events: number; podiums: number; certificates: number; skills: number }
   events: PortfolioEvent[]
   certificates: { title: string; kind: CertificateKind; event_title: string; code: string }[]
+}
+
+export type TaskStatus = 'todo' | 'in_progress' | 'review' | 'done'
+export type TaskPriority = 'low' | 'medium' | 'high'
+
+export type TeamChannel = { id: string; team_id: string; name: string; created_by: string | null; created_at: string }
+
+export type TeamMessage = {
+  id: string
+  team_id: string
+  channel_id: string
+  author_id: string
+  body: string
+  file_id: string | null
+  created_at: string
+}
+
+export type TeamTask = {
+  id: string
+  team_id: string
+  title: string
+  notes: string | null
+  status: TaskStatus
+  priority: TaskPriority
+  assignee_id: string | null
+  due_on: string | null
+  created_by: string
+  created_at: string
+  updated_at: string
+}
+
+export type TeamFile = {
+  id: string
+  team_id: string
+  folder: string | null
+  name: string
+  path: string
+  size_bytes: number
+  mime: string | null
+  task_id: string | null
+  uploaded_by: string
+  created_at: string
+}
+
+export type TeamActivity = {
+  id: number
+  team_id: string
+  actor_id: string | null
+  kind: 'joined' | 'task_created' | 'task_done' | 'file_uploaded'
+  subject: string
+  created_at: string
 }

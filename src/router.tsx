@@ -38,6 +38,12 @@ import { Explore, ExploreSearch } from '@/pages/student/Explore'
 import { OrganizerProfile } from '@/pages/student/OrganizerProfile'
 import { CertificateDetail } from '@/pages/student/CertificateDetail'
 import { PortfolioEditor } from '@/pages/student/PortfolioEditor'
+import { TeamChat } from '@/pages/student/teams/TeamChat'
+import { TeamFiles } from '@/pages/student/teams/TeamFiles'
+import { TeamLayout } from '@/pages/student/teams/TeamLayout'
+import { TeamOverview } from '@/pages/student/teams/TeamOverview'
+import { TeamTasks } from '@/pages/student/teams/TeamTasks'
+import { Teams } from '@/pages/student/teams/Teams'
 import { PortfolioPage } from '@/pages/student/PortfolioPage'
 import { PeopleRedirect, PublicPortfolio } from '@/pages/public/PublicPortfolio'
 import { RepresentCollege } from '@/pages/student/RepresentCollege'
@@ -77,6 +83,17 @@ export const router = createBrowserRouter([
           { path: '/events/:eventId/workspace', element: <Workspace /> },
           { path: '/events/:eventId/register', element: <RegisterPage /> },
           { path: '/calendar', element: <CalendarPage /> },
+          { path: '/teams', element: <Teams /> },
+          {
+            path: '/teams/:teamId',
+            element: <TeamLayout />,
+            children: [
+              { index: true, element: <TeamOverview /> },
+              { path: 'chat', element: <TeamChat /> },
+              { path: 'tasks', element: <TeamTasks /> },
+              { path: 'files', element: <TeamFiles /> },
+            ],
+          },
           { path: '/saved', element: <Saved /> },
           { path: '/compare', element: <Compare /> },
           { path: '/journey', element: <Journey /> },
