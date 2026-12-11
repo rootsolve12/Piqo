@@ -2,7 +2,7 @@
 
 ## How the work is stacked
 
-Every pull request is based on the one before it. Merge them in order, oldest first, or merge the top one into `main` after reviewing the chain.
+The work was built as a chain of 44 small pull requests, each based on the one before it, so each can be reviewed alone. The `release-candidate` branch is the whole chain plus the two side branches (#31 impact report and #39 circle upvotes) merged in, and its pull request into `main` is the one to merge. Merging it supersedes the chain, so close the small pull requests afterwards.
 
 | Range | What it covers |
 | --- | --- |
@@ -21,6 +21,8 @@ Every pull request is based on the one before it. Merge them in order, oldest fi
 | #40 | Academic achievements |
 | #41 | Report builder |
 | #42 | System health |
+| #43 | Verified achievements on portfolios (migration 27) |
+| #44 | Android: maintenance mode, suspension and feature flags |
 
 ## Set up
 
