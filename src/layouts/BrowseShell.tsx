@@ -1,6 +1,7 @@
 import { Link, Outlet } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { Logo } from '@/components/Logo'
+import { OfflineBanner } from '@/components/OfflineBanner'
 import { Button } from '@/components/ui/button'
 import { StudentShell } from './shells'
 
@@ -33,6 +34,7 @@ export function BrowseShell() {
         </div>
       </header>
       <main className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 lg:py-8">
+        <OfflineBanner />
         <Outlet />
       </main>
     </div>

@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { FieldError, Input, Label } from '@/components/ui/input'
 import { supabase } from '@/lib/supabase'
 import { signInWithGoogle } from '@/auth/oauth'
+import { SESSION_EXPIRED } from '@/auth/AuthProvider'
 import { AuthLayout, GoogleIcon } from './AuthLayout'
 
 const schema = z.object({
@@ -16,6 +18,11 @@ const schema = z.object({
 type Values = z.infer<typeof schema>
 
 export function SignIn() {
+  const [expired] = useState(() => {
+    const was = sessionStorage.getItem(SESSION_EXPIRED) === '1'
+    sessionStorage.removeItem(SESSION_EXPIRED)
+    return was
+  })
   const {
     register,
     handleSubmit,
@@ -30,6 +37,11 @@ export function SignIn() {
 
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to see your events and rounds.">
+      {expired && (
+        <p role="status" className="mb-4 rounded-lg bg-warning-soft p-3 text-sm text-warning">
+          Your session ended, so we signed you out to keep your account safe. Sign in again to pick up where you left off.
+        </p>
+      )}
       <Button variant="secondary" className="w-full" onClick={() => void signInWithGoogle()}>
         <GoogleIcon /> Continue with Google
       </Button>

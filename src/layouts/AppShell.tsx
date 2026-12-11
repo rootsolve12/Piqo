@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { Logo } from '@/components/Logo'
+import { OfflineBanner } from '@/components/OfflineBanner'
 import { Button } from '@/components/ui/button'
 import { useNotificationsRealtime } from '@/features/notifications/api'
 import { NotificationsDrawer } from '@/features/notifications/NotificationsDrawer'
@@ -152,6 +153,7 @@ export function AppShell({
       <main className="lg:pl-[248px]">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
           <CrumbContext.Provider value={setPageTitle}>
+            <OfflineBanner />
             <Outlet />
           </CrumbContext.Provider>
         </div>

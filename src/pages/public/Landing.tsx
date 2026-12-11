@@ -81,7 +81,9 @@ export function Landing() {
       </main>
 
       <footer className="border-t border-border py-6 text-center text-xs text-muted-foreground">
-        © {YEAR} Orin
+        © {YEAR} Orin ·{' '}
+        <Link to="/terms" className="hover:underline">Terms</Link> ·{' '}
+        <Link to="/privacy" className="hover:underline">Privacy</Link>
       </footer>
     </div>
   )

@@ -96,6 +96,17 @@ export function SignUp() {
           Sign in
         </Link>
       </p>
+      <p className="mt-2 text-center text-xs text-muted-foreground">
+        By creating an account you accept the{' '}
+        <Link to="/terms" className="underline">
+          Terms
+        </Link>{' '}
+        and{' '}
+        <Link to="/privacy" className="underline">
+          Privacy policy
+        </Link>
+        .
+      </p>
     </AuthLayout>
   )
 }

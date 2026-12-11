@@ -1,3 +1,4 @@
+import { Privacy, Terms } from '@/pages/public/Legal'
 import { createBrowserRouter } from 'react-router'
 import { RedirectIfSignedIn, RequireOnboarding, RequireRole } from '@/auth/guards'
 import { BrowseShell } from '@/layouts/BrowseShell'
@@ -77,6 +78,8 @@ import { StudentHome } from '@/pages/student/StudentHome'
 
 export const router = createBrowserRouter([
   { path: '/', element: <Landing /> },
+  { path: '/terms', element: <Terms /> },
+  { path: '/privacy', element: <Privacy /> },
   {
     element: <RedirectIfSignedIn />,
     children: [

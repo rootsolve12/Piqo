@@ -1,5 +1,6 @@
 import { ImagePlus } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useBlocker } from 'react-router'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
@@ -63,6 +64,18 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const save = useSaveEvent()
+  const [baseline] = useState(() => JSON.stringify(initial(event)))
+  const [saved, setSaved] = useState(false)
+  const savedRef = useRef(false)
+  const current = JSON.stringify(v)
+  const dirty = !saved && current !== baseline
+  const blocker = useBlocker(() => !savedRef.current && current !== baseline)
+  useEffect(() => {
+    if (!dirty) return
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [dirty])
   const set = <K extends keyof BasicsValues>(k: K, value: BasicsValues[K]) => setV((prev) => ({ ...prev, [k]: value }))
 
   async function onBanner(file: File | undefined) {
@@ -99,7 +112,13 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
           skills: [...new Set(d.skills.split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 12),
         },
       },
-      { onSuccess: onSaved },
+      {
+        onSuccess: (e) => {
+          savedRef.current = true
+          setSaved(true)
+          onSaved(e)
+        },
+      },
     )
   }
 
@@ -111,6 +130,19 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+      {blocker.state === 'blocked' && (
+        <div role="alertdialog" aria-label="Unsaved changes" className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-border bg-warning-soft px-4 py-3 text-sm">
+          <span>You have unsaved changes. Leave without saving?</span>
+          <span className="flex gap-2">
+            <Button type="button" variant="secondary" size="sm" onClick={() => blocker.reset()}>
+              Keep editing
+            </Button>
+            <Button type="button" variant="danger" size="sm" onClick={() => blocker.proceed()}>
+              Leave
+            </Button>
+          </span>
+        </div>
+      )}
       <Field id="title" label="Event name" error={errors.title}>
         <Input id="title" value={v.title} onChange={(e) => set('title', e.target.value)} aria-invalid={!!errors.title} />
       </Field>
