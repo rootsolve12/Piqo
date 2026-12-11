@@ -1,0 +1,191 @@
+import { ImagePlus } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { toast } from 'sonner'
+import { z } from 'zod'
+import { Button } from '@/components/ui/button'
+import { Input, Select, Textarea } from '@/components/ui/input'
+import { EVENT_CATEGORIES } from '@/features/events/categories'
+import { MODE_LABEL } from '@/features/events/registration'
+import type { EventMode, OrinEvent } from '@/lib/database.types'
+import { fromLocalInput, toLocalInput } from '@/lib/datetime'
+import { uploadEventImage, useSaveEvent } from '../api'
+import { Field } from './Field'
+
+const schema = z
+  .object({
+    title: z.string().trim().min(3, 'Use at least 3 characters').max(160),
+    summary: z.string().trim().max(300, 'Keep the summary under 300 characters'),
+    category: z.string(),
+    mode: z.enum(['online', 'offline', 'hybrid']),
+    venue: z.string().trim().max(200),
+    starts_at: z.string().nullable(),
+    ends_at: z.string().nullable(),
+    registration_opens_at: z.string().nullable(),
+    registration_closes_at: z.string().nullable(),
+    team_min: z.number().int().min(1, 'At least 1'),
+    team_max: z.number().int().min(1, 'At least 1').max(20, 'At most 20'),
+    capacity: z.number().int().positive('Must be more than 0').nullable(),
+    about_text: z.string().max(20000),
+  })
+  .refine((v) => v.team_max >= v.team_min, { path: ['team_max'], message: 'Must be at least the minimum team size' })
+  .refine((v) => !v.starts_at || !v.ends_at || v.ends_at >= v.starts_at, { path: ['ends_at'], message: 'Ends before it starts' })
+  .refine((v) => !v.registration_opens_at || !v.registration_closes_at || v.registration_closes_at >= v.registration_opens_at, {
+    path: ['registration_closes_at'],
+    message: 'Closes before it opens',
+  })
+
+export type BasicsValues = z.infer<typeof schema>
+
+function initial(e?: OrinEvent): BasicsValues {
+  return {
+    title: e?.title ?? '',
+    summary: e?.summary ?? '',
+    category: e?.category ?? '',
+    mode: e?.mode ?? 'offline',
+    venue: e?.venue ?? '',
+    starts_at: e?.starts_at ?? null,
+    ends_at: e?.ends_at ?? null,
+    registration_opens_at: e?.registration_opens_at ?? null,
+    registration_closes_at: e?.registration_closes_at ?? null,
+    team_min: e?.team_min ?? 1,
+    team_max: e?.team_max ?? 1,
+    capacity: e?.capacity ?? null,
+    about_text: e?.about_text ?? '',
+  }
+}
+
+export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e: OrinEvent) => void }) {
+  const [v, setV] = useState<BasicsValues>(() => initial(event))
+  const [banner, setBanner] = useState(event?.banner_url ?? null)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [uploading, setUploading] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const save = useSaveEvent()
+  const set = <K extends keyof BasicsValues>(k: K, value: BasicsValues[K]) => setV((prev) => ({ ...prev, [k]: value }))
+
+  async function onBanner(file: File | undefined) {
+    if (!file || !event) return
+    setUploading(true)
+    try {
+      setBanner(await uploadEventImage(event.id, file))
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Upload failed')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault()
+    const parsed = schema.safeParse(v)
+    if (!parsed.success) {
+      setErrors(Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])))
+      return
+    }
+    setErrors({})
+    const d = parsed.data
+    save.mutate(
+      {
+        id: event?.id,
+        patch: {
+          ...d,
+          summary: d.summary || null,
+          category: d.category || null,
+          venue: d.venue || null,
+          about_text: d.about_text || null,
+          banner_url: banner,
+        },
+      },
+      { onSuccess: onSaved },
+    )
+  }
+
+  const dt = (key: 'starts_at' | 'ends_at' | 'registration_opens_at' | 'registration_closes_at', label: string, hint?: string) => (
+    <Field id={key} label={label} hint={hint} error={errors[key]}>
+      <Input id={key} type="datetime-local" value={toLocalInput(v[key])} onChange={(e) => set(key, fromLocalInput(e.target.value))} />
+    </Field>
+  )
+
+  return (
+    <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
+      <Field id="title" label="Event name" error={errors.title}>
+        <Input id="title" value={v.title} onChange={(e) => set('title', e.target.value)} aria-invalid={!!errors.title} />
+      </Field>
+      <Field id="summary" label="One-line summary" hint="Shown on event cards." error={errors.summary}>
+        <Input id="summary" value={v.summary} maxLength={300} onChange={(e) => set('summary', e.target.value)} />
+      </Field>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field id="category" label="Category">
+          <Select id="category" value={v.category} onChange={(e) => set('category', e.target.value)}>
+            <option value="">Choose…</option>
+            {EVENT_CATEGORIES.map((c) => (
+              <option key={c}>{c}</option>
+            ))}
+          </Select>
+        </Field>
+        <Field id="mode" label="Mode">
+          <Select id="mode" value={v.mode} onChange={(e) => set('mode', e.target.value as EventMode)}>
+            {(Object.keys(MODE_LABEL) as EventMode[]).map((m) => (
+              <option key={m} value={m}>
+                {MODE_LABEL[m]}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        <Field id="venue" label="Venue" hint={v.mode === 'online' ? 'Optional for online events' : undefined}>
+          <Input id="venue" value={v.venue} onChange={(e) => set('venue', e.target.value)} />
+        </Field>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium">Banner image</span>
+        {banner && <img src={banner} alt="" className="h-36 w-full rounded-lg object-cover" />}
+        <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => void onBanner(e.target.files?.[0])} />
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="self-start"
+          disabled={!event || uploading}
+          onClick={() => fileRef.current?.click()}
+        >
+          <ImagePlus /> {uploading ? 'Uploading…' : banner ? 'Replace banner' : 'Upload banner'}
+        </Button>
+        {!event && <p className="text-xs text-muted-foreground">Save the basics first, then add a banner.</p>}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        {dt('starts_at', 'Event starts', 'Needed before you submit for approval.')}
+        {dt('ends_at', 'Event ends')}
+        {dt('registration_opens_at', 'Registration opens', 'Leave empty to open as soon as it’s published.')}
+        {dt('registration_closes_at', 'Registration closes')}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field id="team_min" label="Min team size" error={errors.team_min}>
+          <Input id="team_min" type="number" min={1} value={v.team_min} onChange={(e) => set('team_min', Number(e.target.value))} />
+        </Field>
+        <Field id="team_max" label="Max team size" hint="1 means individual." error={errors.team_max}>
+          <Input id="team_max" type="number" min={1} value={v.team_max} onChange={(e) => set('team_max', Number(e.target.value))} />
+        </Field>
+        <Field id="capacity" label="Capacity (people)" hint="Empty for no limit. Extra people are waitlisted." error={errors.capacity}>
+          <Input
+            id="capacity"
+            type="number"
+            min={1}
+            value={v.capacity ?? ''}
+            onChange={(e) => set('capacity', e.target.value ? Number(e.target.value) : null)}
+          />
+        </Field>
+      </div>
+
+      <Field id="about_text" label="About the event" hint="Markdown supported: **bold**, lists, links.">
+        <Textarea id="about_text" rows={8} value={v.about_text} onChange={(e) => set('about_text', e.target.value)} />
+      </Field>
+
+      <Button type="submit" className="self-end" disabled={save.isPending}>
+        {save.isPending ? 'Saving…' : event ? 'Save and continue' : 'Create draft and continue'}
+      </Button>
+    </form>
+  )
+}

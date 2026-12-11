@@ -7,6 +7,9 @@ import { AdminDashboard } from '@/pages/admin/AdminDashboard'
 import { CollegeDashboard } from '@/pages/college/CollegeDashboard'
 import { ComingSoon } from '@/pages/ComingSoon'
 import { NotFound } from '@/pages/NotFound'
+import { CheckInScanner } from '@/pages/organizer/CheckInScanner'
+import { CommandCenter } from '@/pages/organizer/CommandCenter'
+import { EventWizard } from '@/pages/organizer/EventWizard'
 import { OrganizerOverview } from '@/pages/organizer/OrganizerOverview'
 import { Landing } from '@/pages/public/Landing'
 import { Onboarding } from '@/pages/public/Onboarding'
@@ -61,8 +64,10 @@ export const router = createBrowserRouter([
             element: <RequireRole roles={AREA_ROLES.organizer} />,
             children: [
               { path: '/organizer', element: <OrganizerOverview /> },
-              soon('/organizer/events/new', 'Create event'),
-              soon('/organizer/events/:eventId', 'Event command center'),
+              { path: '/organizer/events/new', element: <EventWizard /> },
+              { path: '/organizer/events/:eventId', element: <CommandCenter /> },
+              { path: '/organizer/events/:eventId/edit', element: <EventWizard /> },
+              { path: '/organizer/events/:eventId/check-in', element: <CheckInScanner /> },
             ],
           },
         ],

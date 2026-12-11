@@ -94,9 +94,12 @@ export type Round = {
   ends_at: string | null
   instructions: string | null
   cutoff: number | null
+  rubric: RubricCriterion[]
   position: number
   created_at: string
 }
+
+export type RubricCriterion = { name: string; max: number }
 
 export type Team = {
   id: string
@@ -166,6 +169,18 @@ export type Notification = {
 export type CertificateKind = 'participation' | 'merit' | 'winner'
 export type RoundOutcomeValue = 'pending' | 'advanced' | 'eliminated'
 
+export type Score = {
+  id: string
+  submission_id: string
+  judge_id: string
+  criteria: Record<string, number>
+  total: number
+  comment: string | null
+  created_at: string
+}
+
+export type EventOrganizer = { event_id: string; user_id: string; is_owner: boolean; added_at: string }
+
 export type Submission = {
   id: string
   round_id: string
@@ -234,6 +249,8 @@ export type Database = {
       round_outcomes: Table<RoundOutcome, 'round_id' | 'registration_id'>
       announcements: Table<Announcement, 'event_id' | 'author_id' | 'title'>
       certificates: Table<Certificate, 'event_id' | 'user_id' | 'title'>
+      scores: Table<Score, 'submission_id' | 'judge_id'>
+      event_organizers: Table<EventOrganizer, 'event_id' | 'user_id'>
     }
     Views: Record<string, never>
     Functions: {
@@ -243,6 +260,15 @@ export type Database = {
       register_new_team: Fn<{ p_event: string; p_team_name: string; p_answers?: Record<string, unknown> }, Registration>
       register_join_team: Fn<{ p_join_code: string; p_answers?: Record<string, unknown> }, Registration>
       withdraw_registration: Fn<{ p_event: string }, Registration>
+      transition_event_status: Fn<{ p_event: string; p_to: EventStatus; p_note?: string }, OrinEvent>
+      save_rounds: Fn<{ p_event: string; p_rounds: Partial<Round>[] }, Round[]>
+      check_in: Fn<
+        { p_registration: string },
+        { registration_id: string; full_name: string; team_name: string | null; already: boolean; checked_in_at: string }[]
+      >
+      add_co_organizer: Fn<{ p_event: string; p_email: string }, { user_id: string; full_name: string }[]>
+      duplicate_event: Fn<{ p_event: string }, OrinEvent>
+      set_round_outcomes: Fn<{ p_round: string; p_advanced: string[]; p_eliminated: string[] }, number>
       verify_certificate: Fn<
         { p_code: string },
         { title: string; kind: CertificateKind; recipient: string; event_title: string; college: string; issued_at: string }[]

@@ -11,6 +11,7 @@ const round = (id: string, starts: string | null, ends: string | null): Round =>
   ends_at: ends,
   instructions: null,
   cutoff: null,
+  rubric: [],
   position: 1,
   created_at: '',
 })

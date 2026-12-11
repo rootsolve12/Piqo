@@ -147,6 +147,7 @@ export function Workspace() {
                 <QRCodeSVG value={`orin:checkin:${reg.id}`} size={168} level="M" aria-label="Check-in QR code" />
               </div>
               <p className="text-sm font-medium">{profile?.full_name}</p>
+              <p className="font-mono text-[10px] break-all text-muted-foreground">{reg.id}</p>
               <p className="text-xs text-muted-foreground">
                 {reg.checked_in_at ? `Checked in ${formatDateTime(reg.checked_in_at)}` : 'Show this at the venue to check in.'}
               </p>
