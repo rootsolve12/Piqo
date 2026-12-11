@@ -1,0 +1,235 @@
+import { useFeature } from '@/features/platform/api'
+import { useMyJudging } from '@/features/evaluate/api'
+import {
+  Activity,
+  Award,
+  Bookmark,
+  Inbox,
+  Route,
+  Building2,
+  CalendarDays,
+  CalendarRange,
+  Flag,
+  IdCard,
+  LayoutDashboard,
+  Megaphone,
+  PlusCircle,
+  Radar,
+  School,
+  ScrollText,
+  Stamp,
+  Sun,
+  FolderKanban,
+  MessagesSquare,
+  BarChart3,
+  LifeBuoy,
+  Settings,
+  FileBarChart,
+  GraduationCap,
+  Layers,
+  Trophy,
+  ToggleRight,
+  Briefcase,
+  BadgeCheck,
+  ClipboardCheck,
+  Radio,
+  Users,
+} from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { useAuth } from '@/auth/useAuth'
+import { useNotifications } from '@/features/notifications/api'
+import { supabase } from '@/lib/supabase'
+import { AppShell, type NavSection } from './AppShell'
+
+const discoverNav: NavSection = {
+  items: [
+    { to: '/home', label: 'Today', icon: Sun },
+    { to: '/explore', label: 'Opportunity Radar', icon: Radar },
+    { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+    { to: '/saved', label: 'Saved', icon: Bookmark },
+  ],
+}
+
+const myWorkNav: NavSection = {
+  title: 'My work',
+  items: [
+    { to: '/journey', label: 'My Journey', icon: Route },
+    { to: '/teams', label: 'Teams', icon: Users },
+    { to: '/projects', label: 'Project Studio', icon: FolderKanban },
+    { to: '/live', label: 'Live Arena', icon: Radio },
+  ],
+}
+
+function communityNav(unread: number, circles: boolean): NavSection {
+  return { title: 'Community', items: [
+      ...(circles ? [{ to: '/circles', label: 'Campus Circles', icon: MessagesSquare }] : []),
+      { to: '/support', label: 'Help & support', icon: LifeBuoy },
+      { to: '/inbox', label: 'Inbox', icon: Inbox, count: unread },
+    ] }
+}
+
+function growthNav(careers: boolean): NavSection {
+  return {
+  title: 'Growth',
+  items: [
+    { to: '/skills', label: 'Skill Passport', icon: BadgeCheck },
+    { to: '/certificates', label: 'Certificates', icon: Award },
+    { to: '/achievements', label: 'Achievements', icon: Trophy },
+    { to: '/portfolio', label: 'Portfolio', icon: IdCard },
+    ...(careers ? [{ to: '/careers', label: 'Career Bridge', icon: Briefcase }] : []),
+  ],
+  }
+}
+
+const organizerNav: NavSection = {
+  title: 'Organize',
+  items: [
+    { to: '/organizer', label: 'Command Centre', icon: LayoutDashboard, end: true },
+    { to: '/organizer/events/new', label: 'Create event', icon: PlusCircle },
+    { to: '/organizer/opportunities', label: 'Sponsor Studio', icon: Briefcase },
+  ],
+}
+
+const getInvolvedNav: NavSection = {
+  title: 'Get involved',
+  items: [
+    { to: '/become-organizer', label: 'Become an organizer', icon: Megaphone },
+    { to: '/represent-college', label: 'Represent your college', icon: Building2 },
+  ],
+}
+
+function useMyCollege() {
+  const { profile } = useAuth()
+  const id = profile?.college_id
+  return useQuery({
+    queryKey: ['college', id],
+    enabled: Boolean(id),
+    queryFn: async () => {
+      const { data, error } = await supabase.from('colleges').select('*').eq('id', id!).single()
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+/** The workspace card under the wordmark: which college this area works for. */
+function WorkspaceCard({ sub, color }: { sub: string; color: string }) {
+  const college = useMyCollege()
+  const name = college.data?.name ?? 'Your college'
+  const short = name
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-z]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+  return (
+    <div className="mb-1 flex items-center gap-2.5 rounded-lg border border-border px-2.5 py-2">
+      <span
+        aria-hidden
+        style={{ background: color }}
+        className="flex size-[26px] shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white"
+      >
+        {short || 'O'}
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-[13px] font-semibold">{name}</span>
+        <span className="truncate text-xs text-muted-foreground">{sub}</span>
+      </span>
+    </div>
+  )
+}
+
+/** Students and organizers share one shell; organizers get the Organize section and a workspace card. */
+export function StudentShell() {
+  const { profile } = useAuth()
+  const canOrganize = profile?.role === 'organizer' || profile?.role === 'college_admin'
+  const unread = useNotifications().data?.filter((n) => !n.read_at).length ?? 0
+  const community = communityNav(unread, useFeature('circles'))
+  const growth = growthNav(useFeature('careers'))
+  const judging = useMyJudging().data
+  const evaluateNav: NavSection[] = judging?.length
+    ? [{ title: 'Evaluate', items: [{ to: '/evaluate', label: 'Evaluator desk', icon: ClipboardCheck, count: judging.filter((j) => j.status === 'invited').length }] }]
+    : []
+  return (
+    <AppShell
+      shell="student"
+      areaLabel={canOrganize ? 'Organizer' : 'Student'}
+      workspace={canOrganize ? <WorkspaceCard sub="Organizer workspace" color="#1A1926" /> : undefined}
+      sections={
+        canOrganize
+          ? [discoverNav, organizerNav, ...evaluateNav, myWorkNav, growth, community]
+          : [discoverNav, ...evaluateNav, myWorkNav, growth, community, getInvolvedNav]
+      }
+    />
+  )
+}
+
+export function CollegeAdminShell() {
+  return (
+    <AppShell
+      shell="college"
+      areaLabel="Institution"
+      workspace={<WorkspaceCard sub="Institution workspace" color="#0C8A7B" />}
+      sections={[
+        {
+          items: [
+            { to: '/college', label: 'Dashboard', icon: LayoutDashboard, end: true },
+            { to: '/college/events', label: 'Approvals', icon: Stamp },
+            { to: '/college/requests', label: 'Organizer requests', icon: ClipboardCheck },
+            { to: '/college/organizers', label: 'Organizers', icon: Users },
+            { to: '/college/students', label: 'Students', icon: GraduationCap },
+            { to: '/college/departments', label: 'Departments', icon: Layers },
+            { to: '/college/achievements', label: 'Achievements', icon: Trophy },
+            { to: '/college/reports', label: 'Reports', icon: FileBarChart },
+            { to: '/verify', label: 'Verify a credential', icon: BadgeCheck },
+          ],
+        },
+        { title: 'Institution', items: [{ to: '/college/settings', label: 'Profile & settings', icon: Settings }, { to: '/college/support', label: 'Help & support', icon: LifeBuoy }] },
+        { title: 'Organize', items: [{ to: '/organizer', label: 'Host an event', icon: CalendarRange }] },
+      ]}
+    />
+  )
+}
+
+export function SuperAdminShell() {
+  return (
+    <AppShell
+      shell="admin"
+      areaLabel="Admin"
+      workspace={
+        <div className="mb-1 flex items-center gap-2 rounded-lg border border-border px-2.5 py-2">
+          <span className="size-2 rounded-full bg-[#4ade80]" aria-hidden />
+          <span className="flex-1 text-[13px]">Platform admin</span>
+          <span className="font-mono text-xs text-muted-foreground">prod</span>
+        </div>
+      }
+      sections={[
+        {
+          items: [
+            { to: '/admin', label: 'Command Centre', icon: LayoutDashboard, end: true },
+            { to: '/admin/college-requests', label: 'Approval Queue', icon: Stamp },
+          ],
+        },
+        {
+          title: 'Governance',
+          items: [
+            { to: '/admin/colleges', label: 'Colleges', icon: School },
+            { to: '/admin/moderation', label: 'Event Moderation', icon: Flag },
+            { to: '/admin/audit-log', label: 'Audit Logs', icon: ScrollText },
+            { to: '/admin/users', label: 'Users & roles', icon: Users },
+          ],
+        },
+        {
+          title: 'Platform',
+          items: [
+            { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+            { to: '/admin/platform', label: 'Platform controls', icon: ToggleRight },
+            { to: '/admin/health', label: 'System health', icon: Activity },
+            { to: '/admin/support', label: 'Support', icon: LifeBuoy },
+          ],
+        },
+      ]}
+    />
+  )
+}

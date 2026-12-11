@@ -1,0 +1,117 @@
+import imageCompression from 'browser-image-compression'
+import { Camera } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Link } from 'react-router'
+import { toast } from 'sonner'
+import { useAuth } from '@/auth/useAuth'
+import { PageHeader } from '@/components/PageHeader'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { FieldError, Input, Label, Select } from '@/components/ui/input'
+import { useColleges } from '@/features/events/api'
+import { uploadAvatar, useDepartments, useUpdateProfile } from '@/features/profile/api'
+import { Avatar } from '@/features/profile/Avatar'
+import { ROLE_LABEL } from '@/lib/roles'
+import { SettingsNav } from './SettingsNav'
+
+/** Account settings: name and photo. Headline, about and skills live in the portfolio editor. */
+export function ProfilePage() {
+  const { profile, session } = useAuth()
+  const update = useUpdateProfile()
+  const colleges = useColleges()
+  const departments = useDepartments(profile?.college_id)
+  const [name, setName] = useState<string | null>(null)
+  const [uploading, setUploading] = useState(false)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const value = name ?? profile?.full_name ?? ''
+  const error = value.trim().length < 2 ? 'Enter your name' : undefined
+  const college = profile?.college_id ? colleges.data?.get(profile.college_id)?.name : undefined
+
+  async function onAvatar(file: File | undefined) {
+    if (!file || !session) return
+    setUploading(true)
+    try {
+      // Large phone photos are the usual reason uploads hang, so shrink first.
+      const small = await imageCompression(file, { maxSizeMB: 0.4, maxWidthOrHeight: 512, useWebWorker: true })
+      update.mutate({ avatar_url: await uploadAvatar(session.user.id, small) })
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : 'Upload failed')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-[216px_1fr]">
+      <SettingsNav />
+      <div className="grid max-w-2xl content-start gap-6">
+        <PageHeader title="Profile" description="Your name and photo appear on your teams, certificates and portfolio." />
+        <Card className="grid gap-6 p-6">
+          <div className="flex items-center gap-4">
+            <Avatar name={value} url={profile?.avatar_url} className="size-16 text-xl" />
+            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => void onAvatar(e.target.files?.[0])} />
+            <Button type="button" variant="secondary" size="sm" disabled={uploading} onClick={() => fileRef.current?.click()}>
+              <Camera /> {uploading ? 'Uploading…' : 'Change photo'}
+            </Button>
+          </div>
+          <form
+            className="grid gap-1.5"
+            noValidate
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!error) update.mutate({ full_name: value.trim() })
+            }}
+          >
+            <Label htmlFor="full_name">Name</Label>
+            <div className="flex gap-2">
+              <Input id="full_name" maxLength={120} aria-invalid={Boolean(name !== null && error)} value={value} onChange={(e) => setName(e.target.value)} />
+              <Button type="submit" disabled={Boolean(error) || update.isPending || value === profile?.full_name}>
+                Save
+              </Button>
+            </div>
+            {name !== null && <FieldError message={error} />}
+          </form>
+          <dl className="grid gap-2 border-t border-border pt-4 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-text-2">Role</dt>
+              <dd>{profile ? ROLE_LABEL[profile.role] : ''}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-text-2">College</dt>
+              <dd>{college ?? 'Not set'}</dd>
+            </div>
+            {departments.data && departments.data.length > 0 && (
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-text-2">
+                  <label htmlFor="department">Department</label>
+                </dt>
+                <dd>
+                  <Select
+                    id="department"
+                    value={profile?.department_id ?? ''}
+                    disabled={update.isPending}
+                    onChange={(e) => update.mutate({ department_id: e.target.value || null })}
+                  >
+                    <option value="">Not set</option>
+                    {departments.data.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </Select>
+                </dd>
+              </div>
+            )}
+            <div className="flex justify-between">
+              <dt className="text-text-2">Email</dt>
+              <dd>{session?.user.email}</dd>
+            </div>
+          </dl>
+        </Card>
+        <p className="text-sm text-text-2">
+          Want to change your headline, about or skills? <Link to="/portfolio/edit" className="font-medium text-primary-text hover:underline">Edit your portfolio</Link>.
+        </p>
+      </div>
+    </div>
+  )
+}

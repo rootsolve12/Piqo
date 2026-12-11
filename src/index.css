@@ -1,0 +1,257 @@
+@import 'tailwindcss';
+
+/*
+ * Orin design tokens, taken from the ORIN UI Atlas (v1.0). One component library, three shells:
+ *   [data-shell='student']  light, iris accent (students and organizers)
+ *   [data-shell='college']  light, teal accent (institution admins)
+ *   [data-shell='admin']    dark control panel, amber accent (platform admins)
+ */
+:root,
+[data-shell='student'] {
+  --background: #fafafc;
+  --surface: #ffffff;
+  --surface-muted: #f4f3f8;
+  --surface-3: #eceaf2;
+  --sunken: #f1f0f5;
+  --border: #e2e0ea;
+  --border-strong: #c9c6d6;
+  --divider: #eceaf2;
+  --foreground: #14131f;
+  --text-2: #4d4960;
+  --muted-foreground: #716d86;
+  --primary: #5a3fe0;
+  --primary-hover: #4a31bd;
+  --primary-soft: #f2efff;
+  --primary-soft-2: #e4deff;
+  --primary-text: #4a31bd;
+  --primary-foreground: #ffffff;
+  --accent: #12a594;
+  --accent-soft: #e5f7f3;
+  --accent-text: #0a6e63;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #4d4960;
+  --ring: rgba(90, 63, 224, 0.28);
+  --success: #15803d;
+  --success-soft: #e3f5e9;
+  --warning: #a86a06;
+  --warning-soft: #fdf3dc;
+  --danger: #c62828;
+  --danger-soft: #fde8e8;
+  --info: #2563eb;
+  --info-soft: #e6eefe;
+  --st-draft: #5f5c70;
+  --st-draft-bg: #eeedf2;
+  --st-pending: #946200;
+  --st-pending-bg: #fdf1d3;
+  --st-pub: #1d4ed8;
+  --st-pub-bg: #e4ecfe;
+  --st-closed: #b4400a;
+  --st-closed-bg: #fde9da;
+  --st-prog: #5a3fe0;
+  --st-prog-bg: #eeeaff;
+  --st-done: #15803d;
+  --st-done-bg: #e1f4e7;
+  --st-arch: #7e7b90;
+  --st-arch-bg: #f1f0f4;
+  --st-red: #c62828;
+  --st-red-bg: #fde6e6;
+  --shadow-1: 0 1px 2px rgba(20, 19, 31, 0.06), 0 0 0 1px rgba(20, 19, 31, 0.04);
+  --shadow-2: 0 4px 16px -4px rgba(20, 19, 31, 0.12), 0 0 0 1px rgba(20, 19, 31, 0.05);
+  --shadow-3: 0 24px 48px -12px rgba(20, 19, 31, 0.28), 0 0 0 1px rgba(20, 19, 31, 0.06);
+  --scrim: rgba(15, 14, 23, 0.48);
+  --brand-dot: #12a594;
+}
+
+[data-shell='college'] {
+  --primary: #0c8a7b;
+  --primary-hover: #0a6e63;
+  --primary-soft: #e5f7f3;
+  --primary-soft-2: #c6eee6;
+  --primary-text: #0a6e63;
+  --ring: rgba(12, 138, 123, 0.28);
+}
+
+[data-shell='admin'] {
+  --background: #0c0b11;
+  --surface: #14131b;
+  --surface-muted: #1a1922;
+  --surface-3: #23212d;
+  --sunken: #101016;
+  --border: #262431;
+  --border-strong: #36334a;
+  --divider: #1f1d29;
+  --foreground: #edecf3;
+  --text-2: #b3b0c2;
+  --muted-foreground: #86829a;
+  --primary: #e8a33b;
+  --primary-hover: #f0b654;
+  --primary-soft: #2a2012;
+  --primary-soft-2: #3a2c15;
+  --primary-text: #f0b654;
+  --primary-foreground: #16130b;
+  --accent: #2fc2ae;
+  --accent-soft: #0e2b28;
+  --accent-text: #5fd8c6;
+  --sidebar: #14131b;
+  --sidebar-foreground: #b3b0c2;
+  --ring: rgba(232, 163, 59, 0.35);
+  --success: #4ade80;
+  --success-soft: #11291b;
+  --warning: #f0b654;
+  --warning-soft: #2e2312;
+  --danger: #f87171;
+  --danger-soft: #2f1517;
+  --info: #7aa7ff;
+  --info-soft: #142443;
+  --st-draft: #b4b1c3;
+  --st-draft-bg: #262433;
+  --st-pending: #f0c060;
+  --st-pending-bg: #2e2512;
+  --st-pub: #86aeff;
+  --st-pub-bg: #16244a;
+  --st-closed: #ff9c66;
+  --st-closed-bg: #33190d;
+  --st-prog: #b5a7ff;
+  --st-prog-bg: #241d4a;
+  --st-done: #5ee08f;
+  --st-done-bg: #11291b;
+  --st-arch: #8a869d;
+  --st-arch-bg: #201f2a;
+  --st-red: #ff8a8a;
+  --st-red-bg: #331517;
+  --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-2: 0 8px 24px -6px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-3: 0 24px 60px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --scrim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-3: var(--surface-3);
+  --color-sunken: var(--sunken);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-divider: var(--divider);
+  --color-foreground: var(--foreground);
+  --color-text-2: var(--text-2);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-2: var(--primary-soft-2);
+  --color-primary-text: var(--primary-text);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --font-sans: 'Geist Sans', 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, monospace;
+  --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+  --radius-card: 10px;
+  --radius-control: 6px;
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
+  --shadow-3: var(--shadow-3);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--ring);
+  }
+}
+
+@layer components {
+  .t-over {
+    font-size: 11px;
+    line-height: 14px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  /* Generative event banners (no stock photos), chosen per event from its id. */
+  .bn {
+    position: relative;
+    overflow: hidden;
+  }
+  .bn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1.2px);
+    background-size: 14px 14px;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 70%);
+  }
+  .bn-hack { background: radial-gradient(120% 140% at 100% 0%, #8b74ff 0%, #4a31bd 38%, #1a1340 80%); }
+  .bn-spec { background: radial-gradient(100% 120% at 0% 100%, #f0b654 0%, #d9487a 45%, #5a1f5e 100%); }
+  .bn-data { background: linear-gradient(135deg, #0a6e63 0%, #12a594 55%, #8fe3d3 100%); }
+  .bn-robo { background: linear-gradient(160deg, #2a2838 0%, #3d3a4e 50%, #e8a33b 140%); }
+  .bn-startup { background: radial-gradient(120% 120% at 80% 20%, #3e8bea 0%, #1d3e8a 55%, #0f1a3d 100%); }
+  .bn-design { background: linear-gradient(120deg, #f2efff 0%, #cbc0ff 50%, #8b74ff 100%); }
+  .bn-quant { background: radial-gradient(120% 120% at 20% 20%, #2fc2ae 0%, #164e63 55%, #0b1e2b 100%); }
+  .bn-relay { background: linear-gradient(135deg, #d9487a 0%, #5a3fe0 100%); }
+}
+
+/* Printing a certificate (Save as PDF) prints only the certificate, on one landscape page. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .certificate-print,
+  .certificate-print * {
+    visibility: visible;
+  }
+  .certificate-print {
+    position: fixed;
+    inset: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}
+
+@media print {
+  body > #root aside,
+  body > #root header,
+  body > #root nav {
+    display: none !important;
+  }
+  body > #root div[class*='lg:ml-'] {
+    margin-left: 0 !important;
+  }
+}
