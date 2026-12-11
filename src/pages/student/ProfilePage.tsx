@@ -7,9 +7,9 @@ import { useAuth } from '@/auth/useAuth'
 import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { FieldError, Input, Label } from '@/components/ui/input'
+import { FieldError, Input, Label, Select } from '@/components/ui/input'
 import { useColleges } from '@/features/events/api'
-import { uploadAvatar, useUpdateProfile } from '@/features/profile/api'
+import { uploadAvatar, useDepartments, useUpdateProfile } from '@/features/profile/api'
 import { Avatar } from '@/features/profile/Avatar'
 import { ROLE_LABEL } from '@/lib/roles'
 import { SettingsNav } from './SettingsNav'
@@ -19,6 +19,7 @@ export function ProfilePage() {
   const { profile, session } = useAuth()
   const update = useUpdateProfile()
   const colleges = useColleges()
+  const departments = useDepartments(profile?.college_id)
   const [name, setName] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -79,6 +80,28 @@ export function ProfilePage() {
               <dt className="text-text-2">College</dt>
               <dd>{college ?? 'Not set'}</dd>
             </div>
+            {departments.data && departments.data.length > 0 && (
+              <div className="flex items-center justify-between gap-4">
+                <dt className="text-text-2">
+                  <label htmlFor="department">Department</label>
+                </dt>
+                <dd>
+                  <Select
+                    id="department"
+                    value={profile?.department_id ?? ''}
+                    disabled={update.isPending}
+                    onChange={(e) => update.mutate({ department_id: e.target.value || null })}
+                  >
+                    <option value="">Not set</option>
+                    {departments.data.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </Select>
+                </dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt className="text-text-2">Email</dt>
               <dd>{session?.user.email}</dd>

@@ -53,6 +53,7 @@ import { ReviewQueue } from '@/pages/evaluate/ReviewQueue'
 import { ReviewSubmission } from '@/pages/evaluate/ReviewSubmission'
 import { SupportDesk } from '@/pages/support/SupportDesk'
 import { CollegeStudents } from '@/pages/college/CollegeStudents'
+import { CollegeDepartments } from '@/pages/college/CollegeDepartments'
 import { CollegeSettings } from '@/pages/college/CollegeSettings'
 import { Users } from '@/pages/admin/Users'
 import { PlatformAnalytics } from '@/pages/admin/PlatformAnalytics'
@@ -186,6 +187,7 @@ export const router = createBrowserRouter([
           { path: '/college/organizers', element: <CollegeOrganizers /> },
           { path: '/college/events', element: <CollegeEvents /> },
           { path: '/college/students', element: <CollegeStudents /> },
+          { path: '/college/departments', element: <CollegeDepartments /> },
           { path: '/college/settings', element: <CollegeSettings /> },
           { path: '/college/support', element: <SupportDesk /> },
         ],

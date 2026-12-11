@@ -56,6 +56,19 @@ export function useCertificateStyle(eventId: string | undefined) {
   })
 }
 
+/** Departments of one college, for pickers. Empty until the college admin adds some. */
+export function useDepartments(collegeId: string | null | undefined) {
+  return useQuery({
+    queryKey: ['departments', collegeId],
+    enabled: Boolean(collegeId),
+    queryFn: async () => {
+      const { data, error } = await supabase.from('departments').select('*').eq('college_id', collegeId!).order('name')
+      if (error) throw error
+      return data
+    },
+  })
+}
+
 export function useProfile(userId: string | undefined) {
   return useQuery({
     queryKey: ['profile-public', userId],
@@ -126,7 +139,7 @@ export function useUpdateProfile() {
   const { session, refreshProfile } = useAuth()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (patch: Partial<Pick<Profile, 'full_name' | 'headline' | 'bio' | 'skills' | 'avatar_url'>>) => {
+    mutationFn: async (patch: Partial<Pick<Profile, 'full_name' | 'headline' | 'bio' | 'skills' | 'avatar_url' | 'department_id'>>) => {
       const { error } = await supabase.from('profiles').update(patch).eq('id', session!.user.id)
       if (error) throw error
     },

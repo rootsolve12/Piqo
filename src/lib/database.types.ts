@@ -47,6 +47,7 @@ export type Profile = {
   avatar_url: string | null
   role: AppRole
   college_id: string | null
+  department_id: string | null
   headline: string | null
   bio: string | null
   skills: string[]
@@ -58,6 +59,7 @@ export type Profile = {
 export type OrinEvent = {
   id: string
   college_id: string
+  department_id: string | null
   created_by: string
   title: string
   summary: string | null
@@ -284,6 +286,7 @@ export type Database = {
       support_tickets: Table<SupportTicket, 'subject'>
       support_messages: Table<SupportMessage, 'ticket_id' | 'body'>
       circles: Table<Circle, 'name'>
+      departments: Table<Department, 'college_id' | 'name'>
       event_certificate_style: Table<CertificateStyleRow, 'event_id'>
       circle_members: Table<CircleMember, 'circle_id'>
       circle_posts: Table<CirclePost, 'circle_id' | 'title' | 'body'>
@@ -316,6 +319,7 @@ export type Database = {
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
       my_feedback: Fn<{ p_registration: string }, RoundFeedback[]>
+      department_rollup: Fn<Record<string, never>, DepartmentRollup[]>
       college_students: Fn<Record<string, never>, CollegeStudent[]>
       admin_users: Fn<{ p_search?: string | null; p_limit?: number }, AdminUser[]>
       set_user_role: Fn<{ p_user: string; p_role: AppRole; p_reason: string }, undefined>
@@ -608,6 +612,8 @@ export type JudgeConflict = { submission_id: string; judge_id: string; reason: s
 export type ScoreDraft = { submission_id: string; judge_id: string; criteria: Record<string, number>; comment: string | null; updated_at: string }
 export type JudgeQueueRow = { submission_id: string; round_id: string; round_name: string; label: string; submitted_at: string; status: 'todo' | 'draft' | 'done' | 'conflict'; my_total: number | null }
 
+export type Department = { id: string; college_id: string; name: string; created_at: string }
+export type DepartmentRollup = { id: string; name: string; students: number; events: number; completed_events: number; registrations: number; attended: number; certificates: number }
 export type CollegeStudent = { id: string; full_name: string; headline: string | null; skills: string[]; joined_events: number; attended_events: number; certificates: number; last_activity: string | null }
 export type AdminUser = { id: string; full_name: string; email: string; role: AppRole; college: string | null; created_at: string }
 export type TicketCategory = 'account' | 'event' | 'certificate' | 'bug' | 'other'

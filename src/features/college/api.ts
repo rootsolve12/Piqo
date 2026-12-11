@@ -182,3 +182,49 @@ export function useUpdateCollege() {
     onError: (e: Error) => toast.error(e.message),
   })
 }
+
+export function useDepartmentRollup() {
+  const collegeId = useCollegeId()
+  return useQuery({
+    queryKey: ['college', 'departments', collegeId],
+    enabled: Boolean(collegeId),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('department_rollup')
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export function useAddDepartment() {
+  const collegeId = useCollegeId()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (name: string) => {
+      const { error } = await supabase.from('departments').insert({ college_id: collegeId!, name: name.trim() })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      toast.success('Department added')
+      void queryClient.invalidateQueries({ queryKey: ['college', 'departments'] })
+      void queryClient.invalidateQueries({ queryKey: ['departments'] })
+    },
+    onError: (e) => toast.error(e.message.includes('departments_name_idx') ? 'You already have a department with that name' : e.message),
+  })
+}
+
+export function useRemoveDepartment() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('departments').delete().eq('id', id)
+      if (error) throw error
+    },
+    onSuccess: () => {
+      toast.success('Department removed. Students and events in it keep their other details.')
+      void queryClient.invalidateQueries({ queryKey: ['college', 'departments'] })
+      void queryClient.invalidateQueries({ queryKey: ['departments'] })
+    },
+    onError: (e) => toast.error(e.message),
+  })
+}

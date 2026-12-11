@@ -2,10 +2,12 @@ import { ImagePlus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useBlocker } from 'react-router'
 import { toast } from 'sonner'
+import { useAuth } from '@/auth/useAuth'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Input, Select, Textarea } from '@/components/ui/input'
 import { EVENT_CATEGORIES } from '@/features/events/categories'
+import { useDepartments } from '@/features/profile/api'
 import { MODE_LABEL } from '@/features/events/registration'
 import type { EventMode, OrinEvent } from '@/lib/database.types'
 import { fromLocalInput, toLocalInput } from '@/lib/datetime'
@@ -17,6 +19,7 @@ const schema = z
     title: z.string().trim().min(3, 'Use at least 3 characters').max(160),
     summary: z.string().trim().max(300, 'Keep the summary under 300 characters'),
     category: z.string(),
+    department_id: z.string(),
     mode: z.enum(['online', 'offline', 'hybrid']),
     venue: z.string().trim().max(200),
     starts_at: z.string().nullable(),
@@ -43,6 +46,7 @@ function initial(e?: OrinEvent): BasicsValues {
     title: e?.title ?? '',
     summary: e?.summary ?? '',
     category: e?.category ?? '',
+    department_id: e?.department_id ?? '',
     mode: e?.mode ?? 'offline',
     venue: e?.venue ?? '',
     starts_at: e?.starts_at ?? null,
@@ -64,6 +68,8 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const save = useSaveEvent()
+  const { profile } = useAuth()
+  const departments = useDepartments(event?.college_id ?? profile?.college_id)
   const [baseline] = useState(() => JSON.stringify(initial(event)))
   const [saved, setSaved] = useState(false)
   const savedRef = useRef(false)
@@ -106,6 +112,7 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
           ...d,
           summary: d.summary || null,
           category: d.category || null,
+          department_id: d.department_id || null,
           venue: d.venue || null,
           about_text: d.about_text || null,
           banner_url: banner,
@@ -161,6 +168,18 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
             ))}
           </Select>
         </Field>
+        {departments.data && departments.data.length > 0 && (
+          <Field id="department_id" label="Department" hint="Counts toward that department’s report.">
+            <Select id="department_id" value={v.department_id} onChange={(e) => set('department_id', e.target.value)}>
+              <option value="">None</option>
+              {departments.data.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         <Field id="mode" label="Mode">
           <Select id="mode" value={v.mode} onChange={(e) => set('mode', e.target.value as EventMode)}>
             {(Object.keys(MODE_LABEL) as EventMode[]).map((m) => (
