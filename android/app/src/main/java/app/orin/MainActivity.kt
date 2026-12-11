@@ -18,6 +18,7 @@ import app.orin.ui.EventDetailScreen
 import app.orin.ui.HomeScreen
 import app.orin.ui.OrinTheme
 import app.orin.ui.SignInScreen
+import app.orin.ui.QuizScreen
 import app.orin.ui.ReviewQueueScreen
 import app.orin.ui.ReviewScreen
 import app.orin.ui.TicketScreen
@@ -61,7 +62,10 @@ fun OrinApp(api: OrinApi) {
         }
         composable("workspace/{event}/{reg}/{title}") {
             val a = it.arguments!!
-            WorkspaceScreen(api, a.getString("event")!!, a.getString("reg")!!, a.getString("title").orEmpty(), onBack = { nav.popBackStack() })
+            WorkspaceScreen(api, a.getString("event")!!, a.getString("reg")!!, a.getString("title").orEmpty(), onQuiz = { r, t -> nav.navigate("quiz/$r/${android.net.Uri.encode(t)}") }, onBack = { nav.popBackStack() })
+        }
+        composable("quiz/{round}/{title}") {
+            QuizScreen(api, it.arguments!!.getString("round")!!, it.arguments!!.getString("title").orEmpty(), onBack = { nav.popBackStack() })
         }
         composable("judge/{event}/{title}") {
             val a = it.arguments!!

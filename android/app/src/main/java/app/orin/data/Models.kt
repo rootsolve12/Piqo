@@ -247,3 +247,32 @@ data class NewMessageBody(@SerialName("ticket_id") val ticketId: String, val bod
 
 @Serializable
 data class IdOnly(val id: String)
+
+@Serializable
+data class QuizAttempt(
+    val id: String,
+    val deadline: String? = null,
+    val answers: Map<String, Int> = emptyMap(),
+    @SerialName("submitted_at") val submittedAt: String? = null,
+    val score: Double? = null,
+    @SerialName("max_score") val maxScore: Double? = null,
+)
+
+@Serializable
+data class QuizQuestion(val id: String, val position: Int = 0, val prompt: String, val options: List<String>, val marks: Double = 1.0)
+
+@Serializable
+data class QuizPayload(val attempt: QuizAttempt, val questions: List<QuizQuestion>)
+
+@Serializable
+data class QuizStartBody(@SerialName("p_round") val round: String)
+
+@Serializable
+data class QuizSaveBody(
+    @SerialName("p_attempt") val attempt: String,
+    @SerialName("p_question") val question: String,
+    @SerialName("p_choice") val choice: Int?,
+)
+
+@Serializable
+data class QuizSubmitBody(@SerialName("p_attempt") val attempt: String)

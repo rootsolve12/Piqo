@@ -82,7 +82,7 @@ import java.util.Locale
 
 private fun friendly(e: Throwable) = (e as? ApiException)?.message ?: "Something went wrong. Try again."
 
-private fun whenText(iso: String?): String = iso?.let {
+internal fun whenText(iso: String?): String = iso?.let {
     runCatching {
         OffsetDateTime.parse(it).atZoneSameInstant(java.time.ZoneId.systemDefault())
             .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(Locale.getDefault()))
@@ -431,7 +431,7 @@ private fun AlertsTab(api: OrinApi) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title: String, onBack: () -> Unit) {
+fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title: String, onQuiz: (String, String) -> Unit, onBack: () -> Unit) {
     var rounds by remember { mutableStateOf<List<RoundSummary>?>(null) }
     var subs by remember { mutableStateOf<List<SubmissionRow>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -450,7 +450,7 @@ fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title
             list.isEmpty() -> Column(Modifier.padding(pad)) { Message("The organizer hasn’t set up rounds yet.") }
             else -> LazyColumn(Modifier.padding(pad), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 items(list, key = { it.id }) { r ->
-                    RoundCard(api, registrationId, r, subs.firstOrNull { it.roundId == r.id }) { version++ }
+                    RoundCard(api, registrationId, r, subs.firstOrNull { it.roundId == r.id }, onQuiz) { version++ }
                 }
             }
         }
@@ -458,7 +458,7 @@ fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title
 }
 
 @Composable
-private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary, existing: SubmissionRow?, onSaved: () -> Unit) {
+private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary, existing: SubmissionRow?, onQuiz: (String, String) -> Unit, onSaved: () -> Unit) {
     var text by remember(existing?.id) { mutableStateOf(existing?.content.orEmpty()) }
     var busy by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -468,6 +468,10 @@ private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary,
             Text("${round.name} · ${label(round.type)}", style = MaterialTheme.typography.titleMedium)
             Text("Due ${whenText(round.endsAt)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             round.instructions?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp)) }
+            if (round.type == "quiz") {
+                Button(onClick = { onQuiz(round.id, round.name) }, modifier = Modifier.padding(top = 12.dp)) { Text("Open quiz") }
+                return@Column
+            }
             OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Your submission") }, minLines = 3, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
             Button(

@@ -327,4 +327,18 @@ class OrinApi(context: Context) {
     suspend fun replyTicket(ticketId: String, body: String) {
         call { request(rest("support_messages"), json.encodeToString(NewMessageBody.serializer(), NewMessageBody(ticketId, body.trim()))) }
     }
+
+    suspend fun quizStart(roundId: String): QuizPayload {
+        val text = call { request("$base/rest/v1/rpc/quiz_start", json.encodeToString(QuizStartBody.serializer(), QuizStartBody(roundId))) }
+        return json.decodeFromString(QuizPayload.serializer(), text)
+    }
+
+    suspend fun quizSave(attemptId: String, questionId: String, choice: Int?) {
+        call { request("$base/rest/v1/rpc/quiz_save", json.encodeToString(QuizSaveBody.serializer(), QuizSaveBody(attemptId, questionId, choice))) }
+    }
+
+    suspend fun quizSubmit(attemptId: String): QuizPayload {
+        val text = call { request("$base/rest/v1/rpc/quiz_submit", json.encodeToString(QuizSubmitBody.serializer(), QuizSubmitBody(attemptId))) }
+        return json.decodeFromString(QuizPayload.serializer(), text)
+    }
 }
