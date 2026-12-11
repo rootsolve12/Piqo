@@ -14,7 +14,7 @@ export function EmptyState({
   action?: ReactNode
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] border border-border bg-surface px-6 py-10 text-center">
+    <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] border border-dashed border-border-strong bg-surface-muted/60 px-6 py-8 text-center">
       <span className="relative size-[88px]" aria-hidden>
         <svg viewBox="0 0 88 88" className="absolute inset-0 size-full">
           <circle cx="44" cy="44" r="36" fill="var(--primary-soft)" />

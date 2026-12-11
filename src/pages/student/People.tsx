@@ -7,6 +7,8 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSearchPeople } from '@/features/people/api'
+import { useAuth } from '@/auth/useAuth'
+import { useColleges } from '@/features/events/api'
 import { Avatar } from '@/features/profile/Avatar'
 
 /** Find other members by name, college, headline or skill. People who set their portfolio to private are not listed. */
@@ -18,6 +20,10 @@ export function People() {
     return () => clearTimeout(t)
   }, [text])
   const results = useSearchPeople(q)
+  const { profile } = useAuth()
+  const colleges = useColleges()
+  const myCollege = profile?.college_id ? colleges.data?.get(profile.college_id)?.name : undefined
+  const ideas = [...(myCollege ? [myCollege] : []), ...(profile?.skills ?? []).slice(0, 5)]
   const short = q.trim().length < 2
 
   return (
@@ -36,7 +42,26 @@ export function People() {
       </div>
 
       {short ? (
-        <EmptyState icon={UsersRound} title="Search for someone" body="Type at least two letters. You can only find people who allow it in their portfolio privacy settings." />
+        <div className="grid gap-4">
+          <EmptyState icon={UsersRound} title="Search for someone" body="Type at least two letters. You can only find people who allow it in their portfolio privacy settings." />
+          {ideas.length > 0 && (
+            <section className="grid gap-2">
+              <h2 className="text-sm font-semibold">Start from what you already have</h2>
+              <div className="flex flex-wrap gap-2">
+                {ideas.map((idea) => (
+                  <button
+                    key={idea}
+                    type="button"
+                    onClick={() => setText(idea)}
+                    className="rounded-full border border-border bg-surface px-3 py-1.5 text-[13px] font-medium hover:bg-surface-muted"
+                  >
+                    {idea}
+                  </button>
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       ) : results.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[0, 1, 2].map((i) => (
