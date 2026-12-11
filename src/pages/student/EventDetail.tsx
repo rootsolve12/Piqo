@@ -20,6 +20,7 @@ import {
 } from '@/features/events/api'
 import { EventBanner } from '@/features/events/EventCard'
 import { RegistrationPanel } from '@/features/events/RegistrationPanel'
+import { ReportEventButton } from '@/features/admin/ReportEventButton'
 import { RoundTimeline } from '@/features/events/RoundTimeline'
 import { MODE_LABEL, teamLabel } from '@/features/events/registration'
 import { formatRange } from '@/lib/dates'
@@ -248,6 +249,7 @@ export function EventDetail() {
           </Card>
           <div className="flex gap-2">
             <WatchButton eventId={e.id} />
+            <ReportEventButton eventId={e.id} />
           </div>
           <Card className="flex flex-col gap-2 p-5 text-sm text-muted-foreground">
             <p className="flex items-center gap-2">

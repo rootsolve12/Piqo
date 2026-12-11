@@ -4,11 +4,14 @@ import { BrowseShell } from '@/layouts/BrowseShell'
 import { CollegeAdminShell, StudentShell, SuperAdminShell } from '@/layouts/shells'
 import { AREA_ROLES } from '@/lib/roles'
 import { AdminDashboard } from '@/pages/admin/AdminDashboard'
+import { AuditLog } from '@/pages/admin/AuditLog'
+import { CollegeRequests } from '@/pages/admin/CollegeRequests'
+import { Colleges } from '@/pages/admin/Colleges'
+import { Moderation } from '@/pages/admin/Moderation'
 import { CollegeDashboard } from '@/pages/college/CollegeDashboard'
 import { CollegeEvents } from '@/pages/college/CollegeEvents'
 import { CollegeOrganizers } from '@/pages/college/CollegeOrganizers'
 import { OrganizerRequests } from '@/pages/college/OrganizerRequests'
-import { ComingSoon } from '@/pages/ComingSoon'
 import { NotFound } from '@/pages/NotFound'
 import { CheckInScanner } from '@/pages/organizer/CheckInScanner'
 import { CommandCenter } from '@/pages/organizer/CommandCenter'
@@ -29,7 +32,6 @@ import { Explore } from '@/pages/student/Explore'
 import { RepresentCollege } from '@/pages/student/RepresentCollege'
 import { StudentHome } from '@/pages/student/StudentHome'
 
-const soon = (path: string, title: string) => ({ path, element: <ComingSoon title={title} /> })
 
 export const router = createBrowserRouter([
   { path: '/', element: <Landing /> },
@@ -98,10 +100,10 @@ export const router = createBrowserRouter([
         element: <SuperAdminShell />,
         children: [
           { path: '/admin', element: <AdminDashboard /> },
-          soon('/admin/college-requests', 'College admin requests'),
-          soon('/admin/colleges', 'Colleges'),
-          soon('/admin/moderation', 'Moderation'),
-          soon('/admin/audit-log', 'Audit log'),
+          { path: '/admin/college-requests', element: <CollegeRequests /> },
+          { path: '/admin/colleges', element: <Colleges /> },
+          { path: '/admin/moderation', element: <Moderation /> },
+          { path: '/admin/audit-log', element: <AuditLog /> },
         ],
       },
     ],

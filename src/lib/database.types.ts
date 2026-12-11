@@ -5,6 +5,7 @@
 export type AppRole = 'student' | 'organizer' | 'college_admin' | 'super_admin'
 export type CollegeStatus = 'active' | 'suspended'
 export type RequestStatus = 'pending' | 'approved' | 'rejected'
+export type FlagStatus = 'open' | 'dismissed' | 'actioned'
 export type EventStatus =
   | 'draft'
   | 'pending_approval'
@@ -155,6 +156,28 @@ export type CollegeAdminRequest = {
   created_at: string
 }
 
+export type EventFlag = {
+  id: string
+  event_id: string
+  reporter_id: string
+  reason: string
+  status: FlagStatus
+  reviewed_by: string | null
+  reviewed_at: string | null
+  created_at: string
+}
+
+export type AuditEntry = {
+  id: number
+  actor_id: string | null
+  action: string
+  target_type: string
+  target_id: string | null
+  college_id: string | null
+  meta: Record<string, unknown>
+  created_at: string
+}
+
 export type Notification = {
   id: string
   user_id: string
@@ -251,6 +274,8 @@ export type Database = {
       certificates: Table<Certificate, 'event_id' | 'user_id' | 'title'>
       scores: Table<Score, 'submission_id' | 'judge_id'>
       event_organizers: Table<EventOrganizer, 'event_id' | 'user_id'>
+      event_flags: Table<EventFlag, 'event_id' | 'reporter_id' | 'reason'>
+      audit_log: Table<AuditEntry>
     }
     Views: Record<string, never>
     Functions: {
@@ -262,6 +287,9 @@ export type Database = {
       withdraw_registration: Fn<{ p_event: string }, Registration>
       transition_event_status: Fn<{ p_event: string; p_to: EventStatus; p_note?: string }, OrinEvent>
       review_organizer_request: Fn<{ p_request: string; p_approve: boolean; p_note?: string }, OrganizerRequest>
+      review_college_admin_request: Fn<{ p_request: string; p_approve: boolean; p_note?: string }, CollegeAdminRequest>
+      set_college_status: Fn<{ p_college: string; p_status: CollegeStatus; p_reason: string }, College>
+      review_event_flag: Fn<{ p_flag: string; p_unpublish: boolean; p_note?: string }, EventFlag>
       revoke_organizer: Fn<{ p_user: string; p_reason: string }, undefined>
       save_rounds: Fn<{ p_event: string; p_rounds: Partial<Round>[] }, Round[]>
       check_in: Fn<
@@ -284,6 +312,7 @@ export type Database = {
       app_role: AppRole
       college_status: CollegeStatus
       request_status: RequestStatus
+      flag_status: FlagStatus
       event_status: EventStatus
       event_mode: EventMode
       round_type: RoundType
