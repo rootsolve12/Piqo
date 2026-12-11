@@ -202,6 +202,24 @@ data class TransitionBody(
 )
 
 @Serializable
+data class PlatformFlags(val circles: Boolean = true, val careers: Boolean = true)
+
+/** Maintenance mode and feature switches set by a super admin (platform_status). */
+@Serializable
+data class PlatformStatus(
+    val maintenance: Boolean = false,
+    @SerialName("maintenance_message") val message: String? = null,
+    val flags: PlatformFlags = PlatformFlags(),
+)
+
+@Serializable
+data class AccountRow(
+    val role: String? = null,
+    @SerialName("suspended_at") val suspendedAt: String? = null,
+    @SerialName("suspended_reason") val suspendedReason: String? = null,
+)
+
+@Serializable
 data class CircleRow(val id: String, val name: String, val description: String? = null)
 
 @Serializable

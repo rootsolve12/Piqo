@@ -59,7 +59,9 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import app.orin.data.AccountRow
 import app.orin.data.ApiException
+import app.orin.data.PlatformStatus
 import androidx.activity.compose.rememberLauncherForActivityResult
 import app.orin.data.AnnouncementRow
 import app.orin.data.AppNotification
@@ -143,7 +145,11 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
     var organizer by remember { mutableStateOf(false) }
     var judge by remember { mutableStateOf(false) }
     var collegeAdmin by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf(PlatformStatus()) }
+    var account by remember { mutableStateOf<AccountRow?>(null) }
     LaunchedEffect(Unit) {
+        status = runCatching { api.platformStatus() }.getOrDefault(PlatformStatus())
+        account = runCatching { api.account() }.getOrNull()
         organizer = runCatching { api.isOrganizer() }.getOrDefault(false)
         collegeAdmin = runCatching { api.isCollegeAdmin() }.getOrDefault(false)
         judge = runCatching { api.judging().isNotEmpty() }.getOrDefault(false)
@@ -160,6 +166,15 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
         if (collegeAdmin) add(Dest(6, "Approve", Icons.Default.VerifiedUser))
     }
     var moreOpen by remember { mutableStateOf(false) }
+    val suspendedReason = account?.takeIf { it.suspendedAt != null }
+    if (suspendedReason != null) {
+        Blocked("Your account is suspended", "You can’t use Orin right now." + (suspendedReason.suspendedReason?.let { " Reason given: $it" } ?: "") + " If you think this is a mistake, contact your college admin.", onSignOut)
+        return
+    }
+    if (status.maintenance && account?.role != "super_admin") {
+        Blocked("Orin is down for maintenance", status.message?.takeIf { it.isNotBlank() } ?: "We’ll be back shortly. Your work is saved.", onSignOut)
+        return
+    }
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -194,10 +209,21 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
                 4 -> ScanTab(api)
                 5 -> JudgeTab(api, onJudge)
                 6 -> ApprovalsTab(api)
-                else -> CommunityTab(api)
+                else -> CommunityTab(api, status.flags.circles, status.flags.careers)
             }
         }
     }
+}
+
+@Composable
+private fun Blocked(title: String, body: String, onSignOut: () -> Unit) = Column(
+    Modifier.fillMaxSize().padding(24.dp),
+    verticalArrangement = Arrangement.Center,
+    horizontalAlignment = Alignment.CenterHorizontally,
+) {
+    Text(title, style = MaterialTheme.typography.headlineSmall)
+    Text(body, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
+    androidx.compose.material3.OutlinedButton(onClick = onSignOut) { Text("Sign out") }
 }
 
 @Composable

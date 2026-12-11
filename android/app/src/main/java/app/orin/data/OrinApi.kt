@@ -189,6 +189,18 @@ class OrinApi(context: Context) {
         return json.decodeFromString(ListSerializer(CertificateRow.serializer()), text)
     }
 
+    suspend fun platformStatus(): PlatformStatus {
+        val text = call { request("$base/rest/v1/rpc/platform_status", "{}") }
+        return json.decodeFromString(PlatformStatus.serializer(), text)
+    }
+
+    /** The signed-in person's role and suspension, or null when it cannot be read. */
+    suspend fun account(): AccountRow? {
+        val uid = userId ?: return null
+        val text = call { request(rest("profiles", "select" to "role,suspended_at,suspended_reason", "id" to "eq.$uid")) }
+        return json.decodeFromString(ListSerializer(AccountRow.serializer()), text).firstOrNull()
+    }
+
     suspend fun isOrganizer(): Boolean {
         val uid = userId ?: return false
         val text = call { request(rest("profiles", "select" to "role", "id" to "eq.$uid")) }

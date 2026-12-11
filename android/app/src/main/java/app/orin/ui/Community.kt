@@ -40,12 +40,17 @@ private fun err(e: Throwable) = (e as? ApiException)?.message ?: "Something went
 private fun nice(s: String) = s.replace('_', ' ').replaceFirstChar { it.uppercase() }
 
 @Composable
-fun CommunityTab(api: OrinApi) {
-    var section by remember { mutableIntStateOf(0) }
+fun CommunityTab(api: OrinApi, circlesOn: Boolean = true, careersOn: Boolean = true) {
+    // Section ids stay fixed (0 circles, 1 careers, 2 help); a super admin can switch the first two off.
+    val sections = buildList {
+        if (circlesOn) add(0 to "Circles")
+        if (careersOn) add(1 to "Careers")
+        add(2 to "Help")
+    }
+    var picked by remember { mutableIntStateOf(sections.first().first) }
+    val section = if (sections.any { it.first == picked }) picked else sections.first().first
     Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = section == 0, onClick = { section = 0 }, label = { Text("Circles") })
-        FilterChip(selected = section == 1, onClick = { section = 1 }, label = { Text("Careers") })
-        FilterChip(selected = section == 2, onClick = { section = 2 }, label = { Text("Help") })
+        sections.forEach { (id, label) -> FilterChip(selected = section == id, onClick = { picked = id }, label = { Text(label) }) }
     }
     when (section) {
         0 -> CirclesSection(api)
