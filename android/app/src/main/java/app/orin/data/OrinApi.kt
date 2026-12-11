@@ -38,11 +38,11 @@ class OrinApi(context: Context) {
         }.apply()
     }
 
-    private fun request(url: String, body: String? = null, auth: Boolean = true): Request {
+    private fun request(url: String, body: String? = null, auth: Boolean = true, patch: Boolean = false): Request {
         val b = Request.Builder().url(url).header("apikey", BuildConfig.SUPABASE_KEY)
         val token = if (auth) session?.accessToken else null
         b.header("Authorization", "Bearer ${token ?: BuildConfig.SUPABASE_KEY}")
-        if (body != null) b.post(body.toRequestBody(jsonType)) else b.get()
+        if (body != null && patch) b.patch(body.toRequestBody(jsonType)) else if (body != null) b.post(body.toRequestBody(jsonType)) else b.get()
         return b.build()
     }
 
@@ -134,5 +134,36 @@ class OrinApi(context: Context) {
 
     suspend fun registerSolo(eventId: String) {
         call { request("$base/rest/v1/rpc/register_solo", json.encodeToString(RegisterSoloBody.serializer(), RegisterSoloBody(eventId))) }
+    }
+
+    suspend fun registerNewTeam(eventId: String, teamName: String) {
+        call { request("$base/rest/v1/rpc/register_new_team", json.encodeToString(RegisterTeamBody.serializer(), RegisterTeamBody(eventId, teamName.trim()))) }
+    }
+
+    suspend fun registerJoinTeam(code: String) {
+        call { request("$base/rest/v1/rpc/register_join_team", json.encodeToString(JoinTeamBody.serializer(), JoinTeamBody(code.trim()))) }
+    }
+
+    suspend fun rounds(eventId: String): List<RoundSummary> {
+        val text = call {
+            request(rest("rounds", "select" to "id,name,type,starts_at,ends_at,instructions", "event_id" to "eq.$eventId", "order" to "position.asc"))
+        }
+        return json.decodeFromString(ListSerializer(RoundSummary.serializer()), text)
+    }
+
+    suspend fun notifications(): List<AppNotification> {
+        val uid = userId ?: return emptyList()
+        val text = call {
+            request(rest("notifications", "select" to "id,title,body,read_at,created_at", "user_id" to "eq.$uid", "order" to "created_at.desc", "limit" to "50"))
+        }
+        return json.decodeFromString(ListSerializer(AppNotification.serializer()), text)
+    }
+
+    suspend fun markAllRead() {
+        val uid = userId ?: return
+        val now = java.time.Instant.now().toString()
+        call {
+            request(rest("notifications", "user_id" to "eq.$uid", "read_at" to "is.null"), json.encodeToString(ReadPatch.serializer(), ReadPatch(now)), patch = true)
+        }
     }
 }

@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -50,7 +51,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.orin.data.ApiException
+import app.orin.data.AppNotification
 import app.orin.data.EventSummary
+import app.orin.data.RoundSummary
 import app.orin.data.MyRegistration
 import app.orin.data.OrinApi
 import com.google.zxing.BarcodeFormat
@@ -123,11 +126,16 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
             NavigationBar {
                 NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(Icons.Default.Explore, null) }, label = { Text("Explore") })
                 NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Default.ConfirmationNumber, null) }, label = { Text("My events") })
+                NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Icon(Icons.Default.Notifications, null) }, label = { Text("Alerts") })
             }
         },
     ) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
-            if (tab == 0) ExploreTab(api, onEvent) else MyEventsTab(api, onEvent, onTicket, onSignOut)
+            when (tab) {
+                0 -> ExploreTab(api, onEvent)
+                1 -> MyEventsTab(api, onEvent, onTicket, onSignOut)
+                else -> AlertsTab(api)
+            }
         }
     }
 }
@@ -222,10 +230,12 @@ fun EventDetailScreen(api: OrinApi, id: String, onBack: () -> Unit) {
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var registered by remember { mutableStateOf(false) }
+    var rounds by remember { mutableStateOf<List<RoundSummary>>(emptyList()) }
     val scope = rememberCoroutineScope()
     LaunchedEffect(id) {
         try {
             event = api.event(id)
+            rounds = api.rounds(id)
             registered = api.myRegistrations().any { it.eventId == id }
         } catch (e: Exception) { error = friendly(e) }
         loaded = true
@@ -241,12 +251,37 @@ fun EventDetailScreen(api: OrinApi, id: String, onBack: () -> Unit) {
                     Text(whenText(e.startsAt), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp))
                     Text(listOfNotNull(e.category, label(e.mode), e.venue).joinToString(" · "), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
                     (e.about ?: e.summary)?.let { Text(it, modifier = Modifier.padding(top = 16.dp)) }
+                    if (rounds.isNotEmpty()) {
+                        Text("Rounds", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp))
+                        rounds.forEach { r ->
+                            Column(Modifier.padding(top = 8.dp)) {
+                                Text("${r.name} · ${label(r.type)}", style = MaterialTheme.typography.titleSmall)
+                                Text("Ends ${whenText(r.endsAt)}", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp)) }
                     status?.let { Text(it, modifier = Modifier.padding(top = 12.dp)) }
                     when {
                         registered -> Text("You’re registered for this event. Find it under My events.", modifier = Modifier.padding(top = 20.dp), style = MaterialTheme.typography.titleSmall)
-                        e.teamMax > 1 -> Text("This is a team event. Create or join a team on the web to register.", modifier = Modifier.padding(top = 20.dp))
                         e.status != "published" -> Text("Registration is closed.", modifier = Modifier.padding(top = 20.dp))
+                        e.teamMax > 1 -> TeamRegistration(
+                            busy = busy,
+                            onNew = { name ->
+                                busy = true; error = null
+                                scope.launch {
+                                    try { api.registerNewTeam(e.id, name); registered = true; status = "Team created. Share your join code from the web workspace." } catch (x: Exception) { error = friendly(x) }
+                                    busy = false
+                                }
+                            },
+                            onJoin = { code ->
+                                busy = true; error = null
+                                scope.launch {
+                                    try { api.registerJoinTeam(code); registered = true; status = "You joined the team." } catch (x: Exception) { error = friendly(x) }
+                                    busy = false
+                                }
+                            },
+                        )
                         else -> Button(
                             enabled = !busy,
                             onClick = {
@@ -282,6 +317,52 @@ fun TicketScreen(registrationId: String, title: String, onBack: () -> Unit) {
             Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 20.dp))
             Image(bitmap.asImageBitmap(), contentDescription = "Check-in QR code", modifier = Modifier.size(280.dp))
             Text("Show this code to the organizer at the door.", modifier = Modifier.padding(top = 20.dp), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}
+
+@Composable
+private fun TeamRegistration(busy: Boolean, onNew: (String) -> Unit, onJoin: (String) -> Unit) {
+    var name by remember { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
+    Column(Modifier.padding(top = 20.dp)) {
+        Text("This is a team event", style = MaterialTheme.typography.titleSmall)
+        OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("New team name") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+        Button(enabled = !busy && name.isNotBlank(), onClick = { onNew(name) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Create team and register") }
+        OutlinedTextField(value = code, onValueChange = { code = it }, label = { Text("Or enter a join code") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
+        Button(enabled = !busy && code.isNotBlank(), onClick = { onJoin(code) }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text("Join team") }
+    }
+}
+
+@Composable
+private fun AlertsTab(api: OrinApi) {
+    var items by remember { mutableStateOf<List<AppNotification>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(Unit) { try { items = api.notifications() } catch (e: Exception) { error = friendly(e) } }
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Text("Alerts", style = MaterialTheme.typography.headlineSmall)
+        TextButton(onClick = {
+            scope.launch {
+                try { api.markAllRead(); items = api.notifications() } catch (e: Exception) { error = friendly(e) }
+            }
+        }) { Text("Mark all read") }
+    }
+    val list = items
+    when {
+        error != null -> Message(error!!)
+        list == null -> Loading()
+        list.isEmpty() -> Message("You’re all caught up.")
+        else -> LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(list, key = { it.id }) { n ->
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(14.dp)) {
+                        Text(n.title, style = if (n.readAt == null) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium)
+                        n.body?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 2.dp)) }
+                        Text(whenText(n.createdAt), style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 6.dp))
+                    }
+                }
+            }
         }
     }
 }

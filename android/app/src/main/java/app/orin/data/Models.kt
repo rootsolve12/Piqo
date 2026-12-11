@@ -60,3 +60,38 @@ data class RegisterSoloBody(
 data class ApiError(val message: String? = null, @SerialName("msg") val msg: String? = null, @SerialName("error_description") val description: String? = null) {
     fun text(): String = message ?: description ?: msg ?: "Something went wrong"
 }
+
+@Serializable
+data class RegisterTeamBody(
+    @SerialName("p_event") val event: String,
+    @SerialName("p_team_name") val teamName: String,
+    @SerialName("p_answers") val answers: Map<String, String> = emptyMap(),
+)
+
+@Serializable
+data class JoinTeamBody(
+    @SerialName("p_join_code") val joinCode: String,
+    @SerialName("p_answers") val answers: Map<String, String> = emptyMap(),
+)
+
+@Serializable
+data class RoundSummary(
+    val id: String,
+    val name: String,
+    val type: String,
+    @SerialName("starts_at") val startsAt: String? = null,
+    @SerialName("ends_at") val endsAt: String? = null,
+    val instructions: String? = null,
+)
+
+@Serializable
+data class AppNotification(
+    val id: String,
+    val title: String,
+    val body: String? = null,
+    @SerialName("read_at") val readAt: String? = null,
+    @SerialName("created_at") val createdAt: String,
+)
+
+@Serializable
+data class ReadPatch(@SerialName("read_at") val readAt: String)
