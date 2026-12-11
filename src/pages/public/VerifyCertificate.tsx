@@ -1,10 +1,10 @@
-import { Check, Search, SearchX, ShieldCheck } from 'lucide-react'
+import { Check, Search, SearchX, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { EmptyState } from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useVerifyCertificate } from '@/features/profile/api'
+import { useCertificateStyle, useVerifyCertificate } from '@/features/profile/api'
 import { usePageCrumb } from '@/layouts/crumbs'
 import { formatDate, formatRange } from '@/lib/dates'
 
@@ -15,6 +15,8 @@ export function VerifyCertificate() {
   const result = useVerifyCertificate(code)
   usePageCrumb('Certificate verification')
   const c = result.data
+  const style = useCertificateStyle(c?.event_id)
+  const revoked = Boolean(c?.revoked_at)
 
   const submit = (e: FormEvent) => {
     e.preventDefault()
@@ -46,13 +48,15 @@ export function VerifyCertificate() {
         <EmptyState icon={SearchX} title="No certificate has that ID" body="Check the ID or the link and try again. IDs aren't case sensitive." />
       ) : (
         <div className="overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface shadow-[var(--shadow-1)]">
-          <div className="flex items-center gap-4 bg-success-soft px-6 py-5">
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-success text-white">
-              <ShieldCheck className="size-6" aria-hidden />
+          <div className={`flex items-center gap-4 px-6 py-5 ${revoked ? 'bg-danger-soft' : 'bg-success-soft'}`}>
+            <span className={`grid size-12 shrink-0 place-items-center rounded-full text-white ${revoked ? 'bg-danger' : 'bg-success'}`}>
+              {revoked ? <ShieldAlert className="size-6" aria-hidden /> : <ShieldCheck className="size-6" aria-hidden />}
             </span>
             <div>
-              <h1 className="text-lg font-semibold">This certificate is authentic</h1>
-              <p className="text-sm text-text-2">Issued through Orin. Checked just now against our records.</p>
+              <h1 className="text-lg font-semibold">{revoked ? 'This certificate has been revoked' : 'This certificate is authentic'}</h1>
+              <p className="text-sm text-text-2">
+                {revoked ? 'It was issued through Orin but is no longer valid.' : 'Issued through Orin. Checked just now against our records.'}
+              </p>
             </div>
           </div>
           <dl className="grid gap-x-8 gap-y-5 p-6 sm:grid-cols-2">
@@ -61,6 +65,9 @@ export function VerifyCertificate() {
               ['Achievement', c.title],
               ['Event', [c.event_title, formatRange(c.starts_at, c.ends_at)].filter(Boolean).join(' · ')],
               ['Issued by', c.issuer ?? 'Event organizers'],
+              ...(style.data?.signatory_name
+                ? [['Signed by', [style.data.signatory_name, style.data.signatory_title].filter(Boolean).join(', ')]]
+                : []),
               ['Endorsed by', c.college, true],
               ['Issued on', formatDate(c.issued_at)],
             ].map(([k, v, check]) => (
