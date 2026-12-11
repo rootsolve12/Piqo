@@ -8,7 +8,7 @@ import { formatDateTime } from '@/lib/dates'
 import type { OrinEvent, RegistrationStatus } from '@/lib/database.types'
 import { useMyRegistration, useWithdraw } from './api'
 import { TeamCode } from './TeamCode'
-import { registrationWindow } from './registration'
+import { closingNote, registrationWindow } from './registration'
 
 const STATE: Record<Exclude<RegistrationStatus, 'withdrawn'>, { icon: typeof Clock; text: string; tone: string }> = {
   pending: { icon: Clock, text: 'Registered. Waiting for the organizers to approve.', tone: 'text-warning' },
@@ -87,7 +87,10 @@ export function RegistrationPanel({ event }: { event: OrinEvent }) {
         <Link to={`/events/${event.id}/register`}>Register now</Link>
       </Button>
       {event.registration_closes_at && (
-        <p className="text-center text-xs text-muted-foreground">Closes {formatDateTime(event.registration_closes_at)}</p>
+        <p className="text-center text-xs text-muted-foreground">
+          Closes {formatDateTime(event.registration_closes_at)}
+          {closingNote(event) ? ` · ${closingNote(event)}` : ''}
+        </p>
       )}
     </>
   )
