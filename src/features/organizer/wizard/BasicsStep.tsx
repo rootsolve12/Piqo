@@ -29,6 +29,8 @@ const schema = z
     team_min: z.number().int().min(1, 'At least 1'),
     team_max: z.number().int().min(1, 'At least 1').max(20, 'At most 20'),
     capacity: z.number().int().positive('Must be more than 0').nullable(),
+    fee_amount: z.number().min(1, 'Enter at least 1 rupee').max(100000, 'At most 1,00,000').nullable(),
+    payment_instructions: z.string().trim().max(500, 'Keep it under 500 characters'),
     about_text: z.string().max(20000),
     skills: z.string().max(300),
   })
@@ -56,6 +58,8 @@ function initial(e?: OrinEvent): BasicsValues {
     team_min: e?.team_min ?? 1,
     team_max: e?.team_max ?? 1,
     capacity: e?.capacity ?? null,
+    fee_amount: e?.fee_amount && e.fee_amount > 0 ? e.fee_amount : null,
+    payment_instructions: e?.payment_instructions ?? '',
     about_text: e?.about_text ?? '',
     skills: (e?.skills ?? []).join(', '),
   }
@@ -114,6 +118,7 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
           category: d.category || null,
           department_id: d.department_id || null,
           venue: d.venue || null,
+          payment_instructions: d.fee_amount ? d.payment_instructions || null : null,
           about_text: d.about_text || null,
           banner_url: banner,
           skills: [...new Set(d.skills.split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 12),
@@ -234,6 +239,36 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
             onChange={(e) => set('capacity', e.target.value ? Number(e.target.value) : null)}
           />
         </Field>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Field id="pricing" label="Entry" hint="Paid events collect the fee when a student registers.">
+          <Select
+            id="pricing"
+            value={v.fee_amount === null ? 'free' : 'paid'}
+            onChange={(e) => set('fee_amount', e.target.value === 'paid' ? (v.fee_amount ?? 100) : null)}
+          >
+            <option value="free">Free</option>
+            <option value="paid">Paid</option>
+          </Select>
+        </Field>
+        {v.fee_amount !== null && (
+          <Field id="fee_amount" label="Fee per person (₹)" error={errors.fee_amount}>
+            <Input
+              id="fee_amount"
+              type="number"
+              min={1}
+              step="1"
+              value={v.fee_amount}
+              onChange={(e) => set('fee_amount', e.target.value ? Number(e.target.value) : null)}
+            />
+          </Field>
+        )}
+        {v.fee_amount !== null && (
+          <Field id="payment_instructions" label="Payment note (optional)" hint="For example, who to contact about refunds." error={errors.payment_instructions}>
+            <Input id="payment_instructions" value={v.payment_instructions} onChange={(e) => set('payment_instructions', e.target.value)} />
+          </Field>
+        )}
       </div>
 
       <Field id="about_text" label="About the event" hint="Markdown supported: **bold**, lists, links.">

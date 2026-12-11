@@ -1,3 +1,4 @@
+import { formatFee } from '@/features/payments/money'
 import { BadgeCheck, Bookmark, BookmarkCheck, CalendarDays, Eye, Mail, MapPin, Megaphone, Phone, SearchX, Trophy, Users } from 'lucide-react'
 import { useParams, Link } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
@@ -285,7 +286,7 @@ export function EventDetail() {
               {
                 icon: Users,
                 title: counts.data ? `${counts.data.get(e.id) ?? 0} registered` : teamLabel(e),
-                sub: [teamLabel(e), e.capacity ? `${e.capacity} capacity` : null].filter(Boolean).join(' · '),
+                sub: [teamLabel(e), e.capacity ? `${e.capacity} capacity` : null, e.fee_amount ? formatFee(e.fee_amount) : 'Free'].filter(Boolean).join(' · '),
               },
               ...(e.rewards.length ? [{ icon: Trophy, title: e.rewards[0].amount ? `${e.rewards[0].amount} · ${e.rewards[0].title}` : e.rewards[0].title, sub: e.rewards.length > 1 ? `Plus ${e.rewards.length - 1} more ${e.rewards.length === 2 ? 'reward' : 'rewards'}` : undefined }] : []),
               ...(college ? [{ icon: BadgeCheck, title: 'Approved by the institution', sub: college.name }] : []),

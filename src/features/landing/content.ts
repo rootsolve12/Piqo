@@ -93,7 +93,7 @@ export const FAQ = [
   },
   {
     q: 'What does it cost?',
-    a: 'Orin does not take payments, so there is nothing to pay inside the app. Pricing has not been announced.',
+    a: 'Creating an account is free and no payment details are asked for. Some events charge an entry fee, set by the organizer and shown on the event page. Pricing for colleges has not been announced.',
   },
   {
     q: 'Who can see a student’s entry?',
