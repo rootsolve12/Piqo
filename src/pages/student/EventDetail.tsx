@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   useColleges,
   useEvent,
+  useOrganizerProfile,
   useRegistrationCounts,
   useRounds,
   useToggleWatch,
@@ -60,6 +61,7 @@ export function EventDetail() {
   const event = useEvent(eventId)
   const rounds = useRounds(eventId)
   const colleges = useColleges()
+  const organizer = useOrganizerProfile(event.data?.created_by)
   const counts = useRegistrationCounts(eventId ? [eventId] : undefined)
   useTrackView(event.data)
   const announcements = useAnnouncements(eventId)
@@ -109,7 +111,11 @@ export function EventDetail() {
           </div>
           <h1 className="text-[32px] leading-10 font-semibold tracking-[-.025em] sm:text-[36px]">{e.title}</h1>
           <p className="max-w-3xl text-[15px] text-white/85">
-            {[e.summary, college && `by ${college.name}`].filter(Boolean).join(' · ')}
+            {e.summary && `${e.summary} · `}
+            <Link to={`/organizers/${e.created_by}`} className="underline-offset-2 hover:underline">
+              Hosted by {organizer.data?.club_name ?? 'the organizer'}
+            </Link>
+            {college && ` · ${college.name}`}
           </p>
         </div>
       </EventBanner>

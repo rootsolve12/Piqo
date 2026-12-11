@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)('playwright')
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
-import { TABLES, USER, profile } from './fixtures.mjs'
+import { RPC, TABLES, USER, profile } from './fixtures.mjs'
 
 const [role = 'student', out = '/tmp/shots', ...paths] = process.argv.slice(2)
 const dist = new URL('../../dist/', import.meta.url).pathname
@@ -30,7 +30,7 @@ await page.route('http://localhost:54321/**', async (route) => {
   const parts = url.pathname.split('/').filter(Boolean)
   const single = (route.request().headers()['accept'] ?? '').includes('vnd.pgrst.object')
   if (parts[0] === 'auth') return route.fulfill({ json: { id: USER } })
-  if (parts[2] === 'rpc') return route.fulfill({ json: [] })
+  if (parts[2] === 'rpc') return route.fulfill({ json: RPC[parts[3]] ?? [] })
   const table = parts[2]
   let rows = table === 'profiles' ? [profile(role)] : (TABLES[table] ?? [])
   // Apply simple PostgREST filters (col=eq.value, col=in.(a,b)) so single-row lookups work.

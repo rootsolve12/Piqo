@@ -288,6 +288,7 @@ export type Database = {
     Views: Record<string, never>
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
+      organizer_profile: Fn<{ p_user: string }, OrganizerProfile | null>
       event_registration_counts: Fn<{ p_events: string[] }, { event_id: string; registrations: number }[]>
       register_solo: Fn<{ p_event: string; p_answers?: Record<string, unknown> }, Registration>
       register_new_team: Fn<{ p_event: string; p_team_name: string; p_answers?: Record<string, unknown> }, Registration>
@@ -330,4 +331,22 @@ export type Database = {
     }
     CompositeTypes: Record<string, never>
   }
+}
+
+/** Public profile of an organizer and their club (organizer_profile RPC). */
+export type OrganizerProfile = {
+  user_id: string
+  full_name: string
+  avatar_url: string | null
+  headline: string | null
+  club_name: string
+  college_id: string | null
+  college_name: string | null
+  college_city: string | null
+  verified_at: string | null
+  categories: string[]
+  event_ids: string[]
+  events_hosted: number
+  participants: number
+  certificates_issued: number
 }

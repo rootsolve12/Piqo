@@ -35,6 +35,7 @@ import { NotificationSettings } from '@/pages/student/NotificationSettings'
 import { RegisterPage } from '@/pages/student/RegisterPage'
 import { Saved } from '@/pages/student/Saved'
 import { Explore, ExploreSearch } from '@/pages/student/Explore'
+import { OrganizerProfile } from '@/pages/student/OrganizerProfile'
 import { RepresentCollege } from '@/pages/student/RepresentCollege'
 import { StudentHome } from '@/pages/student/StudentHome'
 
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
       { path: '/explore/search', element: <ExploreSearch /> },
       { path: '/events/:eventId', element: <EventDetail /> },
       { path: '/verify/:code', element: <VerifyCertificate /> },
+      { path: '/organizers/:userId', element: <OrganizerProfile /> },
     ],
   },
   {

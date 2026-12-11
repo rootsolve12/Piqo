@@ -290,3 +290,16 @@ export function useWithdraw(eventId: string) {
     onError: (e) => toast.error(e.message),
   })
 }
+
+/** The public profile of an organizer: their club, college and hosting record. */
+export function useOrganizerProfile(userId: string | undefined) {
+  return useQuery({
+    queryKey: ['organizer-profile', userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('organizer_profile', { p_user: userId! })
+      if (error) throw error
+      return data
+    },
+  })
+}

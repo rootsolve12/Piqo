@@ -61,3 +61,12 @@ export const TABLES = {
   announcements: [],
   event_organizers: [{ event_id: 'e1', user_id: USER, is_owner: true, created_at: iso(-20) }],
 }
+
+export const RPC = {
+  organizer_profile: {
+    user_id: USER, full_name: 'Arjun Rao', avatar_url: null, headline: null,
+    club_name: 'Northfield Coding Club', college_id: COLLEGE, college_name: 'Northfield Institute', college_city: 'Pune',
+    verified_at: '2026-03-04T10:00:00Z', categories: ['Hackathon', 'Workshop'],
+    event_ids: ['e1', 'e2', 'e3', 'e4'], events_hosted: 4, participants: 1284, certificates_issued: 612,
+  },
+}
