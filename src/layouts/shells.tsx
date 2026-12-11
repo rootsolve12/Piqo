@@ -83,13 +83,9 @@ function growthNav(careers: boolean): NavSection {
   }
 }
 
-const organizerNav: NavSection = {
+const organizerLinkNav: NavSection = {
   title: 'Organize',
-  items: [
-    { to: '/organizer', label: 'Command Centre', icon: SquaresFour, end: true },
-    { to: '/organizer/events/new', label: 'Create event', icon: PlusCircle },
-    { to: '/organizer/opportunities', label: 'Sponsor Studio', icon: Briefcase },
-  ],
+  items: [{ to: '/organizer', label: 'Organizer workspace', icon: SquaresFour }],
 }
 
 const getInvolvedNav: NavSection = {
@@ -142,7 +138,7 @@ function WorkspaceCard({ sub, color }: { sub: string; color: string }) {
   )
 }
 
-/** Students and organizers share one shell; organizers get the Organize section and a workspace card. */
+/** The student area. Organizers and college admins also see it for their own student pages, with a link to the organizer workspace. */
 export function StudentShell() {
   const { profile } = useAuth()
   const canOrganize = profile?.role === 'organizer' || profile?.role === 'college_admin'
@@ -156,13 +152,52 @@ export function StudentShell() {
   return (
     <AppShell
       shell="student"
-      areaLabel={canOrganize ? 'Organizer' : 'Student'}
-      workspace={canOrganize ? <WorkspaceCard sub="Organizer workspace" color="#1A1926" /> : undefined}
+      areaLabel="Student"
       sections={
         canOrganize
-          ? [discoverNav, organizerNav, ...evaluateNav, myWorkNav, growth, community]
+          ? [discoverNav, organizerLinkNav, ...evaluateNav, myWorkNav, growth, community]
           : [discoverNav, ...evaluateNav, myWorkNav, growth, community, getInvolvedNav]
       }
+    />
+  )
+}
+
+/** The organizer workspace: the same quiet staff look as the college area, with navigation for running events only. */
+export function OrganizerShell() {
+  const judging = useMyJudging().data
+  const unread = useNotifications().data?.filter((n) => !n.read_at).length ?? 0
+  const evaluate: NavSection[] = judging?.length
+    ? [{ title: 'Judging', items: [{ to: '/evaluate', label: 'Evaluator desk', icon: ClipboardText, count: judging.filter((j) => j.status === 'invited').length }] }]
+    : []
+  return (
+    <AppShell
+      shell="organizer"
+      areaLabel="Organizer"
+      workspace={<WorkspaceCard sub="Organizer workspace" color="#0C8A7B" />}
+      sections={[
+        {
+          items: [
+            { to: '/organizer', label: 'Command Centre', icon: SquaresFour, end: true },
+            { to: '/organizer/events/new', label: 'Create event', icon: PlusCircle },
+            { to: '/organizer/opportunities', label: 'Sponsor Studio', icon: Briefcase },
+          ],
+        },
+        ...evaluate,
+        {
+          title: 'Account',
+          items: [
+            { to: '/inbox', label: 'Inbox', icon: Tray, count: unread },
+            { to: '/support', label: 'Help & support', icon: Lifebuoy },
+          ],
+        },
+        {
+          title: 'Student area',
+          items: [
+            { to: '/home', label: 'Back to student home', icon: SunHorizon },
+            { to: '/explore', label: 'Browse events', icon: Compass },
+          ],
+        },
+      ]}
     />
   )
 }

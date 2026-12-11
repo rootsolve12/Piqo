@@ -3,7 +3,7 @@ import { Contact, Cookies, Privacy, Refunds, Terms } from '@/pages/public/Legal'
 import { createBrowserRouter } from 'react-router'
 import { LandingEntry, RedirectIfSignedIn, RequireOnboarding, RequireRole } from '@/auth/guards'
 import { BrowseShell } from '@/layouts/BrowseShell'
-import { CollegeAdminShell, StudentShell, SuperAdminShell } from '@/layouts/shells'
+import { CollegeAdminShell, OrganizerShell, StudentShell, SuperAdminShell } from '@/layouts/shells'
 import { AREA_ROLES } from '@/lib/roles'
 import { HostRules } from '@/layouts/HostRules'
 import { AdminDashboard } from '@/pages/admin/AdminDashboard'
@@ -186,18 +186,23 @@ export const router = createBrowserRouter([
           { path: '/portfolio/edit', element: <PortfolioEditor /> },
           { path: '/become-organizer', element: <BecomeOrganizer /> },
           { path: '/represent-college', element: <RepresentCollege /> },
-          {
-            element: <RequireRole roles={AREA_ROLES.organizer} />,
-            children: [
-              { path: '/organizer', element: <OrganizerOverview /> },
-              { path: '/organizer/opportunities', element: <SponsorStudio /> },
-              { path: '/organizer/events/new', element: <EventWizard /> },
-              { path: '/organizer/events/:eventId', element: <CommandCenter /> },
-              { path: '/organizer/events/:eventId/edit', element: <EventWizard /> },
-              { path: '/organizer/events/:eventId/report', element: <ImpactReport /> },
-              { path: '/organizer/events/:eventId/check-in', element: <CheckInScanner /> },
-            ],
-          },
+        ],
+      },
+    ],
+  },
+  {
+    element: <RequireRole roles={AREA_ROLES.organizer} />,
+    children: [
+      {
+        element: <OrganizerShell />,
+        children: [
+          { path: '/organizer', element: <OrganizerOverview /> },
+          { path: '/organizer/opportunities', element: <SponsorStudio /> },
+          { path: '/organizer/events/new', element: <EventWizard /> },
+          { path: '/organizer/events/:eventId', element: <CommandCenter /> },
+          { path: '/organizer/events/:eventId/edit', element: <EventWizard /> },
+          { path: '/organizer/events/:eventId/report', element: <ImpactReport /> },
+          { path: '/organizer/events/:eventId/check-in', element: <CheckInScanner /> },
         ],
       },
     ],

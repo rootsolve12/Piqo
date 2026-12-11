@@ -18,7 +18,7 @@ import { activeItem, type NavSection } from './nav'
 
 export type { NavItem, NavSection } from './nav'
 
-export type Shell = 'student' | 'college' | 'admin'
+export type Shell = 'student' | 'college' | 'organizer' | 'admin'
 
 /**
  * The atlas web shell used by every role area: a 248px sidebar (wordmark, workspace card, grouped
@@ -44,7 +44,7 @@ export function AppShell({
   const { profile } = useAuth()
   const { pathname } = useLocation()
   useNotificationsRealtime()
-  useIdleSignOut(shell === 'admin' ? 20 : shell === 'college' ? 30 : null)
+  useIdleSignOut(shell === 'admin' ? 20 : shell === 'college' || shell === 'organizer' ? 30 : null)
   const current = activeItem(sections, pathname)
   const [pageTitle, setPageTitle] = useState<string | null>(null)
   const exact = current && current.to === pathname

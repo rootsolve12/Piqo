@@ -32,22 +32,44 @@ export function OrganizerOverview() {
     (acc, s) => ({ total: acc.total + s.pending + s.approved + s.waitlisted, pending: acc.pending + s.pending }),
     { total: 0, pending: 0 },
   )
+  const reviewTarget = all.find((e) => (stats.data?.get(e.id)?.pending ?? 0) > 0)?.id
   const nudges = events.data ? buildNudges(events.data, stats.data) : []
 
   return (
     <>
       <PageHeader title="Organizer overview" description="Your events, approvals and what needs attention." actions={create} />
       {events.data === undefined ? (
-        <Skeleton className="h-24 w-full" />
+        <Skeleton className="h-40 w-full" />
       ) : (
-        <StatsBar
-          stats={[
-            { label: 'Live events', value: all.filter((e) => LIVE.has(e.status)).length },
-            { label: 'Registrations', value: stats.data ? totals.total : '–' },
-            { label: 'Waiting for review', value: stats.data ? totals.pending : '–' },
-            { label: 'Drafts', value: all.filter((e) => e.status === 'draft').length },
-          ]}
-        />
+        <>
+          <Card className="flex flex-wrap items-center justify-between gap-4 border-primary/30 bg-primary-soft p-6">
+            <div>
+              <p className="text-sm font-medium text-primary-text">Waiting for your review</p>
+              <p className="mt-1 text-5xl font-semibold tracking-tight text-primary-text">{stats.data ? totals.pending : '–'}</p>
+              <p className="mt-1 text-sm text-text-2">
+                {!stats.data
+                  ? 'Counting registrations.'
+                  : totals.pending === 0
+                    ? 'Nothing is waiting. You are up to date.'
+                    : 'registrations are waiting for you to approve, waitlist or decline.'}
+              </p>
+            </div>
+            {reviewTarget && (
+              <Button asChild>
+                <Link to={`/organizer/events/${reviewTarget}`}>
+                  Review now <ArrowRight />
+                </Link>
+              </Button>
+            )}
+          </Card>
+          <StatsBar
+            stats={[
+              { label: 'Live events', value: all.filter((e) => LIVE.has(e.status)).length },
+              { label: 'Registrations', value: stats.data ? totals.total : '–' },
+              { label: 'Drafts', value: all.filter((e) => e.status === 'draft').length },
+            ]}
+          />
+        </>
       )}
 
       {nudges.length > 0 && (
