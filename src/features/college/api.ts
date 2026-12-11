@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/useAuth'
-import type { EventStatus } from '@/lib/database.types'
+import type { EventStatus, SavedReport } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
 /** The college the signed-in college admin manages. Row-level security limits every query below to it. */
@@ -225,6 +225,49 @@ export function useRemoveDepartment() {
       void queryClient.invalidateQueries({ queryKey: ['college', 'departments'] })
       void queryClient.invalidateQueries({ queryKey: ['departments'] })
     },
+    onError: (e) => toast.error(e.message),
+  })
+}
+
+export function useSavedReports() {
+  const collegeId = useCollegeId()
+  return useQuery({
+    queryKey: ['college', 'saved-reports', collegeId],
+    enabled: Boolean(collegeId),
+    queryFn: async () => {
+      const { data, error } = await supabase.from('saved_reports').select('*').eq('college_id', collegeId!).order('name')
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export type NewSavedReport = Pick<SavedReport, 'name' | 'dataset' | 'hidden_columns' | 'search' | 'date_from' | 'date_to'>
+
+export function useSaveReport() {
+  const collegeId = useCollegeId()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (r: NewSavedReport) => {
+      const { error } = await supabase.from('saved_reports').insert({ ...r, college_id: collegeId! })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      toast.success('Report saved')
+      void queryClient.invalidateQueries({ queryKey: ['college', 'saved-reports'] })
+    },
+    onError: (e) => toast.error(e.message.includes('saved_reports_name_idx') ? 'A saved report with that name already exists' : e.message),
+  })
+}
+
+export function useDeleteSavedReport() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('saved_reports').delete().eq('id', id)
+      if (error) throw error
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['college', 'saved-reports'] }),
     onError: (e) => toast.error(e.message),
   })
 }

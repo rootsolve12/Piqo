@@ -289,6 +289,7 @@ export type Database = {
       support_messages: Table<SupportMessage, 'ticket_id' | 'body'>
       circles: Table<Circle, 'name'>
       achievements: Table<Achievement, 'title'>
+      saved_reports: Table<SavedReport, 'college_id' | 'name' | 'dataset'>
       departments: Table<Department, 'college_id' | 'name'>
       event_certificate_style: Table<CertificateStyleRow, 'event_id'>
       circle_members: Table<CircleMember, 'circle_id'>
@@ -657,6 +658,18 @@ export type SystemHealth = {
   reminder_job_scheduled: boolean
   reminder_job_last_status: string | null
   reminder_job_last_run: string | null
+}
+export type SavedReport = {
+  id: string
+  college_id: string
+  created_by: string
+  name: string
+  dataset: 'events' | 'students' | 'departments'
+  hidden_columns: string[]
+  search: string
+  date_from: string | null
+  date_to: string | null
+  created_at: string
 }
 export type PlatformFlag = 'circles' | 'careers'
 export type PlatformStatus = { maintenance: boolean; maintenance_message: string; flags: Record<PlatformFlag, boolean> }

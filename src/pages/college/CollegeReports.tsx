@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useCollegeEvents, useCollegeStudents, useDepartmentRollup } from '@/features/college/api'
+import { useCollegeEvents, useCollegeStudents, useDeleteSavedReport, useDepartmentRollup, useSavedReports, useSaveReport } from '@/features/college/api'
 import {
   buildReport,
   DEPARTMENT_COLUMNS,
@@ -19,7 +19,7 @@ import {
 import { useRegistrationStats } from '@/features/organizer/api'
 import { useDepartments } from '@/features/profile/api'
 import { downloadCsv, toCsv } from '@/lib/csv'
-import type { CollegeStudent, DepartmentRollup } from '@/lib/database.types'
+import type { CollegeStudent, DepartmentRollup, SavedReport } from '@/lib/database.types'
 
 type Dataset = 'events' | 'students' | 'departments'
 
@@ -43,6 +43,18 @@ export function CollegeReports() {
   const [search, setSearch] = useState('')
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
+  const [reportName, setReportName] = useState('')
+  const saved = useSavedReports()
+  const saveReport = useSaveReport()
+  const deleteReport = useDeleteSavedReport()
+
+  function load(r: SavedReport) {
+    setDataset(r.dataset)
+    setHidden((h) => ({ ...h, [r.dataset]: r.hidden_columns }))
+    setSearch(r.search)
+    setFrom(r.date_from ?? '')
+    setTo(r.date_to ?? '')
+  }
 
   const eventRows = useMemo<EventRow[]>(() => {
     const names = new Map(departments.data?.map((d) => [d.id, d.name]))
@@ -128,6 +140,46 @@ export function CollegeReports() {
             </>
           )}
         </div>
+      </Card>
+      <Card className="grid gap-3 p-5">
+        <h2 className="font-semibold">Saved reports</h2>
+        <form
+          className="flex flex-wrap items-end gap-3"
+          onSubmit={(e) => {
+            e.preventDefault()
+            saveReport.mutate(
+              { name: reportName.trim(), dataset, hidden_columns: hidden[dataset], search: search.trim(), date_from: from || null, date_to: to || null },
+              { onSuccess: () => setReportName('') },
+            )
+          }}
+        >
+          <div className="grid gap-1.5">
+            <Label htmlFor="rname">Save this setup as</Label>
+            <Input id="rname" value={reportName} maxLength={80} minLength={2} onChange={(e) => setReportName(e.target.value)} placeholder="e.g. Spring events" className="w-64" />
+          </div>
+          <Button type="submit" variant="secondary" disabled={saveReport.isPending || reportName.trim().length < 2}>
+            Save
+          </Button>
+        </form>
+        {saved.data && saved.data.length > 0 && (
+          <ul className="divide-y divide-border text-sm">
+            {saved.data.map((r) => (
+              <li key={r.id} className="flex items-center justify-between gap-3 py-2">
+                <span>
+                  <span className="font-medium">{r.name}</span> <span className="text-muted-foreground">· {r.dataset}</span>
+                </span>
+                <span className="flex gap-2">
+                  <Button size="sm" variant="secondary" onClick={() => load(r)}>
+                    Load
+                  </Button>
+                  <Button size="sm" variant="ghost" disabled={deleteReport.isPending} onClick={() => deleteReport.mutate(r.id)}>
+                    Delete
+                  </Button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </Card>
       {loading ? (
         <Skeleton className="h-48 w-full" />
