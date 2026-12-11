@@ -259,7 +259,7 @@ export function Landing() {
         {/* Proof */}
         <section className={`${WRAP} py-16`}>
           <Reveal>
-            <h2 className="heading-3 max-w-2xl">Built to be checked, not just trusted</h2>
+            <h2 className="heading-3 max-w-2xl">Built so you can check it yourself</h2>
           </Reveal>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {PROOF.map((p) => (
