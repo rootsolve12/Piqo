@@ -23,6 +23,8 @@ const server = createServer(async (req, res) => {
 
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1440, height: 1024 }, deviceScaleFactor: 1 })
+page.on('pageerror', (e) => console.log('PAGEERROR', e.message))
+page.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text().slice(0, 200)))
 await page.route('http://localhost:54321/**', async (route) => {
   const url = new URL(route.request().url())
   const parts = url.pathname.split('/').filter(Boolean)
@@ -30,7 +32,15 @@ await page.route('http://localhost:54321/**', async (route) => {
   if (parts[0] === 'auth') return route.fulfill({ json: { id: USER } })
   if (parts[2] === 'rpc') return route.fulfill({ json: [] })
   const table = parts[2]
-  const rows = table === 'profiles' ? [profile(role)] : (TABLES[table] ?? [])
+  let rows = table === 'profiles' ? [profile(role)] : (TABLES[table] ?? [])
+  // Apply simple PostgREST filters (col=eq.value, col=in.(a,b)) so single-row lookups work.
+  for (const [col, expr] of url.searchParams) {
+    if (expr.startsWith('eq.')) rows = rows.filter((r) => String(r[col]) === expr.slice(3))
+    else if (expr.startsWith('in.(')) {
+      const set = new Set(expr.slice(4, -1).split(',').map((v) => v.replace(/^"|"$/g, '')))
+      rows = rows.filter((r) => set.has(String(r[col])))
+    }
+  }
   return route.fulfill({ json: single ? (rows[0] ?? null) : rows, headers: { 'content-range': `0-${rows.length}/${rows.length}` } })
 })
 await page.addInitScript((uid) => {

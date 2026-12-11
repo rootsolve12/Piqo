@@ -16,7 +16,7 @@ export function profile(role) {
 
 const ev = (id, title, status, start, extra = {}) => ({
   id, college_id: COLLEGE, created_by: USER, title, summary: 'Build something that matters in 36 hours.',
-  category: 'hackathon', status, mode: 'hybrid', venue: 'Main Auditorium', starts_at: iso(start), ends_at: iso(start + 2),
+  category: 'Hackathon', status, mode: 'hybrid', venue: 'Main Auditorium', starts_at: iso(start), ends_at: iso(start + 2),
   registration_opens_at: iso(-10), registration_closes_at: iso(start - 1), capacity: 300, team_min: 2, team_max: 4,
   banner_url: null, description: 'A long description.', theme_tracks: [], details: {}, gallery: [], contacts: [], rewards: [],
   about_host: null, created_at: iso(-20), updated_at: iso(-2), ...extra,
@@ -29,6 +29,8 @@ export const TABLES = {
     ev('e2', 'Build Night #42', 'published', 6),
     ev('e3', 'Robo Rumble', 'draft', 20),
     ev('e4', 'CodeRelay Qualifier', 'pending_approval', 12),
+    ev('e5', 'Data Dash', 'published', 9, { category: 'Competition', mode: 'online', rewards: [{ title: 'Winner', amount: '₹60,000' }], summary: 'Python and SQL analytics sprint' }),
+    ev('e6', 'Quantum Computing Workshop', 'published', 5, { category: 'Workshop', mode: 'online', team_max: 1, team_min: 1 }),
   ],
   registrations: [
     { id: 'r1', event_id: 'e1', user_id: USER, team_id: null, status: 'approved', answers: {}, checked_in_at: null, created_at: iso(-9), updated_at: iso(-9) },

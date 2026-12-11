@@ -249,14 +249,19 @@ export function useRegister(eventId: string) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: async (
-      input: { kind: 'solo' } | { kind: 'new-team'; teamName: string } | { kind: 'join-team'; code: string },
+      input: (
+        | { kind: 'solo' }
+        | { kind: 'new-team'; teamName: string }
+        | { kind: 'join-team'; code: string }
+      ) & { answers?: Record<string, unknown> },
     ) => {
+      const p_answers = input.answers ?? {}
       const res =
         input.kind === 'solo'
-          ? await supabase.rpc('register_solo', { p_event: eventId })
+          ? await supabase.rpc('register_solo', { p_event: eventId, p_answers })
           : input.kind === 'new-team'
-            ? await supabase.rpc('register_new_team', { p_event: eventId, p_team_name: input.teamName })
-            : await supabase.rpc('register_join_team', { p_join_code: input.code })
+            ? await supabase.rpc('register_new_team', { p_event: eventId, p_team_name: input.teamName, p_answers })
+            : await supabase.rpc('register_join_team', { p_join_code: input.code, p_answers })
       if (res.error) throw res.error
       return res.data
     },

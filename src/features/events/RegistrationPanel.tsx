@@ -1,5 +1,4 @@
-import { CheckCircle2, Clock, Hourglass, LogIn, XCircle } from 'lucide-react'
-import { useState } from 'react'
+import { ArrowRight, CheckCircle2, Clock, Hourglass, LogIn, XCircle } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { ConfirmButton } from '@/components/ConfirmButton'
@@ -8,15 +7,14 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/dates'
 import type { OrinEvent, RegistrationStatus } from '@/lib/database.types'
 import { useMyRegistration, useWithdraw } from './api'
-import { RegisterDialog } from './RegisterDialog'
 import { TeamCode } from './TeamCode'
 import { registrationWindow } from './registration'
 
 const STATE: Record<Exclude<RegistrationStatus, 'withdrawn'>, { icon: typeof Clock; text: string; tone: string }> = {
   pending: { icon: Clock, text: 'Registered. Waiting for the organizers to approve.', tone: 'text-amber-700' },
-  approved: { icon: CheckCircle2, text: 'You’re in! Your registration is approved.', tone: 'text-green-700' },
+  approved: { icon: CheckCircle2, text: 'You’re in! Your registration is approved.', tone: 'text-success' },
   waitlisted: { icon: Hourglass, text: 'You’re on the waitlist. We’ll let you know if a spot opens.', tone: 'text-orange-700' },
-  rejected: { icon: XCircle, text: 'Your registration wasn’t approved for this event.', tone: 'text-red-700' },
+  rejected: { icon: XCircle, text: 'Your registration wasn’t approved for this event.', tone: 'text-danger' },
 }
 
 /** The "Register" area on the event page: shows the right action for who you are and where the event is. */
@@ -25,7 +23,6 @@ export function RegistrationPanel({ event }: { event: OrinEvent }) {
   const location = useLocation()
   const registration = useMyRegistration(event.id)
   const withdraw = useWithdraw(event.id)
-  const [open, setOpen] = useState(false)
   const window = registrationWindow(event)
 
   if (!session) {
@@ -49,6 +46,13 @@ export function RegistrationPanel({ event }: { event: OrinEvent }) {
           <s.icon className="mt-0.5 size-4 shrink-0" aria-hidden /> {s.text}
         </p>
         {reg.team_id && <TeamCode teamId={reg.team_id} />}
+        {reg.status === 'approved' && (
+          <Button asChild className="w-full">
+            <Link to={`/events/${event.id}/workspace`}>
+              <ArrowRight /> Open event workspace
+            </Link>
+          </Button>
+        )}
         {(reg.status === 'pending' || reg.status === 'approved' || reg.status === 'waitlisted') && window.open && (
           <ConfirmButton
             className="self-start text-danger"
@@ -79,13 +83,12 @@ export function RegistrationPanel({ event }: { event: OrinEvent }) {
 
   return (
     <>
-      <Button className="w-full" onClick={() => setOpen(true)}>
-        Register now
+      <Button className="w-full" asChild>
+        <Link to={`/events/${event.id}/register`}>Register now</Link>
       </Button>
       {event.registration_closes_at && (
         <p className="text-center text-xs text-muted-foreground">Closes {formatDateTime(event.registration_closes_at)}</p>
       )}
-      <RegisterDialog event={event} open={open} onOpenChange={setOpen} />
     </>
   )
 }

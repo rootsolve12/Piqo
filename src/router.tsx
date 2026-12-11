@@ -32,8 +32,9 @@ import { EventDetail } from '@/pages/student/EventDetail'
 import { Inbox } from '@/pages/student/Inbox'
 import { Journey } from '@/pages/student/Journey'
 import { NotificationSettings } from '@/pages/student/NotificationSettings'
+import { RegisterPage } from '@/pages/student/RegisterPage'
 import { Saved } from '@/pages/student/Saved'
-import { Explore } from '@/pages/student/Explore'
+import { Explore, ExploreSearch } from '@/pages/student/Explore'
 import { RepresentCollege } from '@/pages/student/RepresentCollege'
 import { StudentHome } from '@/pages/student/StudentHome'
 
@@ -52,6 +53,7 @@ export const router = createBrowserRouter([
     element: <BrowseShell />,
     children: [
       { path: '/explore', element: <Explore /> },
+      { path: '/explore/search', element: <ExploreSearch /> },
       { path: '/events/:eventId', element: <EventDetail /> },
       { path: '/verify/:code', element: <VerifyCertificate /> },
     ],
@@ -64,6 +66,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/home', element: <StudentHome /> },
           { path: '/events/:eventId/workspace', element: <Workspace /> },
+          { path: '/events/:eventId/register', element: <RegisterPage /> },
           { path: '/calendar', element: <CalendarPage /> },
           { path: '/saved', element: <Saved /> },
           { path: '/compare', element: <Compare /> },

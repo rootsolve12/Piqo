@@ -181,7 +181,7 @@ function TopSearch({ placeholder }: { placeholder: string }) {
       className="hidden h-[34px] w-[320px] items-center gap-2 rounded-lg border border-border bg-surface-muted px-2.5 text-[13.5px] text-muted-foreground focus-within:border-primary focus-within:shadow-[0_0_0_3px_var(--ring)] md:flex"
       onSubmit={(e) => {
         e.preventDefault()
-        navigate(`/explore${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`)
+        navigate(`/explore/search${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ''}`)
         ref.current?.blur()
       }}
     >
@@ -192,7 +192,7 @@ function TopSearch({ placeholder }: { placeholder: string }) {
         onChange={(e) => setQ(e.target.value)}
         placeholder={placeholder}
         aria-label="Search"
-        className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground"
+        className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-none"
       />
       <kbd className="rounded border border-border bg-surface px-[5px] py-[3px] font-mono text-[11px] leading-none text-muted-foreground">
         ⌘K

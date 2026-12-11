@@ -1,12 +1,13 @@
-import { Bookmark, BookmarkCheck, CalendarDays, Mail, MapPin, Phone, SearchX, Users } from 'lucide-react'
+import { BadgeCheck, Bookmark, BookmarkCheck, CalendarDays, Eye, Mail, MapPin, Megaphone, Phone, SearchX, Trophy, Users } from 'lucide-react'
 import { useParams, Link } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { EmptyState } from '@/components/EmptyState'
 import { Markdown } from '@/components/Markdown'
-import { StatsBar } from '@/components/PageHeader'
+import { usePageCrumb } from '@/layouts/crumbs'
+import { useAnnouncements } from '@/features/workspace/api'
 import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
@@ -23,7 +24,7 @@ import { RegistrationPanel } from '@/features/events/RegistrationPanel'
 import { ReportEventButton } from '@/features/admin/ReportEventButton'
 import { RoundTimeline } from '@/features/events/RoundTimeline'
 import { MODE_LABEL, teamLabel } from '@/features/events/registration'
-import { formatRange } from '@/lib/dates'
+import { formatDateTime, formatRange, relative } from '@/lib/dates'
 import type { OrinEvent } from '@/lib/database.types'
 
 function WatchButton({ eventId }: { eventId: string }) {
@@ -43,8 +44,8 @@ function WatchButton({ eventId }: { eventId: string }) {
 function tabsFor(event: OrinEvent) {
   const d = event.details ?? {}
   return [
-    { value: 'overview', label: 'Overview', show: true },
     { value: 'rounds', label: 'Rounds', show: true },
+    { value: 'overview', label: 'Overview', show: true },
     { value: 'tracks', label: 'Theme & Tracks', show: event.theme_tracks.length > 0 },
     { value: 'details', label: 'Details', show: Boolean(d.eligibility || d.rules || d.schedule || d.faqs?.length) },
     { value: 'gallery', label: 'Gallery', show: event.gallery.length > 0 },
@@ -61,6 +62,8 @@ export function EventDetail() {
   const colleges = useColleges()
   const counts = useRegistrationCounts(eventId ? [eventId] : undefined)
   useTrackView(event.data)
+  const announcements = useAnnouncements(eventId)
+  usePageCrumb(event.data?.title ?? 'Event')
 
   if (event.isPending) {
     return (
@@ -92,32 +95,28 @@ export function EventDetail() {
 
   return (
     <article className="flex flex-col gap-6">
-      <EventBanner event={e} className="h-40 w-full rounded-[var(--radius-card)] sm:h-56" />
+      <EventBanner event={e} className="-mx-4 -mt-6 min-h-[200px] sm:-mx-6 lg:-mx-8">
+        <span aria-hidden className="absolute top-14 right-14 hidden size-3.5 rounded-full bg-white/85 sm:block" />
+        <div className="relative z-10 flex min-h-[200px] flex-col justify-end gap-3 px-4 py-7 text-white sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <StatusBadge status={e.status} className="bg-white/95" />
+            {e.category && <span className="inline-flex h-[22px] items-center rounded-full bg-white/15 px-2 text-xs font-medium">{e.category}</span>}
+            {e.view_count > 0 && (
+              <span className="inline-flex h-[22px] items-center gap-1 rounded-full bg-white/15 px-2 text-xs font-medium">
+                <Eye className="size-3.5" aria-hidden /> {e.view_count.toLocaleString()} views
+              </span>
+            )}
+          </div>
+          <h1 className="text-[32px] leading-10 font-semibold tracking-[-.025em] sm:text-[36px]">{e.title}</h1>
+          <p className="max-w-3xl text-[15px] text-white/85">
+            {[e.summary, college && `by ${college.name}`].filter(Boolean).join(' · ')}
+          </p>
+        </div>
+      </EventBanner>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
-          <header className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <StatusBadge status={e.status} />
-              {e.category && (
-                <span className="rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-medium">{e.category}</span>
-              )}
-            </div>
-            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{e.title}</h1>
-            {college && <p className="text-sm text-muted-foreground">Hosted at {college.name}</p>}
-            {e.summary && <p className="text-muted-foreground">{e.summary}</p>}
-          </header>
-
-          <StatsBar
-            stats={[
-              { label: 'When', value: <span className="text-base">{formatRange(e.starts_at, e.ends_at)}</span> },
-              { label: 'Where', value: <span className="text-base">{e.venue || MODE_LABEL[e.mode]}</span> },
-              { label: 'Format', value: <span className="text-base">{teamLabel(e)}</span> },
-              { label: 'Registered', value: counts.data ? (counts.data.get(e.id) ?? 0) : '–' },
-            ]}
-          />
-
-          <Tabs defaultValue="overview">
+          <Tabs defaultValue="rounds">
             <TabsList>
               {tabs.map((t) => (
                 <TabsTrigger key={t.value} value={t.value}>
@@ -240,28 +239,59 @@ export function EventDetail() {
               <Markdown>{e.about_host}</Markdown>
             </TabsContent>
           </Tabs>
+
+          {announcements.data && announcements.data.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>Latest announcements</CardTitle>
+              </CardHeader>
+              <ul className="divide-y divide-divider">
+                {announcements.data.slice(0, 3).map((a) => (
+                  <li key={a.id} className="flex gap-3 px-4 py-3.5">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-primary-soft text-primary-text">
+                      <Megaphone className="size-[18px]" aria-hidden />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[13.5px] font-semibold">{a.title}</p>
+                      {a.body && <Markdown className="line-clamp-2 text-[13px] text-text-2">{a.body}</Markdown>}
+                      <p className="text-xs text-muted-foreground">{relative(a.created_at)}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
         </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
-          <Card className="flex flex-col gap-3 p-5">
-            <h2 className="font-semibold">Take part</h2>
+          <Card className="flex flex-col gap-3 p-4">
+            <h2 className="text-[13px] text-muted-foreground">Your registration</h2>
             <RegistrationPanel event={e} />
           </Card>
           <div className="flex gap-2">
             <WatchButton eventId={e.id} />
             <ReportEventButton eventId={e.id} />
           </div>
-          <Card className="flex flex-col gap-2 p-5 text-sm text-muted-foreground">
-            <p className="flex items-center gap-2">
-              <CalendarDays className="size-4" aria-hidden /> {formatRange(e.starts_at, e.ends_at)}
-            </p>
-            <p className="flex items-center gap-2">
-              <MapPin className="size-4" aria-hidden /> {e.venue || MODE_LABEL[e.mode]}
-            </p>
-            <p className="flex items-center gap-2">
-              <Users className="size-4" aria-hidden /> {teamLabel(e)}
-              {e.capacity ? ` · ${e.capacity} spots` : ''}
-            </p>
+          <Card className="divide-y divide-divider">
+            {[
+              { icon: CalendarDays, title: formatRange(e.starts_at, e.ends_at), sub: e.registration_closes_at ? `Registration closes ${formatDateTime(e.registration_closes_at)}` : undefined },
+              { icon: MapPin, title: e.venue || MODE_LABEL[e.mode], sub: e.venue ? MODE_LABEL[e.mode] : undefined },
+              {
+                icon: Users,
+                title: counts.data ? `${counts.data.get(e.id) ?? 0} registered` : teamLabel(e),
+                sub: [teamLabel(e), e.capacity ? `${e.capacity} capacity` : null].filter(Boolean).join(' · '),
+              },
+              ...(e.rewards.length ? [{ icon: Trophy, title: e.rewards[0].amount ? `${e.rewards[0].amount} · ${e.rewards[0].title}` : e.rewards[0].title, sub: e.rewards.length > 1 ? `Plus ${e.rewards.length - 1} more ${e.rewards.length === 2 ? 'reward' : 'rewards'}` : undefined }] : []),
+              ...(college ? [{ icon: BadgeCheck, title: 'Approved by the institution', sub: college.name }] : []),
+            ].map((f) => (
+              <div key={f.title} className="flex items-start gap-3 px-4 py-3.5">
+                <f.icon className="mt-0.5 size-[18px] shrink-0 text-muted-foreground" aria-hidden />
+                <div className="min-w-0">
+                  <p className="text-[13.5px] font-semibold">{f.title}</p>
+                  {f.sub && <p className="text-xs text-muted-foreground">{f.sub}</p>}
+                </div>
+              </div>
+            ))}
           </Card>
         </aside>
       </div>
