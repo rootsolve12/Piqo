@@ -47,7 +47,7 @@ const growthNav: NavSection = {
   title: 'Growth',
   items: [
     { to: '/certificates', label: 'Certificates', icon: Award },
-    { to: '/profile', label: 'Portfolio', icon: IdCard },
+    { to: '/portfolio', label: 'Portfolio', icon: IdCard },
   ],
 }
 

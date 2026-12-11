@@ -284,10 +284,14 @@ export type Database = {
       notification_preferences: Table<NotificationPreferences, 'user_id'>
       event_flags: Table<EventFlag, 'event_id' | 'reporter_id' | 'reason'>
       audit_log: Table<AuditEntry>
+      portfolio_settings: Table<PortfolioSettings, 'user_id'>
+      portfolio_views: Table<PortfolioViews, 'user_id'>
     }
     Views: Record<string, never>
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
+      public_portfolio: Fn<{ p_user: string }, PublicPortfolio | null>
+      record_portfolio_view: Fn<{ p_user: string }, undefined>
       organizer_profile: Fn<{ p_user: string }, OrganizerProfile | null>
       event_registration_counts: Fn<{ p_events: string[] }, { event_id: string; registrations: number }[]>
       register_solo: Fn<{ p_event: string; p_answers?: Record<string, unknown> }, Registration>
@@ -365,4 +369,47 @@ export type CertificateDetails = {
   issuer: string | null
   issued_at: string
   verification_code: string
+}
+
+export type PortfolioVisibility = 'public' | 'members' | 'private'
+export type PortfolioTheme = 'iris' | 'teal' | 'ink' | 'amber'
+
+export type PortfolioSettings = {
+  user_id: string
+  visibility: PortfolioVisibility
+  theme: PortfolioTheme
+  show_events: boolean
+  show_certificates: boolean
+  show_skills: boolean
+  featured: string[]
+  updated_at: string
+}
+
+export type PortfolioViews = { user_id: string; viewed_on: string; views: number }
+
+export type PortfolioEvent = {
+  event_id: string
+  title: string
+  category: string | null
+  starts_at: string | null
+  college: string
+  kinds: CertificateKind[]
+  awards: string[]
+  featured: boolean
+}
+
+/** Everything a portfolio page shows (public_portfolio RPC). */
+export type PublicPortfolio = {
+  user_id: string
+  full_name: string
+  avatar_url: string | null
+  headline: string | null
+  bio: string | null
+  college: string | null
+  city: string | null
+  skills: string[]
+  settings: Omit<PortfolioSettings, 'user_id' | 'updated_at'>
+  stats: { events: number; podiums: number; certificates: number; skills: number }
+  events: PortfolioEvent[]
+  certificates: { title: string; kind: CertificateKind; event_title: string; code: string }[]
 }

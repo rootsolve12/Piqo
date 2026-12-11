@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/useAuth'
-import type { Profile } from '@/lib/database.types'
+import type { PortfolioSettings, Profile } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
 export function useMyCertificates() {
@@ -55,15 +55,57 @@ export function useProfile(userId: string | undefined) {
   })
 }
 
-export function usePortfolio(userId: string | undefined) {
+/** A portfolio as its visitors see it, or null when it is hidden from the caller. */
+export function usePublicPortfolio(userId: string | undefined) {
   return useQuery({
     queryKey: ['portfolio', userId],
     enabled: Boolean(userId),
     queryFn: async () => {
-      const { data, error } = await supabase.rpc('portfolio', { p_user: userId! })
+      const { data, error } = await supabase.rpc('public_portfolio', { p_user: userId! })
       if (error) throw error
       return data
     },
+  })
+}
+
+export async function recordPortfolioView(userId: string) {
+  await supabase.rpc('record_portfolio_view', { p_user: userId })
+}
+
+/** Daily view counts of my portfolio over the last two months. */
+export function usePortfolioViews() {
+  const { session } = useAuth()
+  const userId = session?.user.id
+  return useQuery({
+    queryKey: ['portfolio-views', userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const since = new Date()
+      since.setDate(1)
+      since.setMonth(since.getMonth() - 1)
+      const { data, error } = await supabase
+        .from('portfolio_views')
+        .select('*')
+        .eq('user_id', userId!)
+        .gte('viewed_on', since.toISOString().slice(0, 10))
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export type PortfolioPatch = Partial<Omit<PortfolioSettings, 'user_id' | 'updated_at'>>
+
+export function useSavePortfolioSettings() {
+  const { session } = useAuth()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (patch: PortfolioPatch) => {
+      const { error } = await supabase.from('portfolio_settings').upsert({ user_id: session!.user.id, ...patch })
+      if (error) throw error
+    },
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['portfolio'] }),
+    onError: (e) => toast.error(e.message),
   })
 }
 
@@ -79,6 +121,7 @@ export function useUpdateProfile() {
       toast.success('Profile saved')
       void refreshProfile()
       void queryClient.invalidateQueries({ queryKey: ['profile-public'] })
+      void queryClient.invalidateQueries({ queryKey: ['portfolio'] })
     },
     onError: (e) => toast.error(e.message),
   })

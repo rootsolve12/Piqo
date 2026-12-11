@@ -57,6 +57,7 @@ export const TABLES = {
   college_admin_requests: [],
   event_flags: [],
   audit_log: [],
+  portfolio_views: [{ user_id: USER, viewed_on: iso(-3).slice(0, 10), views: 41 }, { user_id: USER, viewed_on: iso(-40).slice(0, 10), views: 28 }],
   certificates: [
     { id: 'c1', event_id: 'e4', user_id: USER, kind: 'winner', title: '1st place', file_path: null, verification_code: 'A1B2C3D4E5F60718', issued_by: USER, issued_at: iso(-30) },
     { id: 'c2', event_id: 'e3', user_id: USER, kind: 'participation', title: 'Participation', file_path: null, verification_code: 'FFEE001122334455', issued_by: USER, issued_at: iso(-60) },
@@ -66,6 +67,21 @@ export const TABLES = {
 }
 
 export const RPC = {
+  public_portfolio: {
+    user_id: USER, full_name: 'Meera Iyer', avatar_url: null, headline: 'ML engineer building climate tools that work offline',
+    bio: '3rd-year CSE at Northfield. I like problems where a cheap sensor and a careful model beat an expensive one.',
+    college: 'Northfield Institute', city: 'Pune', skills: ['Python', 'Machine learning', 'React', 'IoT', 'Pitching'],
+    settings: { visibility: 'public', theme: 'iris', show_events: true, show_certificates: true, show_skills: true, featured: ['e4'] },
+    stats: { events: 2, podiums: 1, certificates: 2, skills: 5 },
+    events: [
+      { event_id: 'e4', title: 'CodeRelay Qualifier', category: 'Hackathon', starts_at: iso(-34), college: 'Northfield Institute', kinds: ['winner'], awards: ['1st place'], featured: true },
+      { event_id: 'e3', title: 'Robo Rumble', category: 'Competition', starts_at: iso(-64), college: 'Northfield Institute', kinds: ['participation'], awards: [], featured: false },
+    ],
+    certificates: [
+      { title: '1st place', kind: 'winner', event_title: 'CodeRelay Qualifier', code: 'A1B2C3D4E5F60718' },
+      { title: 'Participation', kind: 'participation', event_title: 'Robo Rumble', code: 'FFEE001122334455' },
+    ],
+  },
   verify_certificate: [{
     title: '1st place', kind: 'winner', recipient: 'Meera Iyer', event_id: 'e4', event_title: 'CodeRelay 2026',
     event_category: 'Hackathon', college: 'Northfield Institute', starts_at: iso(-34), ends_at: iso(-32),

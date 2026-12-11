@@ -37,6 +37,9 @@ import { Saved } from '@/pages/student/Saved'
 import { Explore, ExploreSearch } from '@/pages/student/Explore'
 import { OrganizerProfile } from '@/pages/student/OrganizerProfile'
 import { CertificateDetail } from '@/pages/student/CertificateDetail'
+import { PortfolioEditor } from '@/pages/student/PortfolioEditor'
+import { PortfolioPage } from '@/pages/student/PortfolioPage'
+import { PeopleRedirect, PublicPortfolio } from '@/pages/public/PublicPortfolio'
 import { RepresentCollege } from '@/pages/student/RepresentCollege'
 import { StudentHome } from '@/pages/student/StudentHome'
 
@@ -60,6 +63,8 @@ export const router = createBrowserRouter([
       { path: '/verify', element: <VerifyCertificate /> },
       { path: '/verify/:code', element: <VerifyCertificate /> },
       { path: '/organizers/:userId', element: <OrganizerProfile /> },
+      { path: '/p/:userId', element: <PublicPortfolio /> },
+      { path: '/people/:userId', element: <PeopleRedirect /> },
     ],
   },
   {
@@ -80,7 +85,8 @@ export const router = createBrowserRouter([
           { path: '/certificates', element: <Certificates /> },
           { path: '/certificates/:code', element: <CertificateDetail /> },
           { path: '/profile', element: <ProfilePage /> },
-          { path: '/people/:userId', element: <ProfilePage /> },
+          { path: '/portfolio', element: <PortfolioPage /> },
+          { path: '/portfolio/edit', element: <PortfolioEditor /> },
           { path: '/become-organizer', element: <BecomeOrganizer /> },
           { path: '/represent-college', element: <RepresentCollege /> },
           {
