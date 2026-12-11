@@ -48,6 +48,8 @@ export type Profile = {
   role: AppRole
   college_id: string | null
   department_id: string | null
+  suspended_at: string | null
+  suspended_reason: string | null
   headline: string | null
   bio: string | null
   skills: string[]
@@ -319,6 +321,11 @@ export type Database = {
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
       my_feedback: Fn<{ p_registration: string }, RoundFeedback[]>
+      platform_status: Fn<Record<string, never>, PlatformStatus>
+      admin_set_maintenance: Fn<{ p_on: boolean; p_message?: string }, undefined>
+      admin_set_flag: Fn<{ p_flag: PlatformFlag; p_enabled: boolean }, undefined>
+      admin_set_suspended: Fn<{ p_user: string; p_suspended: boolean; p_reason?: string | null }, undefined>
+      admin_suspended: Fn<Record<string, never>, { id: string; suspended_at: string; suspended_reason: string | null }[]>
       department_rollup: Fn<Record<string, never>, DepartmentRollup[]>
       college_students: Fn<Record<string, never>, CollegeStudent[]>
       admin_users: Fn<{ p_search?: string | null; p_limit?: number }, AdminUser[]>
@@ -612,6 +619,8 @@ export type JudgeConflict = { submission_id: string; judge_id: string; reason: s
 export type ScoreDraft = { submission_id: string; judge_id: string; criteria: Record<string, number>; comment: string | null; updated_at: string }
 export type JudgeQueueRow = { submission_id: string; round_id: string; round_name: string; label: string; submitted_at: string; status: 'todo' | 'draft' | 'done' | 'conflict'; my_total: number | null }
 
+export type PlatformFlag = 'circles' | 'careers'
+export type PlatformStatus = { maintenance: boolean; maintenance_message: string; flags: Record<PlatformFlag, boolean> }
 export type Department = { id: string; college_id: string; name: string; created_at: string }
 export type DepartmentRollup = { id: string; name: string; students: number; events: number; completed_events: number; registrations: number; attended: number; certificates: number }
 export type CollegeStudent = { id: string; full_name: string; headline: string | null; skills: string[]; joined_events: number; attended_events: number; certificates: number; last_activity: string | null }

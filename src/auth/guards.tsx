@@ -2,6 +2,8 @@ import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import type { AppRole } from '@/lib/database.types'
 import { canAccess, homePathFor } from '@/lib/roles'
+import { usePlatformStatus } from '@/features/platform/api'
+import { AccountSuspended, Maintenance } from '@/pages/system/SystemStates'
 import { useAuth } from './useAuth'
 
 function FullPageSpinner() {
@@ -30,10 +32,13 @@ export function PermissionDenied({ home }: { home: string }) {
 export function RequireRole({ roles }: { roles?: readonly AppRole[] }) {
   const { session, initializing, profile, profileLoading } = useAuth()
   const location = useLocation()
+  const status = usePlatformStatus()
 
   if (initializing || profileLoading) return <FullPageSpinner />
   if (!session) return <Navigate to="/sign-in" replace state={{ from: location.pathname }} />
   if (!profile?.onboarded_at) return <Navigate to="/onboarding" replace />
+  if (profile.suspended_at) return <AccountSuspended />
+  if (status.data?.maintenance && profile.role !== 'super_admin') return <Maintenance />
   if (roles && !canAccess(profile.role, roles)) return <PermissionDenied home={homePathFor(profile)} />
   return <Outlet />
 }

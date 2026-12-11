@@ -1,3 +1,4 @@
+import { useFeature } from '@/features/platform/api'
 import { useMyJudging } from '@/features/evaluate/api'
 import {
   Award,
@@ -24,6 +25,7 @@ import {
   Settings,
   GraduationCap,
   Layers,
+  ToggleRight,
   Briefcase,
   BadgeCheck,
   ClipboardCheck,
@@ -55,22 +57,24 @@ const myWorkNav: NavSection = {
   ],
 }
 
-function communityNav(unread: number): NavSection {
+function communityNav(unread: number, circles: boolean): NavSection {
   return { title: 'Community', items: [
-      { to: '/circles', label: 'Campus Circles', icon: MessagesSquare },
+      ...(circles ? [{ to: '/circles', label: 'Campus Circles', icon: MessagesSquare }] : []),
       { to: '/support', label: 'Help & support', icon: LifeBuoy },
       { to: '/inbox', label: 'Inbox', icon: Inbox, count: unread },
     ] }
 }
 
-const growthNav: NavSection = {
+function growthNav(careers: boolean): NavSection {
+  return {
   title: 'Growth',
   items: [
     { to: '/skills', label: 'Skill Passport', icon: BadgeCheck },
     { to: '/certificates', label: 'Certificates', icon: Award },
     { to: '/portfolio', label: 'Portfolio', icon: IdCard },
-    { to: '/careers', label: 'Career Bridge', icon: Briefcase },
+    ...(careers ? [{ to: '/careers', label: 'Career Bridge', icon: Briefcase }] : []),
   ],
+  }
 }
 
 const organizerNav: NavSection = {
@@ -137,7 +141,8 @@ export function StudentShell() {
   const { profile } = useAuth()
   const canOrganize = profile?.role === 'organizer' || profile?.role === 'college_admin'
   const unread = useNotifications().data?.filter((n) => !n.read_at).length ?? 0
-  const community = communityNav(unread)
+  const community = communityNav(unread, useFeature('circles'))
+  const growth = growthNav(useFeature('careers'))
   const judging = useMyJudging().data
   const evaluateNav: NavSection[] = judging?.length
     ? [{ title: 'Evaluate', items: [{ to: '/evaluate', label: 'Evaluator desk', icon: ClipboardCheck, count: judging.filter((j) => j.status === 'invited').length }] }]
@@ -149,8 +154,8 @@ export function StudentShell() {
       workspace={canOrganize ? <WorkspaceCard sub="Organizer workspace" color="#1A1926" /> : undefined}
       sections={
         canOrganize
-          ? [discoverNav, organizerNav, ...evaluateNav, myWorkNav, growthNav, community]
-          : [discoverNav, ...evaluateNav, myWorkNav, growthNav, community, getInvolvedNav]
+          ? [discoverNav, organizerNav, ...evaluateNav, myWorkNav, growth, community]
+          : [discoverNav, ...evaluateNav, myWorkNav, growth, community, getInvolvedNav]
       }
     />
   )
@@ -213,6 +218,7 @@ export function SuperAdminShell() {
           title: 'Platform',
           items: [
             { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+            { to: '/admin/platform', label: 'Platform controls', icon: ToggleRight },
             { to: '/admin/support', label: 'Support', icon: LifeBuoy },
           ],
         },

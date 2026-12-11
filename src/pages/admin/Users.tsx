@@ -7,6 +7,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input, Select } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAdminUsers, useSetUserRole } from '@/features/admin/api'
+import { useSetSuspended, useSuspendedUsers } from '@/features/platform/api'
 import type { AdminUser, AppRole } from '@/lib/database.types'
 import { formatDate } from '@/lib/dates'
 
@@ -18,6 +19,10 @@ export function Users() {
   const [q, setQ] = useState('')
   const users = useAdminUsers(q)
   const setRole = useSetUserRole()
+  const suspended = useSuspendedUsers()
+  const setSuspended = useSetSuspended()
+  const [suspending, setSuspending] = useState<AdminUser | null>(null)
+  const [suspendReason, setSuspendReason] = useState('')
   const [target, setTarget] = useState<AdminUser | null>(null)
   const [role, setRoleValue] = useState<AppRole>('student')
   const [reason, setReason] = useState('')
@@ -54,20 +59,50 @@ export function Users() {
                     <p className="font-medium">{u.full_name || 'Unnamed'}</p>
                     <p className="text-muted-foreground">{u.email}</p>
                   </td>
-                  <td className="px-4 py-2.5">{LABEL[u.role]}</td>
+                  <td className="px-4 py-2.5">
+                    {LABEL[u.role]}
+                    {suspended.data?.has(u.id) && (
+                      <span className="ml-2 rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">Suspended</span>
+                    )}
+                  </td>
                   <td className="px-4 py-2.5 text-muted-foreground">{u.college ?? '–'}</td>
                   <td className="px-4 py-2.5 text-muted-foreground">{formatDate(u.created_at)}</td>
-                  <td className="px-4 py-2.5 text-right">
+                  <td className="px-4 py-2.5"><div className="flex justify-end gap-2">
                     <Button size="sm" variant="secondary" onClick={() => { setTarget(u); setRoleValue(u.role) }}>
                       Change role
                     </Button>
-                  </td>
+                    {suspended.data?.has(u.id) ? (
+                      <Button size="sm" variant="secondary" disabled={setSuspended.isPending} onClick={() => setSuspended.mutate({ user: u.id, suspended: false })}>
+                        Restore
+                      </Button>
+                    ) : (
+                      u.role !== 'super_admin' && (
+                        <Button size="sm" variant="danger-outline" onClick={() => setSuspending(u)}>
+                          Suspend
+                        </Button>
+                      )
+                    )}
+                  </div></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+      <Dialog open={suspending !== null} onOpenChange={(o) => !o && setSuspending(null)}>
+        <DialogContent title={`Suspend ${suspending?.full_name || suspending?.email || 'this account'}?`} description="They can sign in but not register, post or message. They will see the reason you give.">
+          <form
+            className="grid gap-3"
+            onSubmit={(e) => {
+              e.preventDefault()
+              setSuspended.mutate({ user: suspending!.id, suspended: true, reason: suspendReason }, { onSuccess: () => { setSuspending(null); setSuspendReason('') } })
+            }}
+          >
+            <Input placeholder="Reason (shown to them and logged)" value={suspendReason} onChange={(e) => setSuspendReason(e.target.value)} required minLength={3} />
+            <Button type="submit" variant="danger" disabled={setSuspended.isPending}>Suspend account</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
       <Dialog open={target !== null} onOpenChange={(o) => !o && setTarget(null)}>
         <DialogContent title={`Change role for ${target?.full_name || target?.email || 'user'}`}>
           <form onSubmit={submit} className="grid gap-3">

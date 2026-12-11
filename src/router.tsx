@@ -61,6 +61,8 @@ import { CareerBridge } from '@/pages/student/growth/CareerBridge'
 import { SkillPassport } from '@/pages/student/growth/SkillPassport'
 import { Quiz } from '@/pages/student/quiz/Quiz'
 import { LiveArena, LiveArenaIndex } from '@/pages/student/live/LiveArena'
+import { PlatformControls } from '@/pages/admin/PlatformControls'
+import { FeatureGate } from '@/features/platform/FeatureGate'
 import { CircleView } from '@/pages/student/circles/CircleView'
 import { Circles } from '@/pages/student/circles/Circles'
 import { ProjectFeedback } from '@/pages/student/projects/ProjectFeedback'
@@ -119,11 +121,11 @@ export const router = createBrowserRouter([
           { path: '/evaluate/:eventId/:submissionId', element: <ReviewSubmission /> },
           { path: '/support', element: <SupportDesk /> },
           { path: '/skills', element: <SkillPassport /> },
-          { path: '/careers', element: <CareerBridge /> },
+          { path: '/careers', element: <FeatureGate flag="careers"><CareerBridge /></FeatureGate> },
           { path: '/live', element: <LiveArenaIndex /> },
           { path: '/live/:eventId', element: <LiveArena /> },
-          { path: '/circles', element: <Circles /> },
-          { path: '/circles/:circleId', element: <CircleView /> },
+          { path: '/circles', element: <FeatureGate flag="circles"><Circles /></FeatureGate> },
+          { path: '/circles/:circleId', element: <FeatureGate flag="circles"><CircleView /></FeatureGate> },
           { path: '/teams', element: <Teams /> },
           { path: '/projects', element: <ProjectStudio /> },
           { path: '/projects/new', element: <NewProject /> },
@@ -206,6 +208,7 @@ export const router = createBrowserRouter([
           { path: '/admin/moderation', element: <Moderation /> },
           { path: '/admin/audit-log', element: <AuditLog /> },
           { path: '/admin/users', element: <Users /> },
+          { path: '/admin/platform', element: <PlatformControls /> },
           { path: '/admin/analytics', element: <PlatformAnalytics /> },
           { path: '/admin/support', element: <SupportDesk staff /> },
         ],
