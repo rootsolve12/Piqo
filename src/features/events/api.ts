@@ -197,11 +197,37 @@ export function useToggleWatch(eventId: string) {
       if (error) throw error
       return !watching
     },
-    onSuccess: (nowWatching) => {
-      toast.success(nowWatching ? 'Added to your watchlist' : 'Removed from your watchlist')
-      void queryClient.invalidateQueries({ queryKey: ['watchlist'] })
+    // The heart flips straight away; if the server says no, it flips back.
+    onMutate: async (watching) => {
+      const key = ['watchlist', userId]
+      await queryClient.cancelQueries({ queryKey: key })
+      const before = queryClient.getQueryData<Array<{ event_id: string }>>(key)
+      queryClient.setQueryData<Array<Record<string, unknown>>>(key, (rows = []) =>
+        watching ? rows.filter((r) => r.event_id !== eventId) : [{ user_id: userId, event_id: eventId, created_at: new Date().toISOString() }, ...rows],
+      )
+      return { before, key }
     },
-    onError: (e) => toast.error(e.message),
+    onSuccess: (nowWatching) => {
+      if (nowWatching) toast.success('Added to your watchlist')
+      else
+        toast('Removed from your watchlist', {
+          action: {
+            label: 'Undo',
+            onClick: () => {
+              if (!userId) return
+              void supabase
+                .from('watchlist')
+                .insert({ user_id: userId, event_id: eventId })
+                .then(() => queryClient.invalidateQueries({ queryKey: ['watchlist'] }))
+            },
+          },
+        })
+    },
+    onError: (e, _watching, ctx) => {
+      if (ctx) queryClient.setQueryData(ctx.key, ctx.before)
+      toast.error(e.message)
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: ['watchlist'] }),
   })
 }
 

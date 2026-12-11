@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
 
   const { data: reg, error: regError } = await asUser
     .from('registrations')
-    .select('id, user_id, status, payment_status, event_id')
+    .select('id, user_id, status, payment_status, event_id, payment_order_id')
     .eq('id', registrationId)
     .maybeSingle()
   if (regError || !reg || reg.user_id !== userData.user.id) return json({ error: 'Registration not found.' }, 404)
@@ -51,6 +51,19 @@ Deno.serve(async (req) => {
 
   // The amount always comes from the event record, never from the browser.
   const amountPaise = Math.round(Number(event.fee_amount) * 100)
+  const rzpAuth = { Authorization: `Basic ${btoa(`${keyId}:${keySecret}`)}` }
+
+  // A double tap, or a retry after a slow network, reuses the order that is still open instead of making a second one.
+  if (reg.payment_order_id) {
+    const existing = await fetch(`https://api.razorpay.com/v1/orders/${encodeURIComponent(reg.payment_order_id)}`, { headers: rzpAuth })
+    if (existing.ok) {
+      const open = await existing.json()
+      if (open.status === 'created' && open.amount === amountPaise) {
+        return json({ key: keyId, order_id: open.id, amount: open.amount, currency: open.currency, name: 'Orin', description: event.title })
+      }
+    }
+  }
+
   const res = await fetch('https://api.razorpay.com/v1/orders', {
     method: 'POST',
     headers: { Authorization: `Basic ${btoa(`${keyId}:${keySecret}`)}`, 'Content-Type': 'application/json' },
