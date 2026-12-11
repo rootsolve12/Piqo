@@ -151,7 +151,7 @@ do $$ begin
 end $$;
 
 -- Registration and private data --------------------------------------------------------
-insert into public.registrations (event_id, user_id) values ((select id from public.events), auth.uid());
+select public.register_solo((select id from public.events));
 do $$ begin
   update public.registrations set status = 'approved';
   assert (select status from public.registrations) = 'pending', 'student cannot approve own registration';

@@ -1,5 +1,5 @@
 // Types for the Orin schema in supabase/migrations.
-// Once the Supabase project is live, regenerate with:
+// Once all migrations are live, these can be regenerated with:
 //   npx supabase gen types typescript --project-id <ref> > src/lib/database.types.ts
 
 export type AppRole = 'student' | 'organizer' | 'college_admin' | 'super_admin'
@@ -14,7 +14,20 @@ export type EventStatus =
   | 'completed'
   | 'archived'
 export type EventMode = 'online' | 'offline' | 'hybrid'
+export type RoundType = 'submission' | 'quiz' | 'interview' | 'presentation' | 'offline' | 'other'
 export type RegistrationStatus = 'pending' | 'approved' | 'rejected' | 'waitlisted' | 'withdrawn'
+
+// Shapes of the structured event fields (stored as jsonb). Text fields are markdown.
+export type ThemeTrack = { title: string; description?: string; image_url?: string }
+export type EventDetails = {
+  eligibility?: string
+  rules?: string
+  schedule?: string
+  faqs?: { question: string; answer: string }[]
+}
+export type GalleryItem = { url: string; caption?: string }
+export type Contact = { name: string; role?: string; email?: string; phone?: string }
+export type Reward = { title: string; description?: string; amount?: string }
 
 export type College = {
   id: string
@@ -41,22 +54,148 @@ export type Profile = {
   updated_at: string
 }
 
-type Row<T> = {
+export type OrinEvent = {
+  id: string
+  college_id: string
+  created_by: string
+  title: string
+  summary: string | null
+  category: string | null
+  mode: EventMode
+  venue: string | null
+  banner_url: string | null
+  starts_at: string | null
+  ends_at: string | null
+  registration_opens_at: string | null
+  registration_closes_at: string | null
+  team_min: number
+  team_max: number
+  capacity: number | null
+  status: EventStatus
+  about_text: string | null
+  theme_tracks: ThemeTrack[]
+  details: EventDetails
+  gallery: GalleryItem[]
+  contacts: Contact[]
+  rewards: Reward[]
+  about_host: string | null
+  view_count: number
+  published_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type Round = {
+  id: string
+  event_id: string
+  name: string
+  type: RoundType
+  starts_at: string | null
+  ends_at: string | null
+  instructions: string | null
+  cutoff: number | null
+  position: number
+  created_at: string
+}
+
+export type Team = {
+  id: string
+  event_id: string
+  name: string
+  join_code: string
+  leader_id: string
+  created_at: string
+}
+
+export type TeamMember = { team_id: string; user_id: string; joined_at: string }
+
+export type Registration = {
+  id: string
+  event_id: string
+  user_id: string
+  team_id: string | null
+  status: RegistrationStatus
+  answers: Record<string, unknown>
+  checked_in_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type WatchlistItem = { user_id: string; event_id: string; created_at: string }
+export type RecentlyViewed = { user_id: string; event_id: string; viewed_at: string }
+
+export type OrganizerRequest = {
+  id: string
+  user_id: string
+  college_id: string
+  club_name: string
+  reason: string | null
+  status: RequestStatus
+  review_note: string | null
+  reviewed_by: string | null
+  reviewed_at: string | null
+  created_at: string
+}
+
+export type CollegeAdminRequest = {
+  id: string
+  user_id: string
+  college_id: string | null
+  college_name: string
+  college_city: string | null
+  designation: string
+  proof_url: string | null
+  status: RequestStatus
+  review_note: string | null
+  reviewed_by: string | null
+  reviewed_at: string | null
+  created_at: string
+}
+
+export type Notification = {
+  id: string
+  user_id: string
+  type: string
+  title: string
+  body: string | null
+  link: string | null
+  read_at: string | null
+  created_at: string
+}
+
+type Table<T, Required extends keyof T = never> = {
   Row: T
-  Insert: Partial<T>
+  Insert: Partial<T> & Pick<T, Required>
   Update: Partial<T>
   Relationships: []
 }
 
+type Fn<Args, Returns> = { Args: Args; Returns: Returns }
+
 export type Database = {
   public: {
     Tables: {
-      colleges: Row<College>
-      profiles: Row<Profile>
+      colleges: Table<College, 'name' | 'slug'>
+      profiles: Table<Profile, 'id'>
+      events: Table<OrinEvent, 'college_id' | 'title'>
+      rounds: Table<Round, 'event_id' | 'name' | 'position'>
+      teams: Table<Team, 'event_id' | 'name' | 'leader_id'>
+      team_members: Table<TeamMember, 'team_id' | 'user_id'>
+      registrations: Table<Registration, 'event_id' | 'user_id'>
+      watchlist: Table<WatchlistItem, 'user_id' | 'event_id'>
+      recently_viewed: Table<RecentlyViewed, 'user_id' | 'event_id'>
+      organizer_requests: Table<OrganizerRequest, 'user_id' | 'college_id' | 'club_name'>
+      college_admin_requests: Table<CollegeAdminRequest, 'user_id' | 'college_name' | 'designation'>
+      notifications: Table<Notification, 'user_id' | 'type' | 'title'>
     }
     Views: Record<string, never>
     Functions: {
-      track_event_view: { Args: { p_event: string }; Returns: undefined }
+      track_event_view: Fn<{ p_event: string }, undefined>
+      event_registration_counts: Fn<{ p_events: string[] }, { event_id: string; registrations: number }[]>
+      register_solo: Fn<{ p_event: string; p_answers?: Record<string, unknown> }, Registration>
+      register_new_team: Fn<{ p_event: string; p_team_name: string; p_answers?: Record<string, unknown> }, Registration>
+      register_join_team: Fn<{ p_join_code: string; p_answers?: Record<string, unknown> }, Registration>
+      withdraw_registration: Fn<{ p_event: string }, Registration>
     }
     Enums: {
       app_role: AppRole
@@ -64,6 +203,7 @@ export type Database = {
       request_status: RequestStatus
       event_status: EventStatus
       event_mode: EventMode
+      round_type: RoundType
       registration_status: RegistrationStatus
     }
     CompositeTypes: Record<string, never>

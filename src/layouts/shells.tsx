@@ -8,6 +8,7 @@ import {
   Home,
   LayoutDashboard,
   ListChecks,
+  Megaphone,
   PlusCircle,
   ScrollText,
   UserCircle,
@@ -34,11 +35,25 @@ const organizerNav: NavSection = {
   ],
 }
 
+const getInvolvedNav: NavSection = {
+  title: 'Get involved',
+  items: [
+    { to: '/become-organizer', label: 'Become an organizer', icon: Megaphone },
+    { to: '/represent-college', label: 'Represent your college', icon: Building2 },
+  ],
+}
+
 /** Students and organizers share one shell; organizers get an extra section. */
 export function StudentShell() {
   const { profile } = useAuth()
   const canOrganize = profile?.role === 'organizer' || profile?.role === 'college_admin'
-  return <AppShell shell="student" areaLabel="Student" sections={canOrganize ? [studentNav, organizerNav] : [studentNav]} />
+  return (
+    <AppShell
+      shell="student"
+      areaLabel={canOrganize ? 'Organizer' : 'Student'}
+      sections={canOrganize ? [studentNav, organizerNav] : [studentNav, getInvolvedNav]}
+    />
+  )
 }
 
 export function CollegeAdminShell() {

@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router'
 import { RedirectIfSignedIn, RequireOnboarding, RequireRole } from '@/auth/guards'
+import { BrowseShell } from '@/layouts/BrowseShell'
 import { CollegeAdminShell, StudentShell, SuperAdminShell } from '@/layouts/shells'
 import { AREA_ROLES } from '@/lib/roles'
 import { AdminDashboard } from '@/pages/admin/AdminDashboard'
@@ -11,6 +12,10 @@ import { Landing } from '@/pages/public/Landing'
 import { Onboarding } from '@/pages/public/Onboarding'
 import { SignIn } from '@/pages/public/SignIn'
 import { SignUp } from '@/pages/public/SignUp'
+import { BecomeOrganizer } from '@/pages/student/BecomeOrganizer'
+import { EventDetail } from '@/pages/student/EventDetail'
+import { Explore } from '@/pages/student/Explore'
+import { RepresentCollege } from '@/pages/student/RepresentCollege'
 import { StudentHome } from '@/pages/student/StudentHome'
 
 const soon = (path: string, title: string) => ({ path, element: <ComingSoon title={title} /> })
@@ -26,18 +31,24 @@ export const router = createBrowserRouter([
   },
   { element: <RequireOnboarding />, children: [{ path: '/onboarding', element: <Onboarding /> }] },
   {
+    element: <BrowseShell />,
+    children: [
+      { path: '/explore', element: <Explore /> },
+      { path: '/events/:eventId', element: <EventDetail /> },
+    ],
+  },
+  {
     element: <RequireRole roles={AREA_ROLES.student} />,
     children: [
       {
         element: <StudentShell />,
         children: [
           { path: '/home', element: <StudentHome /> },
-          soon('/explore', 'Explore'),
           soon('/calendar', 'Calendar'),
           soon('/certificates', 'Certificates'),
           soon('/profile', 'Profile'),
-          soon('/become-organizer', 'Become an organizer'),
-          soon('/represent-college', 'Represent your college'),
+          { path: '/become-organizer', element: <BecomeOrganizer /> },
+          { path: '/represent-college', element: <RepresentCollege /> },
           {
             element: <RequireRole roles={AREA_ROLES.organizer} />,
             children: [
