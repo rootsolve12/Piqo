@@ -348,6 +348,7 @@ export type Database = {
       review_achievement: Fn<{ p_id: string; p_approve: boolean; p_note?: string | null }, undefined>
       admin_system_health: Fn<Record<string, never>, SystemHealth>
       platform_status: Fn<Record<string, never>, PlatformStatus>
+      admin_set_staff_mfa: Fn<{ p_on: boolean }, undefined>
       admin_set_maintenance: Fn<{ p_on: boolean; p_message?: string }, undefined>
       admin_set_flag: Fn<{ p_flag: PlatformFlag; p_enabled: boolean }, undefined>
       admin_set_suspended: Fn<{ p_user: string; p_suspended: boolean; p_reason?: string | null }, undefined>
@@ -694,7 +695,7 @@ export type SavedReport = {
   created_at: string
 }
 export type PlatformFlag = 'circles' | 'careers'
-export type PlatformStatus = { maintenance: boolean; maintenance_message: string; flags: Record<PlatformFlag, boolean> }
+export type PlatformStatus = { maintenance: boolean; maintenance_message: string; flags: Record<PlatformFlag, boolean>; require_staff_mfa: boolean }
 export type Department = { id: string; college_id: string; name: string; created_at: string }
 export type DepartmentRollup = { id: string; name: string; students: number; events: number; completed_events: number; registrations: number; attended: number; certificates: number }
 export type CollegeStudent = { id: string; full_name: string; headline: string | null; skills: string[]; joined_events: number; attended_events: number; certificates: number; last_activity: string | null }

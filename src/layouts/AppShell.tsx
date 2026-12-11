@@ -2,6 +2,7 @@ import { ChevronRight, LogOut, Menu, Search, Settings, UserRound, X } from 'luci
 import { DropdownMenu } from 'radix-ui'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { useIdleSignOut } from '@/auth/useIdleSignOut'
 import { useAuth } from '@/auth/useAuth'
 import { Logo } from '@/components/Logo'
 import { OfflineBanner } from '@/components/OfflineBanner'
@@ -40,6 +41,7 @@ export function AppShell({
   const { profile } = useAuth()
   const { pathname } = useLocation()
   useNotificationsRealtime()
+  useIdleSignOut(shell === 'admin' ? 20 : shell === 'college' ? 30 : null)
   const current = activeItem(sections, pathname)
   const [pageTitle, setPageTitle] = useState<string | null>(null)
   const exact = current && current.to === pathname

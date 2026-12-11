@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/card'
 import { Label, Textarea } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
-import { usePlatformStatus, useSetFlag, useSetMaintenance } from '@/features/platform/api'
+import { usePlatformStatus, useSetFlag, useSetMaintenance, useSetStaffMfa } from '@/features/platform/api'
 import type { PlatformFlag, PlatformStatus } from '@/lib/database.types'
 
 const FLAGS: { key: PlatformFlag; label: string; body: string }[] = [
@@ -23,6 +23,7 @@ export function PlatformControls() {
 function Controls({ status }: { status: PlatformStatus }) {
   const maintenance = useSetMaintenance()
   const flag = useSetFlag()
+  const staffMfa = useSetStaffMfa()
   const [message, setMessage] = useState(status.maintenance_message)
 
   return (
@@ -53,6 +54,16 @@ function Controls({ status }: { status: PlatformStatus }) {
             Save message
           </Button>
         </div>
+      </Card>
+      <Card className="flex items-start justify-between gap-4 p-5">
+        <div>
+          <h2 className="font-semibold">Require an authenticator code for staff</h2>
+          <p className="text-sm text-muted-foreground">
+            Organizers, college admins and super admins must pass a code from an authenticator app. The database refuses their actions otherwise. You can only turn this on after
+            passing a code yourself at /staff, so you can’t lock yourself out.
+          </p>
+        </div>
+        <Switch aria-label="Require an authenticator code for staff" checked={status.require_staff_mfa} disabled={staffMfa.isPending} onCheckedChange={(on) => staffMfa.mutate(on)} />
       </Card>
       <Card className="grid gap-4 p-5">
         <h2 className="font-semibold">Features</h2>

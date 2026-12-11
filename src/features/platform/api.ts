@@ -88,3 +88,19 @@ export function useSystemHealth() {
     },
   })
 }
+
+/** Turns the staff authenticator-code rule on or off. The database refuses unless this session passed a code. */
+export function useSetStaffMfa() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (on: boolean) => {
+      const { error } = await supabase.rpc('admin_set_staff_mfa', { p_on: on })
+      if (error) throw error
+    },
+    onSuccess: (_d, on) => {
+      toast.success(on ? 'Staff now need an authenticator code' : 'Authenticator code is no longer required')
+      void qc.invalidateQueries({ queryKey: ['platform-status'] })
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+}
