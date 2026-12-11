@@ -1,0 +1,62 @@
+package app.orin.data
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class SessionTokens(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("refresh_token") val refreshToken: String,
+    val user: AuthUser,
+)
+
+@Serializable
+data class AuthUser(val id: String, val email: String? = null)
+
+@Serializable
+data class EventSummary(
+    val id: String,
+    val title: String,
+    val summary: String? = null,
+    val category: String? = null,
+    val mode: String = "in_person",
+    val venue: String? = null,
+    @SerialName("starts_at") val startsAt: String? = null,
+    @SerialName("ends_at") val endsAt: String? = null,
+    val status: String = "published",
+    @SerialName("team_max") val teamMax: Int = 1,
+    @SerialName("about_text") val about: String? = null,
+)
+
+@Serializable
+data class EventRef(
+    val title: String,
+    @SerialName("starts_at") val startsAt: String? = null,
+    val venue: String? = null,
+)
+
+@Serializable
+data class MyRegistration(
+    val id: String,
+    @SerialName("event_id") val eventId: String,
+    val status: String,
+    @SerialName("checked_in_at") val checkedInAt: String? = null,
+    val events: EventRef? = null,
+)
+
+@Serializable
+data class SignInBody(val email: String, val password: String)
+
+@Serializable
+data class RefreshBody(@SerialName("refresh_token") val refreshToken: String)
+
+@Serializable
+data class RegisterSoloBody(
+    @SerialName("p_event") val event: String,
+    @SerialName("p_answers") val answers: Map<String, String> = emptyMap(),
+)
+
+@Serializable
+data class ApiError(val message: String? = null, @SerialName("msg") val msg: String? = null, @SerialName("error_description") val description: String? = null) {
+    fun text(): String = message ?: description ?: msg ?: "Something went wrong"
+}

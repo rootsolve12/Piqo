@@ -1,0 +1,287 @@
+package app.orin.ui
+
+import android.graphics.Bitmap
+import android.graphics.Color as AColor
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.ConfirmationNumber
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import app.orin.data.ApiException
+import app.orin.data.EventSummary
+import app.orin.data.MyRegistration
+import app.orin.data.OrinApi
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.qrcode.QRCodeWriter
+import kotlinx.coroutines.launch
+import java.time.OffsetDateTime
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
+
+private fun friendly(e: Throwable) = (e as? ApiException)?.message ?: "Something went wrong. Try again."
+
+private fun whenText(iso: String?): String = iso?.let {
+    runCatching {
+        OffsetDateTime.parse(it).atZoneSameInstant(java.time.ZoneId.systemDefault())
+            .format(DateTimeFormatter.ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT).withLocale(Locale.getDefault()))
+    }.getOrDefault(it)
+} ?: "Date to be announced"
+
+private fun label(s: String) = s.replace('_', ' ').replaceFirstChar { it.uppercase() }
+
+@Composable
+fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+
+    Column(
+        Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text("orin", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
+        Text("Sign in to your events", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp, bottom = 24.dp))
+        OutlinedTextField(
+            value = email, onValueChange = { email = it }, label = { Text("Email") }, singleLine = true,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth(),
+        )
+        OutlinedTextField(
+            value = password, onValueChange = { password = it }, label = { Text("Password") }, singleLine = true,
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        )
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
+        Button(
+            enabled = !busy && email.isNotBlank() && password.isNotEmpty(),
+            onClick = {
+                busy = true; error = null
+                scope.launch {
+                    try { api.signIn(email, password); onDone() } catch (e: Exception) { error = friendly(e) }
+                    busy = false
+                }
+            },
+            modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+        ) { Text(if (busy) "Signing in…" else "Sign in") }
+        Text(
+            "New to Orin? Create your account on the web first, then sign in here.",
+            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 16.dp),
+        )
+    }
+}
+
+@Composable
+fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onSignOut: () -> Unit) {
+    var tab by remember { mutableIntStateOf(0) }
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(Icons.Default.Explore, null) }, label = { Text("Explore") })
+                NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Default.ConfirmationNumber, null) }, label = { Text("My events") })
+            }
+        },
+    ) { pad ->
+        Column(Modifier.padding(pad).fillMaxSize()) {
+            if (tab == 0) ExploreTab(api, onEvent) else MyEventsTab(api, onEvent, onTicket, onSignOut)
+        }
+    }
+}
+
+@Composable
+private fun Loading() = Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) { CircularProgressIndicator() }
+
+@Composable
+private fun Message(text: String) = Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+    Text(text, style = MaterialTheme.typography.bodyLarge)
+}
+
+@Composable
+private fun ExploreTab(api: OrinApi, onEvent: (String) -> Unit) {
+    var search by remember { mutableStateOf("") }
+    var events by remember { mutableStateOf<List<EventSummary>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(search) {
+        error = null
+        try { events = api.events(search) } catch (e: Exception) { error = friendly(e) }
+    }
+    OutlinedTextField(
+        value = search, onValueChange = { search = it }, singleLine = true, placeholder = { Text("Search events") },
+        modifier = Modifier.fillMaxWidth().padding(16.dp),
+    )
+    val list = events
+    when {
+        error != null -> Message(error!!)
+        list == null -> Loading()
+        list.isEmpty() -> Message("No events match yet.")
+        else -> LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(list, key = { it.id }) { e ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { onEvent(e.id) },
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(e.title, style = MaterialTheme.typography.titleMedium)
+                        Text(whenText(e.startsAt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 4.dp))
+                        e.summary?.let { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2, modifier = Modifier.padding(top = 4.dp)) }
+                        Text(listOfNotNull(e.category, label(e.mode), e.venue).joinToString(" · "), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onSignOut: () -> Unit) {
+    var regs by remember { mutableStateOf<List<MyRegistration>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { try { regs = api.myRegistrations() } catch (e: Exception) { error = friendly(e) } }
+    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Column {
+            Text("My events", style = MaterialTheme.typography.headlineSmall)
+            api.email?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
+        TextButton(onClick = onSignOut) { Text("Sign out") }
+    }
+    val list = regs
+    when {
+        error != null -> Message(error!!)
+        list == null -> Loading()
+        list.isEmpty() -> Message("You haven’t registered for anything yet. Find an event in Explore.")
+        else -> LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(list, key = { it.id }) { r ->
+                Card(Modifier.fillMaxWidth().clickable { onEvent(r.eventId) }) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(r.events?.title ?: "Event", style = MaterialTheme.typography.titleMedium)
+                        Text(whenText(r.events?.startsAt), style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            if (r.checkedInAt != null) "Checked in" else label(r.status),
+                            style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp),
+                        )
+                        if (r.status == "approved" && r.checkedInAt == null) {
+                            TextButton(onClick = { onTicket(r.id, r.events?.title ?: "Event") }) { Text("Show check-in QR") }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun EventDetailScreen(api: OrinApi, id: String, onBack: () -> Unit) {
+    var event by remember { mutableStateOf<EventSummary?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var registered by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(id) {
+        try {
+            event = api.event(id)
+            registered = api.myRegistrations().any { it.eventId == id }
+        } catch (e: Exception) { error = friendly(e) }
+        loaded = true
+    }
+    Scaffold(topBar = { TopAppBar(title = { Text("Event") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) }) { pad ->
+        val e = event
+        Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp)) {
+            when {
+                !loaded -> Loading()
+                e == null -> Message(error ?: "This event isn’t available.")
+                else -> {
+                    Text(e.title, style = MaterialTheme.typography.headlineSmall)
+                    Text(whenText(e.startsAt), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp))
+                    Text(listOfNotNull(e.category, label(e.mode), e.venue).joinToString(" · "), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
+                    (e.about ?: e.summary)?.let { Text(it, modifier = Modifier.padding(top = 16.dp)) }
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp)) }
+                    status?.let { Text(it, modifier = Modifier.padding(top = 12.dp)) }
+                    when {
+                        registered -> Text("You’re registered for this event. Find it under My events.", modifier = Modifier.padding(top = 20.dp), style = MaterialTheme.typography.titleSmall)
+                        e.teamMax > 1 -> Text("This is a team event. Create or join a team on the web to register.", modifier = Modifier.padding(top = 20.dp))
+                        e.status != "published" -> Text("Registration is closed.", modifier = Modifier.padding(top = 20.dp))
+                        else -> Button(
+                            enabled = !busy,
+                            onClick = {
+                                busy = true; error = null
+                                scope.launch {
+                                    try { api.registerSolo(e.id); registered = true; status = "You’re registered. Watch for approval." } catch (x: Exception) { error = friendly(x) }
+                                    busy = false
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+                        ) { Text(if (busy) "Registering…" else "Register") }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun qrBitmap(content: String, size: Int = 640): Bitmap {
+    val matrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, size, size)
+    val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.RGB_565)
+    for (x in 0 until size) for (y in 0 until size) bmp.setPixel(x, y, if (matrix[x, y]) AColor.BLACK else AColor.WHITE)
+    return bmp
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TicketScreen(registrationId: String, title: String, onBack: () -> Unit) {
+    // Same payload the web Live Arena shows, so organizers can scan either.
+    val bitmap = remember(registrationId) { qrBitmap("orin:checkin:$registrationId") }
+    Scaffold(topBar = { TopAppBar(title = { Text("Check-in") }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) }) { pad ->
+        Column(Modifier.padding(pad).fillMaxSize().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 20.dp))
+            Image(bitmap.asImageBitmap(), contentDescription = "Check-in QR code", modifier = Modifier.size(280.dp))
+            Text("Show this code to the organizer at the door.", modifier = Modifier.padding(top = 20.dp), style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+}

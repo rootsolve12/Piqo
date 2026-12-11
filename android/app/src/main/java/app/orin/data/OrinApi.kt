@@ -1,0 +1,138 @@
+package app.orin.data
+
+import android.content.Context
+import app.orin.BuildConfig
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
+
+class ApiException(message: String, val code: Int = 0) : Exception(message)
+
+/** Talks to Supabase (GoTrue + PostgREST) over HTTPS. Every rule is enforced server-side by RLS. */
+class OrinApi(context: Context) {
+    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
+    private val http = OkHttpClient()
+    private val prefs = context.getSharedPreferences("orin_session", Context.MODE_PRIVATE)
+    private val base = BuildConfig.SUPABASE_URL.trimEnd('/')
+    private val jsonType = "application/json".toMediaType()
+
+    private var session: SessionTokens? = prefs.getString("session", null)?.let {
+        runCatching { json.decodeFromString(SessionTokens.serializer(), it) }.getOrNull()
+    }
+
+    val userId: String? get() = session?.user?.id
+    val email: String? get() = session?.user?.email
+    val signedIn: Boolean get() = session != null
+
+    private fun store(s: SessionTokens?) {
+        session = s
+        prefs.edit().apply {
+            if (s == null) remove("session") else putString("session", json.encodeToString(SessionTokens.serializer(), s))
+        }.apply()
+    }
+
+    private fun request(url: String, body: String? = null, auth: Boolean = true): Request {
+        val b = Request.Builder().url(url).header("apikey", BuildConfig.SUPABASE_KEY)
+        val token = if (auth) session?.accessToken else null
+        b.header("Authorization", "Bearer ${token ?: BuildConfig.SUPABASE_KEY}")
+        if (body != null) b.post(body.toRequestBody(jsonType)) else b.get()
+        return b.build()
+    }
+
+    private fun execute(req: Request): String {
+        try {
+            http.newCall(req).execute().use { res ->
+                val text = res.body?.string().orEmpty()
+                if (!res.isSuccessful) {
+                    val msg = runCatching { json.decodeFromString(ApiError.serializer(), text).text() }.getOrDefault("Request failed (${res.code})")
+                    throw ApiException(msg, res.code)
+                }
+                return text
+            }
+        } catch (e: IOException) {
+            throw ApiException("No connection. Check your internet and try again.")
+        }
+    }
+
+    private suspend fun call(build: () -> Request): String = withContext(Dispatchers.IO) {
+        try {
+            execute(build())
+        } catch (e: ApiException) {
+            if (e.code == 401 && refresh()) execute(build()) else throw e
+        }
+    }
+
+    private fun refresh(): Boolean {
+        val current = session ?: return false
+        return try {
+            val text = execute(
+                request("$base/auth/v1/token?grant_type=refresh_token", json.encodeToString(RefreshBody.serializer(), RefreshBody(current.refreshToken)), auth = false),
+            )
+            store(json.decodeFromString(SessionTokens.serializer(), text))
+            true
+        } catch (e: ApiException) {
+            store(null)
+            false
+        }
+    }
+
+    suspend fun signIn(email: String, password: String) {
+        val text = withContext(Dispatchers.IO) {
+            execute(request("$base/auth/v1/token?grant_type=password", json.encodeToString(SignInBody.serializer(), SignInBody(email.trim(), password)), auth = false))
+        }
+        store(json.decodeFromString(SessionTokens.serializer(), text))
+    }
+
+    fun signOut() = store(null)
+
+    private fun rest(path: String, vararg query: Pair<String, String>): String {
+        val url = "$base/rest/v1/$path".toHttpUrl().newBuilder().apply { query.forEach { (k, v) -> addQueryParameter(k, v) } }.build()
+        return url.toString()
+    }
+
+    suspend fun events(search: String): List<EventSummary> {
+        val q = mutableListOf(
+            "select" to "id,title,summary,category,mode,venue,starts_at,ends_at,status,team_max",
+            "status" to "in.(published,registration_closed,in_progress)",
+            "order" to "starts_at.asc.nullslast",
+            "limit" to "60",
+        )
+        if (search.isNotBlank()) q += "title" to "ilike.*${search.trim().replace(Regex("[%_,()*]"), " ")}*"
+        val text = call { request(rest("events", *q.toTypedArray())) }
+        return json.decodeFromString(ListSerializer(EventSummary.serializer()), text)
+    }
+
+    suspend fun event(id: String): EventSummary? {
+        val text = call {
+            request(rest("events", "select" to "id,title,summary,category,mode,venue,starts_at,ends_at,status,team_max,about_text", "id" to "eq.$id"))
+        }
+        return json.decodeFromString(ListSerializer(EventSummary.serializer()), text).firstOrNull()
+    }
+
+    suspend fun myRegistrations(): List<MyRegistration> {
+        val uid = userId ?: return emptyList()
+        val text = call {
+            request(
+                rest(
+                    "registrations",
+                    "select" to "id,event_id,status,checked_in_at,events(title,starts_at,venue)",
+                    "user_id" to "eq.$uid",
+                    "status" to "neq.withdrawn",
+                    "order" to "created_at.desc",
+                ),
+            )
+        }
+        return json.decodeFromString(ListSerializer(MyRegistration.serializer()), text)
+    }
+
+    suspend fun registerSolo(eventId: String) {
+        call { request("$base/rest/v1/rpc/register_solo", json.encodeToString(RegisterSoloBody.serializer(), RegisterSoloBody(eventId))) }
+    }
+}
