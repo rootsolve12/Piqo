@@ -102,7 +102,7 @@ export function CommandCenter() {
         }
       />
       {e.status === 'pending_approval' && (
-        <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">Waiting for your college admin to approve this event.</p>
+        <p className="rounded-lg bg-warning-soft p-3 text-sm text-warning">Waiting for your college admin to approve this event.</p>
       )}
       <StatsBar
         stats={[

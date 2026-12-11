@@ -137,7 +137,7 @@ export function LiveArena() {
           )}
         </section>
         <aside className="flex flex-col items-center gap-3 self-start rounded-lg border bg-card p-5 text-center">
-          <div className="rounded-lg bg-white p-3">
+          <div className="rounded-lg bg-surface p-3">
             <QRCodeSVG value={`orin:checkin:${reg.data.id}`} size={168} level="M" aria-label="Check-in QR code" />
           </div>
           {reg.data.checked_in_at ? (

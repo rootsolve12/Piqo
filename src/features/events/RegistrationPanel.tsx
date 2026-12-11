@@ -11,9 +11,9 @@ import { TeamCode } from './TeamCode'
 import { registrationWindow } from './registration'
 
 const STATE: Record<Exclude<RegistrationStatus, 'withdrawn'>, { icon: typeof Clock; text: string; tone: string }> = {
-  pending: { icon: Clock, text: 'Registered. Waiting for the organizers to approve.', tone: 'text-amber-700' },
+  pending: { icon: Clock, text: 'Registered. Waiting for the organizers to approve.', tone: 'text-warning' },
   approved: { icon: CheckCircle2, text: 'You’re in! Your registration is approved.', tone: 'text-success' },
-  waitlisted: { icon: Hourglass, text: 'You’re on the waitlist. We’ll let you know if a spot opens.', tone: 'text-orange-700' },
+  waitlisted: { icon: Hourglass, text: 'You’re on the waitlist. We’ll let you know if a spot opens.', tone: 'text-warning' },
   rejected: { icon: XCircle, text: 'Your registration wasn’t approved for this event.', tone: 'text-danger' },
 }
 

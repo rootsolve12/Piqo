@@ -75,10 +75,10 @@ export function CheckInScanner() {
   const Icon = result?.tone === 'ok' ? CheckCircle2 : result?.tone === 'info' ? Info : XCircle
   const tone =
     result?.tone === 'ok'
-      ? 'border-green-200 bg-green-50 text-green-800'
+      ? 'border-success/40 bg-success-soft text-success'
       : result?.tone === 'info'
-        ? 'border-blue-200 bg-blue-50 text-blue-800'
-        : 'border-red-200 bg-red-50 text-red-800'
+        ? 'border-info/40 bg-info-soft text-info'
+        : 'border-danger/40 bg-danger-soft text-danger'
 
   return (
     <>

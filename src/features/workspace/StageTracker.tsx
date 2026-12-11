@@ -15,7 +15,7 @@ export function StageTracker({ stages }: { stages: Stage[] }) {
                 s.state === 'done' && 'border-primary bg-primary text-primary-foreground',
                 s.state === 'current' && 'border-primary bg-primary-soft text-primary',
                 s.state === 'upcoming' && 'border-border bg-surface text-muted-foreground',
-                s.state === 'out' && 'border-red-500 bg-red-50 text-red-600',
+                s.state === 'out' && 'border-danger bg-danger-soft text-danger',
               )}
               aria-current={s.state === 'current' ? 'step' : undefined}
             >
