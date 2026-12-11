@@ -4,6 +4,7 @@
  * Orin design tokens, taken from the ORIN UI Atlas (v1.0). One component library, three shells:
  *   [data-shell='student']  light, iris accent (students and organizers)
  *   [data-shell='college']  light, teal accent (institution admins)
+ *   [data-shell='organizer'] same staff look as college, for event organizers
  *   [data-shell='admin']    dark control panel, same teal accent as college (platform admins)
  */
 :root,
@@ -62,7 +63,8 @@
   --brand-dot: #12a594;
 }
 
-[data-shell='college'] {
+[data-shell='college'],
+[data-shell='organizer'] {
   --background: #f7f9fa;
   --surface-muted: #f0f4f5;
   --surface-3: #e6ecee;
@@ -86,7 +88,8 @@
 @media (prefers-color-scheme: dark) {
   :root,
   [data-shell='student'],
-  [data-shell='college'] {
+  [data-shell='college'],
+[data-shell='organizer'] {
     --background: #0d0c14;
     --surface: #15141d;
     --surface-muted: #1b1a25;
@@ -140,7 +143,8 @@
     --scrim: rgba(0, 0, 0, 0.6);
     color-scheme: dark;
   }
-  [data-shell='college'] {
+  [data-shell='college'],
+[data-shell='organizer'] {
     --primary: #2fc2ae;
     --primary-hover: #5fd8c6;
     --primary-soft: #0e2b28;
