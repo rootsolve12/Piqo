@@ -5,7 +5,7 @@ import { AuthProvider } from '@/auth/AuthProvider'
 import { router } from '@/router'
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1, refetchOnWindowFocus: false } },
+  defaultOptions: { queries: { staleTime: 30_000, gcTime: 30 * 60_000, retry: 1, refetchOnWindowFocus: false } },
 })
 
 export default function App() {

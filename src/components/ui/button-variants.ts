@@ -16,10 +16,10 @@ export const buttonVariants = cva(
         link: 'h-auto border-0 px-0 text-primary-text underline-offset-4 hover:underline',
       },
       size: {
-        sm: 'h-[30px] px-2.5 text-[12.5px]',
+        sm: 'h-[30px] px-2.5 text-[12.5px] pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-[""]',
         md: 'h-9 px-3.5',
         lg: 'h-11 rounded-lg px-5 text-[15px]',
-        icon: 'size-9',
+        icon: 'size-9 pointer-coarse:relative pointer-coarse:after:absolute pointer-coarse:after:-inset-1.5 pointer-coarse:after:content-[""]',
       },
     },
     defaultVariants: { variant: 'primary', size: 'md' },

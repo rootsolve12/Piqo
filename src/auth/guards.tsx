@@ -1,5 +1,6 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import type { AppRole } from '@/lib/database.types'
 import { canAccess, homePathFor } from '@/lib/roles'
 import { usePlatformStatus } from '@/features/platform/api'
@@ -8,8 +9,23 @@ import { useAuth } from './useAuth'
 
 function FullPageSpinner() {
   return (
-    <div role="status" aria-label="Loading" className="flex min-h-screen items-center justify-center">
-      <span className="size-8 animate-spin rounded-full border-4 border-primary-soft border-t-primary" />
+    <div role="status" aria-label="Loading" className="min-h-screen bg-background">
+      <div className="fixed inset-y-0 left-0 hidden w-[248px] border-r border-border bg-sidebar p-4 lg:block">
+        <Skeleton className="mb-6 h-7 w-24" />
+        {Array.from({ length: 8 }, (_, i) => (
+          <Skeleton key={i} className="mb-2 h-8 w-full" />
+        ))}
+      </div>
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-20 sm:px-6 lg:pl-[272px]">
+        <Skeleton className="h-8 w-56" />
+        <Skeleton className="h-4 w-80" />
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+          <Skeleton className="h-28" />
+        </div>
+        <Skeleton className="h-64 w-full" />
+      </div>
     </div>
   )
 }

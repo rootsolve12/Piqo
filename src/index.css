@@ -324,3 +324,18 @@
     margin-left: 0 !important;
   }
 }
+
+/* Small details: steady numbers, balanced headlines, continuous corners, safe areas, page transitions. */
+body { font-variant-numeric: tabular-nums; padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+h1, h2, h3 { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+@supports (corner-shape: squircle) {
+  [class*='rounded-'] { corner-shape: squircle; }
+  .rounded-full { corner-shape: round; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) { animation: 120ms ease-out both vt-out; }
+  ::view-transition-new(root) { animation: 180ms ease-out both vt-in; }
+}
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; } }

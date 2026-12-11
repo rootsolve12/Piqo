@@ -2,6 +2,7 @@ import { CalendarDays, MapPin, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { StatusBadge } from '@/components/StatusBadge'
+import { FadeImage } from '@/components/FadeImage'
 import { bannerClass } from '@/lib/banner'
 import { formatDate } from '@/lib/dates'
 import type { OrinEvent } from '@/lib/database.types'
@@ -21,7 +22,7 @@ export function EventBanner({
   return (
     <div className={cn('relative overflow-hidden', !event.banner_url && `bn ${bannerClass(event.id)}`, className)}>
       {event.banner_url ? (
-        <img src={event.banner_url} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
+        <FadeImage src={event.banner_url} className="absolute inset-0 size-full object-cover" loading="lazy" />
       ) : (
         <span aria-hidden className="absolute -top-8 -right-8 size-44 rounded-full border-2 border-white/30" />
       )}

@@ -12,6 +12,7 @@ import { NotificationsDrawer } from '@/features/notifications/NotificationsDrawe
 import { Avatar } from '@/features/profile/Avatar'
 import { ROLE_LABEL, homePathFor } from '@/lib/roles'
 import { cn } from '@/lib/utils'
+import { CommandMenu } from './CommandMenu'
 import { CrumbContext, PageIconContext } from './crumbs'
 import { activeItem, type NavSection } from './nav'
 
@@ -38,6 +39,8 @@ export function AppShell({
   searchPlaceholder?: string
 }) {
   const [open, setOpen] = useState(false)
+  const [palette, setPalette] = useState(false)
+  const swipeStart = useRef<number | null>(null)
   const { profile } = useAuth()
   const { pathname } = useLocation()
   useNotificationsRealtime()
@@ -63,6 +66,7 @@ export function AppShell({
               key={item.to}
               to={item.to}
               end={item.end}
+              viewTransition
               onClick={() => setOpen(false)}
               className={({ isActive }) =>
                 cn(
@@ -119,7 +123,7 @@ export function AppShell({
         <AccountMenu />
       </aside>
 
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-surface px-4 lg:ml-[248px] lg:px-6">
+      <header className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b border-border bg-surface px-4 pt-[env(safe-area-inset-top)] lg:ml-[248px] lg:px-6">
         <Button
           variant="ghost"
           size="icon"
@@ -147,17 +151,27 @@ export function AppShell({
           <span className="truncate text-foreground">{crumb}</span>
         </div>
         <span className="flex-1" />
-        <TopSearch placeholder={searchPlaceholder} />
+        <TopSearch placeholder={searchPlaceholder} onPalette={() => setPalette(true)} />
         <NotificationsDrawer />
       </header>
 
       {open && (
-        <div className="fixed inset-x-0 top-14 bottom-0 z-20 flex flex-col bg-sidebar px-3 py-3 lg:hidden">
+        <div
+          className="fixed inset-x-0 top-14 bottom-0 z-20 flex flex-col bg-sidebar px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+          onTouchStart={(e) => (swipeStart.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            // A left swipe closes the menu, like dismissing a sheet.
+            if (swipeStart.current !== null && swipeStart.current - e.changedTouches[0].clientX > 70) setOpen(false)
+            swipeStart.current = null
+          }}
+        >
           {workspace}
           {nav}
           <AccountMenu />
         </div>
       )}
+
+      <CommandMenu open={palette} onOpenChange={setPalette} sections={sections} />
 
       <main id="main" tabIndex={-1} className="outline-none lg:pl-[248px]">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
@@ -174,7 +188,7 @@ export function AppShell({
 }
 
 /** Top bar search. Enter opens Explore with the query; ⌘K or Ctrl+K focuses it from anywhere. */
-function TopSearch({ placeholder }: { placeholder: string }) {
+function TopSearch({ placeholder, onPalette }: { placeholder: string; onPalette: () => void }) {
   const navigate = useNavigate()
   const ref = useRef<HTMLInputElement>(null)
   const [q, setQ] = useState('')
@@ -182,12 +196,12 @@ function TopSearch({ placeholder }: { placeholder: string }) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        ref.current?.focus()
+        onPalette()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [onPalette])
   return (
     <form
       role="search"
@@ -207,9 +221,15 @@ function TopSearch({ placeholder }: { placeholder: string }) {
         aria-label="Search"
         className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-none"
       />
-      <kbd className="rounded border border-border bg-surface px-[5px] py-[3px] font-mono text-[11px] leading-none text-muted-foreground">
+      <button
+        type="button"
+        onClick={onPalette}
+        aria-label="Open command menu"
+        title="Command menu (Ctrl+K or ⌘K)"
+        className="rounded border border-border bg-surface px-[5px] py-[3px] font-mono text-[11px] leading-none text-muted-foreground hover:text-foreground"
+      >
         ⌘K
-      </kbd>
+      </button>
     </form>
   )
 }

@@ -1,8 +1,9 @@
+import { FadeImage } from '@/components/FadeImage'
 import { avatarColor, initials } from '@/lib/avatar'
 import { cn } from '@/lib/utils'
 
 export function Avatar({ name, url, className }: { name: string; url: string | null | undefined; className?: string }) {
-  if (url) return <img src={url} alt="" className={cn('shrink-0 rounded-full object-cover', className)} />
+  if (url) return <FadeImage src={url} className={cn('shrink-0 rounded-full object-cover', className)} />
   return (
     <span
       aria-hidden
