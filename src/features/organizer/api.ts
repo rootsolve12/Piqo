@@ -41,7 +41,7 @@ export function useEventRegistrations(eventId: string | undefined) {
       const teamIds = [...new Set(regs.map((r) => r.team_id).filter((t): t is string => Boolean(t)))]
       const [people, teams] = await Promise.all([
         userIds.length
-          ? supabase.from('profiles').select('id, full_name, avatar_url, headline').in('id', userIds)
+          ? supabase.from('profiles').select('id, full_name, avatar_url, headline, year_of_study').in('id', userIds)
           : Promise.resolve({ data: [], error: null }),
         teamIds.length
           ? supabase.from('teams').select('id, name').in('id', teamIds)
@@ -55,6 +55,7 @@ export function useEventRegistrations(eventId: string | undefined) {
         ...r,
         name: personById.get(r.user_id)?.full_name || 'Unnamed',
         headline: personById.get(r.user_id)?.headline ?? null,
+        year: personById.get(r.user_id)?.year_of_study ?? null,
         teamName: r.team_id ? (teamById.get(r.team_id) ?? null) : null,
       }))
     },

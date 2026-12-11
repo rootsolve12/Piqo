@@ -135,16 +135,16 @@ export function useSavePortfolioSettings() {
   })
 }
 
-export function useUpdateProfile() {
+export function useUpdateProfile(opts: { silent?: boolean } = {}) {
   const { session, refreshProfile } = useAuth()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (patch: Partial<Pick<Profile, 'full_name' | 'headline' | 'bio' | 'skills' | 'avatar_url' | 'department_id'>>) => {
+    mutationFn: async (patch: Partial<Pick<Profile, 'full_name' | 'headline' | 'bio' | 'skills' | 'avatar_url' | 'department_id' | 'year_of_study'>>) => {
       const { error } = await supabase.from('profiles').update(patch).eq('id', session!.user.id)
       if (error) throw error
     },
     onSuccess: () => {
-      toast.success('Profile saved')
+      if (!opts.silent) toast.success('Profile saved')
       void refreshProfile()
       void queryClient.invalidateQueries({ queryKey: ['profile-public'] })
       void queryClient.invalidateQueries({ queryKey: ['portfolio'] })

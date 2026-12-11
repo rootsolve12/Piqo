@@ -1,4 +1,4 @@
-import { ChevronRight, LogOut, Menu, Search, UserRound, X } from 'lucide-react'
+import { ChevronRight, LogOut, Menu, Search, Settings, UserRound, X } from 'lucide-react'
 import { DropdownMenu } from 'radix-ui'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { useNotificationsRealtime } from '@/features/notifications/api'
 import { NotificationsDrawer } from '@/features/notifications/NotificationsDrawer'
 import { Avatar } from '@/features/profile/Avatar'
-import { ROLE_LABEL } from '@/lib/roles'
+import { ROLE_LABEL, homePathFor } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { CrumbContext } from './crumbs'
 import { activeItem, type NavSection } from './nav'
@@ -28,7 +28,7 @@ export function AppShell({
   areaLabel,
   sections,
   workspace,
-  searchPlaceholder = 'Search events, people, teams',
+  searchPlaceholder = 'Search events and opportunities',
 }: {
   shell: Shell
   areaLabel: string
@@ -37,6 +37,7 @@ export function AppShell({
   searchPlaceholder?: string
 }) {
   const [open, setOpen] = useState(false)
+  const { profile } = useAuth()
   const { pathname } = useLocation()
   useNotificationsRealtime()
   const current = activeItem(sections, pathname)
@@ -101,7 +102,7 @@ export function AppShell({
       </a>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-border bg-sidebar px-3 py-3.5 lg:flex">
         <div className="flex items-center gap-2.5 px-2 pt-1.5 pb-3.5">
-          <Link to="/" aria-label="Orin home">
+          <Link to={homePathFor(profile)} aria-label="Orin home">
             <Logo />
           </Link>
           <span className="flex-1" />
@@ -233,7 +234,12 @@ function AccountMenu() {
         >
           <DropdownMenu.Item asChild>
             <Link to="/profile" className="flex items-center gap-2 rounded-md px-2.5 py-2 outline-none data-[highlighted]:bg-surface-muted">
-              <UserRound className="size-4" /> Profile
+              <UserRound className="size-4" /> My profile
+            </Link>
+          </DropdownMenu.Item>
+          <DropdownMenu.Item asChild>
+            <Link to="/settings/account" className="flex items-center gap-2 rounded-md px-2.5 py-2 outline-none data-[highlighted]:bg-surface-muted">
+              <Settings className="size-4" /> Account settings
             </Link>
           </DropdownMenu.Item>
           <DropdownMenu.Item

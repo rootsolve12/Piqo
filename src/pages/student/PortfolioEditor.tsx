@@ -103,7 +103,7 @@ function Editor({ initial, data }: { initial: Draft; data: PublicPortfolio }) {
         }}
       >
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">Edit portfolio</h1>
+          <h1 className="text-xl font-semibold">Edit profile</h1>
           <span className="text-[13px] text-text-2">{dirty ? 'Unsaved changes' : 'Saved'}</span>
         </div>
 

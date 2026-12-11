@@ -11,10 +11,12 @@ import { FieldError, Input, Label, Select } from '@/components/ui/input'
 import { useColleges } from '@/features/events/api'
 import { uploadAvatar, useDepartments, useUpdateProfile } from '@/features/profile/api'
 import { Avatar } from '@/features/profile/Avatar'
+import { YEAR_OPTIONS } from '@/features/profile/years'
+import type { YearOfStudy } from '@/lib/database.types'
 import { ROLE_LABEL } from '@/lib/roles'
 import { SettingsNav } from './SettingsNav'
 
-/** Account settings: name and photo. Headline, about and skills live in the portfolio editor. */
+/** Account settings: name, photo, department and year. Headline, about and skills live in the profile editor. */
 export function ProfilePage() {
   const { profile, session } = useAuth()
   const update = useUpdateProfile()
@@ -45,7 +47,7 @@ export function ProfilePage() {
     <div className="grid gap-8 lg:grid-cols-[216px_1fr]">
       <SettingsNav />
       <div className="grid max-w-2xl content-start gap-6">
-        <PageHeader title="Profile" description="Your name and photo appear on your teams, certificates and portfolio." />
+        <PageHeader title="Account" description="Your name and photo appear on your teams, certificates and profile." />
         <Card className="grid gap-6 p-6">
           <div className="flex items-center gap-4">
             <Avatar name={value} url={profile?.avatar_url} className="size-16 text-xl" />
@@ -102,6 +104,26 @@ export function ProfilePage() {
                 </dd>
               </div>
             )}
+            <div className="flex items-center justify-between gap-4">
+              <dt className="text-text-2">
+                <label htmlFor="year">Year of study</label>
+              </dt>
+              <dd>
+                <Select
+                  id="year"
+                  value={profile?.year_of_study ?? ''}
+                  disabled={update.isPending}
+                  onChange={(e) => update.mutate({ year_of_study: (e.target.value || null) as YearOfStudy | null })}
+                >
+                  <option value="">Not set</option>
+                  {YEAR_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+              </dd>
+            </div>
             <div className="flex justify-between">
               <dt className="text-text-2">Email</dt>
               <dd>{session?.user.email}</dd>
@@ -109,7 +131,7 @@ export function ProfilePage() {
           </dl>
         </Card>
         <p className="text-sm text-text-2">
-          Want to change your headline, about or skills? <Link to="/portfolio/edit" className="font-medium text-primary-text hover:underline">Edit your portfolio</Link>.
+          Want to change your headline, about or skills? <Link to="/portfolio/edit" className="font-medium text-primary-text hover:underline">Edit your profile</Link>.
         </p>
       </div>
     </div>

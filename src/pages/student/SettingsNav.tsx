@@ -2,7 +2,7 @@ import { NavLink } from 'react-router'
 import { cn } from '@/lib/utils'
 
 const ITEMS = [
-  { to: '/profile', label: 'Profile' },
+  { to: '/settings/account', label: 'Account' },
   { to: '/settings/notifications', label: 'Notifications' },
   { to: '/settings/privacy', label: 'Privacy & data' },
 ]

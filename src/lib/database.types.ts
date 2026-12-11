@@ -41,6 +41,10 @@ export type College = {
   created_at: string
 }
 
+export type YearOfStudy = '1' | '2' | '3' | '4' | '5' | 'postgraduate' | 'phd' | 'alumni'
+
+export type PersonResult = { id: string; full_name: string; avatar_url: string | null; headline: string | null; college: string | null; skills: string[] }
+
 export type Profile = {
   id: string
   full_name: string
@@ -55,6 +59,7 @@ export type Profile = {
   headline: string | null
   bio: string | null
   skills: string[]
+  year_of_study: YearOfStudy | null
   onboarded_at: string | null
   created_at: string
   updated_at: string
@@ -334,6 +339,7 @@ export type Database = {
     Views: Record<string, never>
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
+      search_people: Fn<{ p_query: string; p_limit?: number }, PersonResult[]>
       organizer_set_payment: Fn<{ p_registration: string; p_status: string; p_reference?: string | null }, Registration>
       accept_terms: Fn<Record<string, never>, undefined>
       export_my_data: Fn<Record<string, never>, Record<string, unknown>>

@@ -8,12 +8,16 @@ import { EmptyState } from '@/components/EmptyState'
 import { Stepper } from '@/components/Stepper'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { FieldError, Input, Label, Select } from '@/components/ui/input'
+import { FieldError, Input, Label, Select, Textarea } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useColleges, useEvent, useMyRegistration, useRegister, useTeam } from '@/features/events/api'
 import { EventBanner } from '@/features/events/EventCard'
 import { registrationWindow, teamLabel } from '@/features/events/registration'
 import { Avatar } from '@/features/profile/Avatar'
+import { useUpdateProfile } from '@/features/profile/api'
+import { YEAR_OPTIONS, parseSkills, yearLabel } from '@/features/profile/years'
+import { useAuth } from '@/auth/useAuth'
+import type { YearOfStudy } from '@/lib/database.types'
 import { usePageCrumb } from '@/layouts/crumbs'
 import { formatDate } from '@/lib/dates'
 import type { OrinEvent } from '@/lib/database.types'
@@ -112,6 +116,17 @@ export function RegisterPage() {
   const [code, setCode] = useState('')
   const [agree, setAgree] = useState(false)
   const [error, setError] = useState<string>()
+  const { profile, refreshProfile } = useAuth()
+  const updateProfile = useUpdateProfile({ silent: true })
+  // About-you answers start from the saved profile; null means "not edited yet".
+  const [yearEdit, setYearEdit] = useState<string | null>(null)
+  const [headlineEdit, setHeadlineEdit] = useState<string | null>(null)
+  const [skillsEdit, setSkillsEdit] = useState<string | null>(null)
+  const [bioEdit, setBioEdit] = useState<string | null>(null)
+  const year = yearEdit ?? profile?.year_of_study ?? ''
+  const headline = headlineEdit ?? profile?.headline ?? ''
+  const skillsText = skillsEdit ?? (profile?.skills ?? []).join(', ')
+  const bio = bioEdit ?? profile?.bio ?? ''
 
   if (event.isPending || mine.isPending) return <Skeleton className="h-96 w-full" />
   const e = event.data
@@ -120,7 +135,7 @@ export function RegisterPage() {
   const allowsSolo = e.team_min <= 1
   const allowsTeams = e.team_max > 1
   const chosen = mode ?? (allowsSolo ? 'solo' : 'new-team')
-  const steps = chosen === 'solo' ? ['Participation', 'Review'] : ['Participation', 'Team', 'Review']
+  const steps = chosen === 'solo' ? ['Participation', 'About you', 'Review'] : ['Participation', 'Team', 'About you', 'Review']
   const reg = mine.data && mine.data.status !== 'withdrawn' ? mine.data : null
   const window = registrationWindow(e)
 
@@ -180,6 +195,14 @@ export function RegisterPage() {
   const submit = async () => {
     setError(undefined)
     try {
+      // Keep the profile in step with what they just told us, so organizers and other members see it.
+      await updateProfile.mutateAsync({
+        year_of_study: (year || null) as YearOfStudy | null,
+        headline: headline.trim() || null,
+        skills: parseSkills(skillsText),
+        bio: bio.trim() || null,
+      })
+      await refreshProfile()
       await register.mutateAsync(
         chosen === 'solo'
           ? { kind: 'solo', answers: track ? { track } : {} }
@@ -197,6 +220,10 @@ export function RegisterPage() {
     if (steps[step] === 'Team') {
       if (chosen === 'new-team' && !teamName.trim()) return setError('Give your team a name')
       if (chosen === 'join-team' && code.trim().length < 4) return setError('Enter the code your team lead shared')
+    }
+    if (steps[step] === 'About you') {
+      if (!year) return setError('Pick your year of study')
+      if (headline.trim().length < 3) return setError('Add a short headline, like “Mechanical engineering student”')
     }
     setStep(step + 1)
   }
@@ -285,6 +312,38 @@ export function RegisterPage() {
             </>
           )}
 
+          {steps[step] === 'About you' && (
+            <>
+              <div>
+                <h1 className="text-[19px] leading-[26px] font-semibold">Tell the organizers about you</h1>
+                <p className="text-[13px] text-muted-foreground">This also fills your Orin profile, so you only write it once.</p>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="year">Year of study</Label>
+                <Select id="year" value={year} onChange={(ev) => setYearEdit(ev.target.value)}>
+                  <option value="">Select</option>
+                  {YEAR_OPTIONS.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="headline">Headline</Label>
+                <Input id="headline" maxLength={120} placeholder="Mechanical engineering student" value={headline} onChange={(ev) => setHeadlineEdit(ev.target.value)} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="skills">Skills (comma separated)</Label>
+                <Input id="skills" placeholder="Python, CAD, public speaking" value={skillsText} onChange={(ev) => setSkillsEdit(ev.target.value)} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="bio">About you (optional)</Label>
+                <Textarea id="bio" rows={3} maxLength={600} value={bio} onChange={(ev) => setBioEdit(ev.target.value)} />
+              </div>
+            </>
+          )}
+
           {steps[step] === 'Review' && (
             <>
               <h1 className="text-[19px] leading-[26px] font-semibold">Review and register</h1>
@@ -305,6 +364,10 @@ export function RegisterPage() {
                     <dd className="font-mono">{code.toUpperCase()}</dd>
                   </div>
                 )}
+                <div className="flex justify-between gap-3 px-4 py-3">
+                  <dt className="text-muted-foreground">About you</dt>
+                  <dd className="text-right">{[headline.trim(), yearLabel(year)].filter(Boolean).join(' · ')}</dd>
+                </div>
                 {track && (
                   <div className="flex justify-between gap-3 px-4 py-3">
                     <dt className="text-muted-foreground">Track</dt>
