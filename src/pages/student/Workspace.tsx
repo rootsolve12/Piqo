@@ -106,6 +106,10 @@ export function Workspace() {
                   ) : (
                     <Skeleton className="h-40 w-full" />
                   )
+                ) : r.type === 'quiz' ? (
+                  <Button asChild className="self-start">
+                    <Link to={`/events/${e.id}/rounds/${r.id}/quiz`}>{r.quiz_minutes ? `Start quiz · ${r.quiz_minutes} min` : 'Start quiz'}</Link>
+                  </Button>
                 ) : (
                   <p className="text-sm text-muted-foreground">The organizers will share how this round works.</p>
                 )}

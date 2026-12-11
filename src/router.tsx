@@ -46,6 +46,8 @@ import { TeamTasks } from '@/pages/student/teams/TeamTasks'
 import { Teams } from '@/pages/student/teams/Teams'
 import { NewProject } from '@/pages/student/projects/NewProject'
 import { Results } from '@/pages/student/Results'
+import { Quiz } from '@/pages/student/quiz/Quiz'
+import { LiveArena, LiveArenaIndex } from '@/pages/student/live/LiveArena'
 import { CircleView } from '@/pages/student/circles/CircleView'
 import { Circles } from '@/pages/student/circles/Circles'
 import { ProjectFeedback } from '@/pages/student/projects/ProjectFeedback'
@@ -89,6 +91,7 @@ export const router = createBrowserRouter([
   {
     element: <RequireRole roles={AREA_ROLES.student} />,
     children: [
+      { path: '/events/:eventId/rounds/:roundId/quiz', element: <Quiz /> },
       {
         element: <StudentShell />,
         children: [
@@ -96,6 +99,8 @@ export const router = createBrowserRouter([
           { path: '/events/:eventId/workspace', element: <Workspace /> },
           { path: '/events/:eventId/register', element: <RegisterPage /> },
           { path: '/calendar', element: <CalendarPage /> },
+          { path: '/live', element: <LiveArenaIndex /> },
+          { path: '/live/:eventId', element: <LiveArena /> },
           { path: '/circles', element: <Circles /> },
           { path: '/circles/:circleId', element: <CircleView /> },
           { path: '/teams', element: <Teams /> },

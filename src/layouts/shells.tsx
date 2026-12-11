@@ -19,6 +19,7 @@ import {
   Sun,
   FolderKanban,
   MessagesSquare,
+  Radio,
   Users,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
@@ -42,6 +43,7 @@ const myWorkNav: NavSection = {
     { to: '/journey', label: 'My Journey', icon: Route },
     { to: '/teams', label: 'Teams', icon: Users },
     { to: '/projects', label: 'Project Studio', icon: FolderKanban },
+    { to: '/live', label: 'Live Arena', icon: Radio },
   ],
 }
 

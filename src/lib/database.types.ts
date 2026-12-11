@@ -96,6 +96,7 @@ export type Round = {
   instructions: string | null
   cutoff: number | null
   rubric: RubricCriterion[]
+  quiz_minutes: number | null
   position: number
   created_at: string
 }
@@ -272,6 +273,8 @@ export type Database = {
       team_tasks: Table<TeamTask, 'team_id' | 'title'>
       team_files: Table<TeamFile, 'team_id' | 'name' | 'path'>
       team_activity: Table<TeamActivity>
+      quiz_questions: Table<QuizQuestionRow, 'round_id' | 'position' | 'prompt' | 'options' | 'correct_index'>
+      quiz_attempts: Table<QuizAttemptRow>
       circles: Table<Circle, 'name'>
       circle_members: Table<CircleMember, 'circle_id'>
       circle_posts: Table<CirclePost, 'circle_id' | 'title' | 'body'>
@@ -304,6 +307,9 @@ export type Database = {
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
       my_feedback: Fn<{ p_registration: string }, RoundFeedback[]>
+      quiz_start: Fn<{ p_round: string }, QuizPayload>
+      quiz_save: Fn<{ p_attempt: string; p_question: string; p_choice: number | null; p_flag?: boolean }, undefined>
+      quiz_submit: Fn<{ p_attempt: string }, QuizPayload>
       event_leaderboard: Fn<{ p_event: string }, LeaderboardRow[]>
       save_project_version: Fn<{ p_project: string; p_label: string }, ProjectVersion>
       restore_project_version: Fn<{ p_version: string }, ProjectVersion>
@@ -559,3 +565,8 @@ export type CircleMember = { circle_id: string; user_id: string; is_moderator: b
 export type CirclePost = { id: string; circle_id: string; author_id: string; kind: PostKind; title: string; body: string; created_at: string }
 export type CircleReply = { id: string; post_id: string; author_id: string; body: string; created_at: string }
 export type CircleVote = { post_id: string; user_id: string }
+
+export type QuizQuestionRow = { id: string; round_id: string; position: number; prompt: string; options: string[]; correct_index: number; marks: number }
+export type QuizQuestion = { id: string; position: number; prompt: string; options: string[]; marks: number }
+export type QuizAttemptRow = { id: string; round_id: string; registration_id: string; started_at: string; deadline: string | null; answers: Record<string, number>; flagged: string[]; submitted_at: string | null; score: number | null; max_score: number | null }
+export type QuizPayload = { attempt: Omit<QuizAttemptRow, 'registration_id'>; questions: QuizQuestion[] }

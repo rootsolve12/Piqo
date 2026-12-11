@@ -12,6 +12,7 @@ const round = (id: string, starts: string | null, ends: string | null): Round =>
   instructions: null,
   cutoff: null,
   rubric: [],
+  quiz_minutes: null,
   position: 1,
   created_at: '',
 })
