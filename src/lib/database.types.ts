@@ -261,6 +261,8 @@ export type Database = {
       register_join_team: Fn<{ p_join_code: string; p_answers?: Record<string, unknown> }, Registration>
       withdraw_registration: Fn<{ p_event: string }, Registration>
       transition_event_status: Fn<{ p_event: string; p_to: EventStatus; p_note?: string }, OrinEvent>
+      review_organizer_request: Fn<{ p_request: string; p_approve: boolean; p_note?: string }, OrganizerRequest>
+      revoke_organizer: Fn<{ p_user: string; p_reason: string }, undefined>
       save_rounds: Fn<{ p_event: string; p_rounds: Partial<Round>[] }, Round[]>
       check_in: Fn<
         { p_registration: string },

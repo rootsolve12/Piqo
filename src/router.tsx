@@ -5,6 +5,9 @@ import { CollegeAdminShell, StudentShell, SuperAdminShell } from '@/layouts/shel
 import { AREA_ROLES } from '@/lib/roles'
 import { AdminDashboard } from '@/pages/admin/AdminDashboard'
 import { CollegeDashboard } from '@/pages/college/CollegeDashboard'
+import { CollegeEvents } from '@/pages/college/CollegeEvents'
+import { CollegeOrganizers } from '@/pages/college/CollegeOrganizers'
+import { OrganizerRequests } from '@/pages/college/OrganizerRequests'
 import { ComingSoon } from '@/pages/ComingSoon'
 import { NotFound } from '@/pages/NotFound'
 import { CheckInScanner } from '@/pages/organizer/CheckInScanner'
@@ -81,9 +84,9 @@ export const router = createBrowserRouter([
         element: <CollegeAdminShell />,
         children: [
           { path: '/college', element: <CollegeDashboard /> },
-          soon('/college/requests', 'Organizer requests'),
-          soon('/college/organizers', 'Organizers'),
-          soon('/college/events', 'College events'),
+          { path: '/college/requests', element: <OrganizerRequests /> },
+          { path: '/college/organizers', element: <CollegeOrganizers /> },
+          { path: '/college/events', element: <CollegeEvents /> },
         ],
       },
     ],
