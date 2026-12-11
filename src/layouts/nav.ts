@@ -1,6 +1,6 @@
-import type { LucideIcon } from 'lucide-react'
+import type { Icon } from '@phosphor-icons/react'
 
-export type NavItem = { to: string; label: string; icon: LucideIcon; end?: boolean; count?: number }
+export type NavItem = { to: string; label: string; icon: Icon; end?: boolean; count?: number }
 
 export interface NavSection {
   title?: string

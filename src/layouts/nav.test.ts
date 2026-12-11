@@ -1,4 +1,4 @@
-import { Home } from 'lucide-react'
+import { House as Home } from '@phosphor-icons/react'
 import { activeItem } from './nav'
 
 describe('activeItem', () => {

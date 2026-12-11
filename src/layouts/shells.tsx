@@ -1,41 +1,41 @@
 import { useFeature } from '@/features/platform/api'
 import { useMyJudging } from '@/features/evaluate/api'
 import {
-  Activity,
-  Award,
-  Bookmark,
-  Inbox,
-  Route,
-  Building2,
-  CalendarDays,
-  CalendarRange,
-  Flag,
-  IdCard,
-  LayoutDashboard,
-  Megaphone,
-  PlusCircle,
-  Radar,
-  School,
-  ScrollText,
-  Stamp,
-  Sun,
-  FolderKanban,
-  MessagesSquare,
-  BarChart3,
-  LifeBuoy,
-  Settings,
-  FileBarChart,
-  GraduationCap,
-  Layers,
-  Trophy,
-  ToggleRight,
+  Bank,
+  BookmarkSimple,
   Briefcase,
-  BadgeCheck,
-  ClipboardCheck,
-  Radio,
+  Broadcast,
+  Buildings,
+  CalendarBlank,
+  CalendarDots,
+  ChartBar,
+  ChatsCircle,
+  ClipboardText,
+  Compass,
+  FileText,
+  Flag,
+  FolderSimple,
+  GearSix,
+  GraduationCap,
+  IdentificationCard,
+  Lifebuoy,
+  Medal,
+  Megaphone,
+  Path,
+  PlusCircle,
+  Pulse,
+  Scroll,
+  SealCheck,
+  SquaresFour,
+  Stack,
+  Stamp,
+  SunHorizon,
+  ToggleRight,
+  Tray,
+  Trophy,
   Users,
-  UsersRound,
-} from 'lucide-react'
+  UsersThree,
+} from '@phosphor-icons/react'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/auth/useAuth'
 import { useNotifications } from '@/features/notifications/api'
@@ -44,29 +44,29 @@ import { AppShell, type NavSection } from './AppShell'
 
 const discoverNav: NavSection = {
   items: [
-    { to: '/home', label: 'Today', icon: Sun },
-    { to: '/explore', label: 'Opportunity Radar', icon: Radar },
-    { to: '/calendar', label: 'Calendar', icon: CalendarDays },
-    { to: '/saved', label: 'Saved', icon: Bookmark },
-    { to: '/people', label: 'People', icon: UsersRound },
+    { to: '/home', label: 'Today', icon: SunHorizon },
+    { to: '/explore', label: 'Opportunity Radar', icon: Compass },
+    { to: '/calendar', label: 'Calendar', icon: CalendarBlank },
+    { to: '/saved', label: 'Saved', icon: BookmarkSimple },
+    { to: '/people', label: 'People', icon: UsersThree },
   ],
 }
 
 const myWorkNav: NavSection = {
   title: 'My work',
   items: [
-    { to: '/journey', label: 'My Journey', icon: Route },
+    { to: '/journey', label: 'My Journey', icon: Path },
     { to: '/teams', label: 'Teams', icon: Users },
-    { to: '/projects', label: 'Project Studio', icon: FolderKanban },
-    { to: '/live', label: 'Live Arena', icon: Radio },
+    { to: '/projects', label: 'Project Studio', icon: FolderSimple },
+    { to: '/live', label: 'Live Arena', icon: Broadcast },
   ],
 }
 
 function communityNav(unread: number, circles: boolean): NavSection {
   return { title: 'Community', items: [
-      ...(circles ? [{ to: '/circles', label: 'Campus Circles', icon: MessagesSquare }] : []),
-      { to: '/support', label: 'Help & support', icon: LifeBuoy },
-      { to: '/inbox', label: 'Inbox', icon: Inbox, count: unread },
+      ...(circles ? [{ to: '/circles', label: 'Campus Circles', icon: ChatsCircle }] : []),
+      { to: '/support', label: 'Help & support', icon: Lifebuoy },
+      { to: '/inbox', label: 'Inbox', icon: Tray, count: unread },
     ] }
 }
 
@@ -74,10 +74,10 @@ function growthNav(careers: boolean): NavSection {
   return {
   title: 'Growth',
   items: [
-    { to: '/skills', label: 'Skill Passport', icon: BadgeCheck },
-    { to: '/certificates', label: 'Certificates', icon: Award },
+    { to: '/skills', label: 'Skill Passport', icon: SealCheck },
+    { to: '/certificates', label: 'Certificates', icon: Medal },
     { to: '/achievements', label: 'Achievements', icon: Trophy },
-    { to: '/portfolio', label: 'Portfolio', icon: IdCard },
+    { to: '/portfolio', label: 'Portfolio', icon: IdentificationCard },
     ...(careers ? [{ to: '/careers', label: 'Career Bridge', icon: Briefcase }] : []),
   ],
   }
@@ -86,7 +86,7 @@ function growthNav(careers: boolean): NavSection {
 const organizerNav: NavSection = {
   title: 'Organize',
   items: [
-    { to: '/organizer', label: 'Command Centre', icon: LayoutDashboard, end: true },
+    { to: '/organizer', label: 'Command Centre', icon: SquaresFour, end: true },
     { to: '/organizer/events/new', label: 'Create event', icon: PlusCircle },
     { to: '/organizer/opportunities', label: 'Sponsor Studio', icon: Briefcase },
   ],
@@ -96,7 +96,7 @@ const getInvolvedNav: NavSection = {
   title: 'Get involved',
   items: [
     { to: '/become-organizer', label: 'Become an organizer', icon: Megaphone },
-    { to: '/represent-college', label: 'Represent your college', icon: Building2 },
+    { to: '/represent-college', label: 'Represent your college', icon: Buildings },
   ],
 }
 
@@ -151,7 +151,7 @@ export function StudentShell() {
   const growth = growthNav(useFeature('careers'))
   const judging = useMyJudging().data
   const evaluateNav: NavSection[] = judging?.length
-    ? [{ title: 'Evaluate', items: [{ to: '/evaluate', label: 'Evaluator desk', icon: ClipboardCheck, count: judging.filter((j) => j.status === 'invited').length }] }]
+    ? [{ title: 'Evaluate', items: [{ to: '/evaluate', label: 'Evaluator desk', icon: ClipboardText, count: judging.filter((j) => j.status === 'invited').length }] }]
     : []
   return (
     <AppShell
@@ -176,19 +176,19 @@ export function CollegeAdminShell() {
       sections={[
         {
           items: [
-            { to: '/college', label: 'Dashboard', icon: LayoutDashboard, end: true },
+            { to: '/college', label: 'Dashboard', icon: SquaresFour, end: true },
             { to: '/college/events', label: 'Approvals', icon: Stamp },
-            { to: '/college/requests', label: 'Organizer requests', icon: ClipboardCheck },
+            { to: '/college/requests', label: 'Organizer requests', icon: ClipboardText },
             { to: '/college/organizers', label: 'Organizers', icon: Users },
             { to: '/college/students', label: 'Students', icon: GraduationCap },
-            { to: '/college/departments', label: 'Departments', icon: Layers },
+            { to: '/college/departments', label: 'Departments', icon: Stack },
             { to: '/college/achievements', label: 'Achievements', icon: Trophy },
-            { to: '/college/reports', label: 'Reports', icon: FileBarChart },
-            { to: '/verify', label: 'Verify a credential', icon: BadgeCheck },
+            { to: '/college/reports', label: 'Reports', icon: FileText },
+            { to: '/verify', label: 'Verify a credential', icon: SealCheck },
           ],
         },
-        { title: 'Institution', items: [{ to: '/college/settings', label: 'Profile & settings', icon: Settings }, { to: '/college/support', label: 'Help & support', icon: LifeBuoy }] },
-        { title: 'Organize', items: [{ to: '/organizer', label: 'Host an event', icon: CalendarRange }] },
+        { title: 'Institution', items: [{ to: '/college/settings', label: 'Profile & settings', icon: GearSix }, { to: '/college/support', label: 'Help & support', icon: Lifebuoy }] },
+        { title: 'Organize', items: [{ to: '/organizer', label: 'Host an event', icon: CalendarDots }] },
       ]}
     />
   )
@@ -209,26 +209,26 @@ export function SuperAdminShell() {
       sections={[
         {
           items: [
-            { to: '/admin', label: 'Command Centre', icon: LayoutDashboard, end: true },
+            { to: '/admin', label: 'Command Centre', icon: SquaresFour, end: true },
             { to: '/admin/college-requests', label: 'Approval Queue', icon: Stamp },
           ],
         },
         {
           title: 'Governance',
           items: [
-            { to: '/admin/colleges', label: 'Colleges', icon: School },
+            { to: '/admin/colleges', label: 'Colleges', icon: Bank },
             { to: '/admin/moderation', label: 'Event Moderation', icon: Flag },
-            { to: '/admin/audit-log', label: 'Audit Logs', icon: ScrollText },
+            { to: '/admin/audit-log', label: 'Audit Logs', icon: Scroll },
             { to: '/admin/users', label: 'Users & roles', icon: Users },
           ],
         },
         {
           title: 'Platform',
           items: [
-            { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+            { to: '/admin/analytics', label: 'Analytics', icon: ChartBar },
             { to: '/admin/platform', label: 'Platform controls', icon: ToggleRight },
-            { to: '/admin/health', label: 'System health', icon: Activity },
-            { to: '/admin/support', label: 'Support', icon: LifeBuoy },
+            { to: '/admin/health', label: 'System health', icon: Pulse },
+            { to: '/admin/support', label: 'Support', icon: Lifebuoy },
           ],
         },
       ]}

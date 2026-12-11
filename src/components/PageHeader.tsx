@@ -1,5 +1,14 @@
-import type { ReactNode } from 'react'
-import { usePageCrumb } from '@/layouts/crumbs'
+import type { Icon } from '@phosphor-icons/react'
+import { useContext, type ReactNode } from 'react'
+import { PageIconContext, usePageCrumb } from '@/layouts/crumbs'
+
+function IconTile({ icon: Icon }: { icon: Icon }) {
+  return (
+    <span className="mt-0.5 hidden size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary-text sm:flex" aria-hidden>
+      <Icon weight="duotone" className="size-6" />
+    </span>
+  )
+}
 
 /** Shared page template part 1 and 2: header (title, badges, actions) then a stats bar. */
 export function PageHeader({
@@ -17,15 +26,19 @@ export function PageHeader({
   actions?: ReactNode
 }) {
   usePageCrumb(title)
+  const PageIcon = useContext(PageIconContext)
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-      <div className="flex min-w-0 flex-col gap-1.5">
-        {overline && <p className="t-over">{overline}</p>}
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="truncate text-[26px] leading-8 font-semibold tracking-[-.02em]">{title}</h1>
-          {badges}
+      <div className="flex min-w-0 items-start gap-3.5">
+        {PageIcon && <IconTile icon={PageIcon} />}
+        <div className="flex min-w-0 flex-col gap-1.5">
+          {overline && <p className="t-over">{overline}</p>}
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="truncate text-[26px] leading-8 font-semibold tracking-[-.02em]">{title}</h1>
+            {badges}
+          </div>
+          {description && <p className="text-[13px] text-muted-foreground">{description}</p>}
         </div>
-        {description && <p className="text-[13px] text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
     </header>

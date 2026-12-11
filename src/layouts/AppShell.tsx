@@ -12,7 +12,7 @@ import { NotificationsDrawer } from '@/features/notifications/NotificationsDrawe
 import { Avatar } from '@/features/profile/Avatar'
 import { ROLE_LABEL, homePathFor } from '@/lib/roles'
 import { cn } from '@/lib/utils'
-import { CrumbContext } from './crumbs'
+import { CrumbContext, PageIconContext } from './crumbs'
 import { activeItem, type NavSection } from './nav'
 
 export type { NavItem, NavSection } from './nav'
@@ -73,7 +73,7 @@ export function AppShell({
             >
               {({ isActive }) => (
                 <>
-                  <item.icon className={cn('size-[17px]', isActive ? 'text-primary-text' : 'text-muted-foreground')} aria-hidden />
+                  <item.icon weight={isActive ? 'fill' : 'duotone'} className={cn('size-[18px]', isActive ? 'text-primary-text' : 'text-muted-foreground')} aria-hidden />
                   <span className="truncate">{item.label}</span>
                   {item.count ? (
                     <span
@@ -161,10 +161,12 @@ export function AppShell({
 
       <main id="main" tabIndex={-1} className="outline-none lg:pl-[248px]">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-          <CrumbContext.Provider value={setPageTitle}>
+          <PageIconContext.Provider value={current?.icon}>
+            <CrumbContext.Provider value={setPageTitle}>
             <OfflineBanner />
             <Outlet />
-          </CrumbContext.Provider>
+            </CrumbContext.Provider>
+          </PageIconContext.Provider>
         </div>
       </main>
     </div>
