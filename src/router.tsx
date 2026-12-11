@@ -183,7 +183,7 @@ export const router = createBrowserRouter([
           { path: '/become-organizer', element: <BecomeOrganizer /> },
           { path: '/represent-college', element: <RepresentCollege /> },
           {
-            element: <RequireRole roles={AREA_ROLES.organizer} staff />,
+            element: <RequireRole roles={AREA_ROLES.organizer} />,
             children: [
               { path: '/organizer', element: <OrganizerOverview /> },
               { path: '/organizer/opportunities', element: <SponsorStudio /> },
@@ -199,7 +199,7 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    element: <RequireRole roles={AREA_ROLES.college} staff />,
+    element: <RequireRole roles={AREA_ROLES.college} />,
     children: [
       {
         element: <CollegeAdminShell />,
@@ -219,7 +219,7 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    element: <RequireRole roles={AREA_ROLES.admin} staff />,
+    element: <RequireRole roles={AREA_ROLES.admin} />,
     children: [
       {
         element: <SuperAdminShell />,
@@ -233,7 +233,7 @@ export const router = createBrowserRouter([
           { path: '/admin/health', element: <SystemHealth /> },
           { path: '/admin/platform', element: <PlatformControls /> },
           { path: '/admin/analytics', element: <PlatformAnalytics /> },
-          { path: '/admin/support', element: <SupportDesk staff /> },
+          { path: '/admin/support', element: <SupportDesk /> },
         ],
       },
     ],
