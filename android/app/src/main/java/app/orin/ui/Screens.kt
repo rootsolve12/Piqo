@@ -100,6 +100,8 @@ fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
     var password by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var codeSent by remember { mutableStateOf(false) }
+    var code by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
     Column(
@@ -118,7 +120,28 @@ fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
         )
+        if (codeSent) {
+            OutlinedTextField(
+                value = code, onValueChange = { code = it.filter { c -> c.isDigit() }.take(8) }, label = { Text("Code from your email") }, singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+            )
+        }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
+        if (codeSent) {
+            Button(
+                enabled = !busy && code.length >= 6,
+                onClick = {
+                    busy = true; error = null
+                    scope.launch {
+                        try { api.signInWithCode(email, code); onDone() } catch (e: Exception) { error = friendly(e) }
+                        busy = false
+                    }
+                },
+                modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+            ) { Text(if (busy) "Checking…" else "Verify code") }
+            TextButton(onClick = { codeSent = false; code = ""; error = null }) { Text("Use my password instead") }
+            return@Column
+        }
         Button(
             enabled = !busy && email.isNotBlank() && password.isNotEmpty(),
             onClick = {
@@ -130,6 +153,16 @@ fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
             },
             modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
         ) { Text(if (busy) "Signing in…" else "Sign in") }
+        TextButton(
+            enabled = !busy && email.isNotBlank(),
+            onClick = {
+                busy = true; error = null
+                scope.launch {
+                    try { api.requestSignInCode(email); codeSent = true } catch (e: Exception) { error = friendly(e) }
+                    busy = false
+                }
+            },
+        ) { Text("Email me a code instead") }
         Text(
             "New to Orin? Create your account on the web first, then sign in here.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 16.dp),

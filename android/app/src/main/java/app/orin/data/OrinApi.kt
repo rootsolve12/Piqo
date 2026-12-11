@@ -91,6 +91,20 @@ class OrinApi(context: Context) {
         store(json.decodeFromString(SessionTokens.serializer(), text))
     }
 
+    /** Emails a one-time sign-in code. Never creates an account: people sign up on the web first. */
+    suspend fun requestSignInCode(email: String) {
+        withContext(Dispatchers.IO) {
+            execute(request("$base/auth/v1/otp", json.encodeToString(OtpRequestBody.serializer(), OtpRequestBody(email.trim())), auth = false))
+        }
+    }
+
+    suspend fun signInWithCode(email: String, code: String) {
+        val text = withContext(Dispatchers.IO) {
+            execute(request("$base/auth/v1/verify", json.encodeToString(OtpVerifyBody.serializer(), OtpVerifyBody(email.trim(), code.replace(" ", ""))), auth = false))
+        }
+        store(json.decodeFromString(SessionTokens.serializer(), text))
+    }
+
     fun signOut() = store(null)
 
     private fun rest(path: String, vararg query: Pair<String, String>): String {

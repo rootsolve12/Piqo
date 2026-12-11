@@ -49,6 +49,12 @@ data class MyRegistration(
 data class SignInBody(val email: String, val password: String)
 
 @Serializable
+data class OtpRequestBody(val email: String, @SerialName("create_user") val createUser: Boolean = false)
+
+@Serializable
+data class OtpVerifyBody(val email: String, val token: String, val type: String = "email")
+
+@Serializable
 data class RefreshBody(@SerialName("refresh_token") val refreshToken: String)
 
 @Serializable
