@@ -9,6 +9,7 @@ import { openCertificateFile, useCertificateStyle, useMyCertificates, useVerifyC
 import { usePageCrumb } from '@/layouts/crumbs'
 import { formatDate } from '@/lib/dates'
 import type { CertificateDetails } from '@/lib/database.types'
+import { appUrl } from '@/lib/appUrl'
 
 /** LinkedIn's public "Add license or certification" link, pre-filled. */
 function linkedInUrl(c: CertificateDetails, verifyUrl: string) {
@@ -47,7 +48,7 @@ export function CertificateDetail() {
       />
     )
 
-  const verifyUrl = `${window.location.origin}/verify/${c.verification_code}`
+  const verifyUrl = appUrl(`/verify/${c.verification_code}`)
   const file = mine.data?.find((m) => m.verification_code === c.verification_code)?.file_path
 
   const copy = async () => {

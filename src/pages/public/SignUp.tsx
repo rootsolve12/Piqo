@@ -10,6 +10,7 @@ import { signInWithGoogle } from '@/auth/oauth'
 import { supabase } from '@/lib/supabase'
 import { AuthLayout, GoogleIcon } from './AuthLayout'
 import { OtpForm } from './OtpForm'
+import { appUrl } from '@/lib/appUrl'
 
 const schema = z.object({
   fullName: z.string().trim().min(2, 'Enter your full name').max(120),
@@ -34,7 +35,7 @@ export function SignUp() {
       password,
       options: {
         data: { full_name: fullName, terms_accepted: 'true', age_confirmed: 'true' },
-        emailRedirectTo: `${window.location.origin}/onboarding`,
+        emailRedirectTo: appUrl('/onboarding'),
       },
     })
     if (error) {

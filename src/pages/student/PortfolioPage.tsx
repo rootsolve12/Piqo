@@ -12,6 +12,7 @@ import { usePortfolioViews, usePublicPortfolio, useSavePortfolioSettings } from 
 import { VISIBILITY_LABEL, eventResult, move, viewStats } from '@/features/profile/portfolio'
 import { bannerClass } from '@/lib/banner'
 import { cn } from '@/lib/utils'
+import { appUrl } from '@/lib/appUrl'
 
 function Stat({ label, value, sub }: { label: string; value: string | number; sub?: React.ReactNode }) {
   return (
@@ -42,7 +43,7 @@ export function PortfolioPage() {
     setFeatured(next)
     save.mutate({ featured: next })
   }
-  const link = `${window.location.origin}/p/${me}`
+  const link = appUrl(`/p/${me}`)
   const ordered = [...featured.flatMap((id) => p.events.filter((e) => e.event_id === id)), ...p.events.filter((e) => !featured.includes(e.event_id))]
 
   return (

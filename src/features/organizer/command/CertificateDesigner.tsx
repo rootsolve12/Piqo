@@ -7,6 +7,7 @@ import { CertificateDocument } from '@/features/profile/CertificateDocument'
 import { ACCENTS } from '@/features/profile/certificate'
 import type { CertificateAccent, CertificateStyle, OrinEvent } from '@/lib/database.types'
 import { useCertificateStyleRow, useSaveCertificateStyle } from '../api'
+import { appUrl } from '@/lib/appUrl'
 
 /** Sets who signs an event's certificates and how they look, with a live preview. */
 export function CertificateDesigner({ event }: { event: OrinEvent }) {
@@ -71,7 +72,7 @@ function DesignerForm({ event, initial }: { event: OrinEvent; initial: Certifica
       <div className="rounded-xl bg-sunken p-3">
         <CertificateDocument
           style={clean}
-          verifyUrl={`${window.location.origin}/verify/PREVIEW`}
+          verifyUrl={appUrl('/verify/PREVIEW')}
           cert={{
             title: 'Certificate of participation',
             kind: 'participation',

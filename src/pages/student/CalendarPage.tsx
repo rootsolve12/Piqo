@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useEventsByIds, useMyRegistrations, useMyRounds, useWatchlist } from '@/features/events/api'
 import { KIND_LABEL, agenda, buildCalendarItems, itemsOn, monthGrid, monthTitle, toICS, weekDays, type CalItem, type CalKind } from '@/features/student/calendar'
 import { cn } from '@/lib/utils'
+import { appUrl } from '@/lib/appUrl'
 
 type View = 'month' | 'week' | 'agenda'
 
@@ -59,7 +60,7 @@ export function CalendarPage() {
   const step = (dir: 1 | -1) => setCursor((d) => (view === 'month' ? addMonths(d, dir) : addDays(d, 7 * dir)))
 
   const exportIcs = () => {
-    const blob = new Blob([toICS(items, window.location.origin)], { type: 'text/calendar' })
+    const blob = new Blob([toICS(items, appUrl('/').replace(/\/$/, ''))], { type: 'text/calendar' })
     const url = URL.createObjectURL(blob)
     const a = Object.assign(document.createElement('a'), { href: url, download: 'orin-calendar.ics' })
     a.click()
