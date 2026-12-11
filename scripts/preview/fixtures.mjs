@@ -136,3 +136,35 @@ export const RPC = {
 export const PEOPLE = [
   ['p2', 'Aarav Shah'], ['p3', 'Kabir Menon'], ['p4', 'Riya Desai'],
 ].map(([id, full_name]) => ({ ...profile('student'), id, full_name, headline: null }))
+
+// Campus Circles, Skill Passport, Career Bridge, Project Studio, quiz and results samples.
+Object.assign(TABLES, {
+  circles: [
+    { id: 'c1', name: 'Climate Tech Builders', description: 'For students building climate and sustainability tech. Be kind; share sources; no recruiting spam.', college_id: null, created_by: 'p2', created_at: iso(-30) },
+    { id: 'c2', name: 'Open Source Pune', description: 'Contribute together.', college_id: null, created_by: USER, created_at: iso(-12) },
+  ],
+  circle_members: [{ circle_id: 'c1', user_id: USER, is_moderator: false }, { circle_id: 'c1', user_id: 'p2', is_moderator: true }, { circle_id: 'c1', user_id: 'p3', is_moderator: false }, { circle_id: 'c2', user_id: USER, is_moderator: true }],
+  circle_posts: [
+    { id: 'cp1', circle_id: 'c1', author_id: 'p2', kind: 'question', title: 'Looking for rainfall datasets for Pune wards (2015–2025)?', body: 'IMD publishes district-level data but ward-level is tough. Anyone found a reliable source for HackNova?', created_at: iso(-0.1) },
+    { id: 'cp2', circle_id: 'c1', author_id: 'p3', kind: 'writeup', title: 'What we learned calibrating ₹900 water-level sensors', body: 'Ultrasonic sensors drift with temperature; we compensated with a DS18B20 reading.', created_at: iso(-1) },
+  ],
+  circle_replies: [{ id: 'cr1', post_id: 'cp2', author_id: 'p2', body: 'Great write-up. Quantify the false-alarm rate for judges.', created_at: iso(-0.8) }],
+  circle_votes: [{ post_id: 'cp2', user_id: 'p2' }, { post_id: 'cp2', user_id: USER }, { post_id: 'cp1', user_id: 'p3' }],
+  opportunities: [
+    { id: 'op1', posted_by: 'p2', event_id: 'e1', title: 'ML Intern · Grid Forecasting', company: 'GreenGrid Energy', location: 'Pune · Hybrid', kind: 'internship', duration: '6 months', compensation: '₹40,000/mo', description: null, skills: ['Python', 'ML'], is_open: true, created_at: iso(-3) },
+    { id: 'op2', posted_by: 'p2', event_id: null, title: 'IoT Research Assistant', company: 'UrbanRain Labs', location: 'Bengaluru', kind: 'research', duration: '3 months', compensation: '₹25,000/mo', description: null, skills: ['IoT', 'C++', 'Python'], is_open: true, created_at: iso(-4) },
+  ],
+  applications: [{ id: 'ap1', opportunity_id: 'op2', user_id: USER, status: 'applied', note: null, interview_at: null, created_at: iso(-1) }],
+  certificates: [
+    { id: 'ce1', event_id: 'e5', user_id: USER, kind: 'participation', title: 'Data Dash', file_path: null, verification_code: 'ORIN-AAAA-1111', issued_by: 'p2', issued_at: iso(-20) },
+  ],
+})
+for (const e of TABLES.events) if (e.id === 'e5') e.skills = ['Python', 'SQL']
+for (const e of TABLES.events) e.skills ??= []
+RPC.quiz_start = {
+  attempt: { id: 'qa1', round_id: 'ro2', started_at: iso(-0.01), deadline: new Date(Date.now() + 12.7 * 60000).toISOString(), answers: { q1: 1 }, flagged: ['q2'], submitted_at: null, score: null, max_score: null },
+  questions: [
+    { id: 'q1', position: 1, prompt: 'A sensor reports water level every 5 minutes. Which approach best detects a sudden rise while ignoring single-reading noise?', options: ['Alert when any reading exceeds a fixed threshold', 'Alert when the rolling median of the last 3 readings rises more than 15 cm in 15 minutes', 'Alert when the daily mean exceeds the monthly mean', 'Alert when two sensors disagree by more than 5 cm'], marks: 4 },
+    { id: 'q2', position: 2, prompt: 'Second question?', options: ['Yes', 'No'], marks: 2 },
+  ],
+}

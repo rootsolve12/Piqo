@@ -22,7 +22,7 @@ export function Results() {
     <div className="grid gap-6">
       <PageHeader
         title={event.data ? `${event.data.title} · Results` : 'Results'}
-        badges={<StatusBadge status="completed" />}
+        badges={event.data ? <StatusBadge status={event.data.status} /> : undefined}
         actions={
           <Button variant="secondary" asChild>
             <Link to="/certificates">Get certificate</Link>
