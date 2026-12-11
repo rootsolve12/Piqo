@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { FieldError, Input, Label } from '@/components/ui/input'
+import { authMessage } from '@/auth/errors'
 import { supabase } from '@/lib/supabase'
 import { signInWithGoogle } from '@/auth/oauth'
 import { SESSION_EXPIRED } from '@/auth/AuthProvider'
@@ -37,13 +38,13 @@ export function SignIn() {
     if (!(await trigger('email'))) return
     const email = getValues('email')
     const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
-    if (error) toast.error(error.message)
+    if (error) toast.error(authMessage(error))
     else setOtpEmail(email)
   }
 
   const onSubmit = async (values: Values) => {
     const { error } = await supabase.auth.signInWithPassword(values)
-    if (error) toast.error(error.message)
+    if (error) toast.error(authMessage(error))
     // On success the auth listener redirects to the right home page.
   }
 

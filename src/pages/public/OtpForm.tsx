@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { FieldError, Input, Label } from '@/components/ui/input'
+import { authMessage } from '@/auth/errors'
 import { supabase } from '@/lib/supabase'
 
 export type OtpKind = 'signup' | 'email' | 'recovery'
@@ -43,7 +44,7 @@ export function OtpForm({
     setError(undefined)
     const { error: err } = await supabase.auth.verifyOtp({ email, token, type: kind })
     setBusy(false)
-    if (err) setError(err.message)
+    if (err) setError(authMessage(err))
     else onVerified?.()
     // On success the auth listener signs the person in and redirects.
   }
@@ -55,7 +56,7 @@ export function OtpForm({
         : kind === 'recovery'
           ? await supabase.auth.resetPasswordForEmail(email)
           : await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
-    if (err) toast.error(err.message)
+    if (err) toast.error(authMessage(err))
     else {
       toast.success('A new code is on its way')
       setWait(RESEND_SECONDS)
