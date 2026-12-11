@@ -278,6 +278,9 @@ export type Database = {
       quiz_attempts: Table<QuizAttemptRow>
       opportunities: Table<Opportunity, 'title' | 'company'>
       applications: Table<Application, 'opportunity_id'>
+      event_judges: Table<EventJudge, 'event_id' | 'user_id'>
+      judge_conflicts: Table<JudgeConflict, 'submission_id' | 'reason'>
+      score_drafts: Table<ScoreDraft, 'submission_id'>
       circles: Table<Circle, 'name'>
       circle_members: Table<CircleMember, 'circle_id'>
       circle_posts: Table<CirclePost, 'circle_id' | 'title' | 'body'>
@@ -310,6 +313,11 @@ export type Database = {
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
       my_feedback: Fn<{ p_registration: string }, RoundFeedback[]>
+      invite_judge: Fn<{ p_event: string; p_email: string }, undefined>
+      respond_judge_invite: Fn<{ p_event: string; p_accept: boolean }, undefined>
+      judge_queue: Fn<{ p_event: string }, JudgeQueueRow[]>
+      declare_conflict: Fn<{ p_submission: string; p_reason: string }, undefined>
+      submit_evaluation: Fn<{ p_submission: string; p_criteria: Record<string, number>; p_comment?: string }, Score>
       quiz_start: Fn<{ p_round: string }, QuizPayload>
       quiz_save: Fn<{ p_attempt: string; p_question: string; p_choice: number | null; p_flag?: boolean }, undefined>
       quiz_submit: Fn<{ p_attempt: string }, QuizPayload>
@@ -578,3 +586,9 @@ export type OpportunityKind = 'internship' | 'job' | 'research' | 'fellowship'
 export type ApplicationStatus = 'applied' | 'shortlisted' | 'interview' | 'offered' | 'not_selected' | 'withdrawn'
 export type Opportunity = { id: string; posted_by: string; event_id: string | null; title: string; company: string; location: string | null; kind: OpportunityKind; duration: string | null; compensation: string | null; description: string | null; skills: string[]; is_open: boolean; created_at: string }
 export type Application = { id: string; opportunity_id: string; user_id: string; status: ApplicationStatus; note: string | null; interview_at: string | null; created_at: string }
+
+export type JudgeStatus = 'invited' | 'accepted' | 'declined'
+export type EventJudge = { event_id: string; user_id: string; status: JudgeStatus; invited_by: string | null; created_at: string }
+export type JudgeConflict = { submission_id: string; judge_id: string; reason: string; created_at: string }
+export type ScoreDraft = { submission_id: string; judge_id: string; criteria: Record<string, number>; comment: string | null; updated_at: string }
+export type JudgeQueueRow = { submission_id: string; round_id: string; round_name: string; label: string; submitted_at: string; status: 'todo' | 'draft' | 'done' | 'conflict'; my_total: number | null }

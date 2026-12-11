@@ -47,6 +47,9 @@ import { TeamTasks } from '@/pages/student/teams/TeamTasks'
 import { Teams } from '@/pages/student/teams/Teams'
 import { NewProject } from '@/pages/student/projects/NewProject'
 import { Results } from '@/pages/student/Results'
+import { EvaluatorDashboard } from '@/pages/evaluate/EvaluatorDashboard'
+import { ReviewQueue } from '@/pages/evaluate/ReviewQueue'
+import { ReviewSubmission } from '@/pages/evaluate/ReviewSubmission'
 import { CareerBridge } from '@/pages/student/growth/CareerBridge'
 import { SkillPassport } from '@/pages/student/growth/SkillPassport'
 import { Quiz } from '@/pages/student/quiz/Quiz'
@@ -102,6 +105,9 @@ export const router = createBrowserRouter([
           { path: '/events/:eventId/workspace', element: <Workspace /> },
           { path: '/events/:eventId/register', element: <RegisterPage /> },
           { path: '/calendar', element: <CalendarPage /> },
+          { path: '/evaluate', element: <EvaluatorDashboard /> },
+          { path: '/evaluate/:eventId', element: <ReviewQueue /> },
+          { path: '/evaluate/:eventId/:submissionId', element: <ReviewSubmission /> },
           { path: '/skills', element: <SkillPassport /> },
           { path: '/careers', element: <CareerBridge /> },
           { path: '/live', element: <LiveArenaIndex /> },

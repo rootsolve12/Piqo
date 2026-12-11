@@ -168,3 +168,10 @@ RPC.quiz_start = {
     { id: 'q2', position: 2, prompt: 'Second question?', options: ['Yes', 'No'], marks: 2 },
   ],
 }
+TABLES.event_judges = [{ event_id: 'e1', user_id: USER, status: 'accepted', invited_by: 'p2', created_at: iso(-3) }, { event_id: 'e2', user_id: USER, status: 'invited', invited_by: 'p2', created_at: iso(-1) }]
+RPC.judge_queue = [
+  { submission_id: 's1', round_id: 'ro2', round_name: 'Prototype review', label: 'Entry 7F3A', submitted_at: iso(-0.5), status: 'todo', my_total: null },
+  { submission_id: 's2', round_id: 'ro2', round_name: 'Prototype review', label: 'Entry B21C', submitted_at: iso(-0.4), status: 'done', my_total: 41 },
+  { submission_id: 's3', round_id: 'ro2', round_name: 'Prototype review', label: 'Entry 90DE', submitted_at: iso(-0.3), status: 'conflict', my_total: null },
+]
+TABLES.submissions = [{ id: 's1', round_id: 'ro2', registration_id: 'rx', content: 'Offline-first flood sensor network with a rolling-median alert.', links: [{ url: 'https://github.com/example/floodline', label: 'Repository' }], files: [{ name: 'architecture.pdf', path: 'p/architecture.pdf' }], submitted_at: iso(-0.5), updated_at: iso(-0.5) }]

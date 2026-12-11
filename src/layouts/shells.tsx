@@ -1,3 +1,4 @@
+import { useMyJudging } from '@/features/evaluate/api'
 import {
   Award,
   Bookmark,
@@ -6,7 +7,6 @@ import {
   Building2,
   CalendarDays,
   CalendarRange,
-  ClipboardCheck,
   Flag,
   IdCard,
   LayoutDashboard,
@@ -21,6 +21,7 @@ import {
   MessagesSquare,
   Briefcase,
   BadgeCheck,
+  ClipboardCheck,
   Radio,
   Users,
 } from 'lucide-react'
@@ -131,6 +132,10 @@ export function StudentShell() {
   const canOrganize = profile?.role === 'organizer' || profile?.role === 'college_admin'
   const unread = useNotifications().data?.filter((n) => !n.read_at).length ?? 0
   const community = communityNav(unread)
+  const judging = useMyJudging().data
+  const evaluateNav: NavSection[] = judging?.length
+    ? [{ title: 'Evaluate', items: [{ to: '/evaluate', label: 'Evaluator desk', icon: ClipboardCheck, count: judging.filter((j) => j.status === 'invited').length }] }]
+    : []
   return (
     <AppShell
       shell="student"
@@ -138,8 +143,8 @@ export function StudentShell() {
       workspace={canOrganize ? <WorkspaceCard sub="Organizer workspace" color="#1A1926" /> : undefined}
       sections={
         canOrganize
-          ? [discoverNav, organizerNav, myWorkNav, growthNav, community]
-          : [discoverNav, myWorkNav, growthNav, community, getInvolvedNav]
+          ? [discoverNav, organizerNav, ...evaluateNav, myWorkNav, growthNav, community]
+          : [discoverNav, ...evaluateNav, myWorkNav, growthNav, community, getInvolvedNav]
       }
     />
   )

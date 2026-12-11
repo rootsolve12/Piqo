@@ -15,6 +15,7 @@ import { AnalyticsTab } from '@/features/organizer/command/AnalyticsTab'
 import { AnnouncementsTab } from '@/features/organizer/command/AnnouncementsTab'
 import { CertificatesTab } from '@/features/organizer/command/CertificatesTab'
 import { RegistrationsTab } from '@/features/organizer/command/RegistrationsTab'
+import { JudgesTab } from '@/features/organizer/command/JudgesTab'
 import { RoundsTab } from '@/features/organizer/command/RoundsTab'
 import { TeamTab } from '@/features/organizer/command/TeamTab'
 import { ORGANIZER_ACTIONS, type LifecycleAction } from '@/features/organizer/lifecycle'
@@ -105,6 +106,7 @@ export function CommandCenter() {
         <TabsList>
           <TabsTrigger value="registrations">Registrations</TabsTrigger>
           <TabsTrigger value="rounds">Rounds & Shortlisting</TabsTrigger>
+          <TabsTrigger value="judges">Evaluators</TabsTrigger>
           <TabsTrigger value="announcements">Announcements</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="certificates">Certificates</TabsTrigger>
@@ -115,6 +117,9 @@ export function CommandCenter() {
         </TabsContent>
         <TabsContent value="rounds">
           <RoundsTab rounds={rounds.data} />
+        </TabsContent>
+        <TabsContent value="judges">
+          <JudgesTab eventId={e.id} />
         </TabsContent>
         <TabsContent value="announcements">
           <AnnouncementsTab eventId={e.id} />
