@@ -75,6 +75,7 @@ export type OrinEvent = {
   status: EventStatus
   about_text: string | null
   theme_tracks: ThemeTrack[]
+  skills: string[]
   details: EventDetails
   gallery: GalleryItem[]
   contacts: Contact[]
@@ -275,6 +276,8 @@ export type Database = {
       team_activity: Table<TeamActivity>
       quiz_questions: Table<QuizQuestionRow, 'round_id' | 'position' | 'prompt' | 'options' | 'correct_index'>
       quiz_attempts: Table<QuizAttemptRow>
+      opportunities: Table<Opportunity, 'title' | 'company'>
+      applications: Table<Application, 'opportunity_id'>
       circles: Table<Circle, 'name'>
       circle_members: Table<CircleMember, 'circle_id'>
       circle_posts: Table<CirclePost, 'circle_id' | 'title' | 'body'>
@@ -570,3 +573,8 @@ export type QuizQuestionRow = { id: string; round_id: string; position: number; 
 export type QuizQuestion = { id: string; position: number; prompt: string; options: string[]; marks: number }
 export type QuizAttemptRow = { id: string; round_id: string; registration_id: string; started_at: string; deadline: string | null; answers: Record<string, number>; flagged: string[]; submitted_at: string | null; score: number | null; max_score: number | null }
 export type QuizPayload = { attempt: Omit<QuizAttemptRow, 'registration_id'>; questions: QuizQuestion[] }
+
+export type OpportunityKind = 'internship' | 'job' | 'research' | 'fellowship'
+export type ApplicationStatus = 'applied' | 'shortlisted' | 'interview' | 'offered' | 'not_selected' | 'withdrawn'
+export type Opportunity = { id: string; posted_by: string; event_id: string | null; title: string; company: string; location: string | null; kind: OpportunityKind; duration: string | null; compensation: string | null; description: string | null; skills: string[]; is_open: boolean; created_at: string }
+export type Application = { id: string; opportunity_id: string; user_id: string; status: ApplicationStatus; note: string | null; interview_at: string | null; created_at: string }

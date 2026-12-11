@@ -19,6 +19,8 @@ import {
   Sun,
   FolderKanban,
   MessagesSquare,
+  Briefcase,
+  BadgeCheck,
   Radio,
   Users,
 } from 'lucide-react'
@@ -57,8 +59,10 @@ function communityNav(unread: number): NavSection {
 const growthNav: NavSection = {
   title: 'Growth',
   items: [
+    { to: '/skills', label: 'Skill Passport', icon: BadgeCheck },
     { to: '/certificates', label: 'Certificates', icon: Award },
     { to: '/portfolio', label: 'Portfolio', icon: IdCard },
+    { to: '/careers', label: 'Career Bridge', icon: Briefcase },
   ],
 }
 

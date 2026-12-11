@@ -46,6 +46,8 @@ import { TeamTasks } from '@/pages/student/teams/TeamTasks'
 import { Teams } from '@/pages/student/teams/Teams'
 import { NewProject } from '@/pages/student/projects/NewProject'
 import { Results } from '@/pages/student/Results'
+import { CareerBridge } from '@/pages/student/growth/CareerBridge'
+import { SkillPassport } from '@/pages/student/growth/SkillPassport'
 import { Quiz } from '@/pages/student/quiz/Quiz'
 import { LiveArena, LiveArenaIndex } from '@/pages/student/live/LiveArena'
 import { CircleView } from '@/pages/student/circles/CircleView'
@@ -99,6 +101,8 @@ export const router = createBrowserRouter([
           { path: '/events/:eventId/workspace', element: <Workspace /> },
           { path: '/events/:eventId/register', element: <RegisterPage /> },
           { path: '/calendar', element: <CalendarPage /> },
+          { path: '/skills', element: <SkillPassport /> },
+          { path: '/careers', element: <CareerBridge /> },
           { path: '/live', element: <LiveArenaIndex /> },
           { path: '/live/:eventId', element: <LiveArena /> },
           { path: '/circles', element: <Circles /> },
