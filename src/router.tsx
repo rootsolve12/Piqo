@@ -56,6 +56,7 @@ import { CollegeStudents } from '@/pages/college/CollegeStudents'
 import { CollegeDepartments } from '@/pages/college/CollegeDepartments'
 import { CollegeAchievements } from '@/pages/college/CollegeAchievements'
 import { Achievements } from '@/pages/student/Achievements'
+import { CollegeReports } from '@/pages/college/CollegeReports'
 import { CollegeSettings } from '@/pages/college/CollegeSettings'
 import { Users } from '@/pages/admin/Users'
 import { PlatformAnalytics } from '@/pages/admin/PlatformAnalytics'
@@ -194,6 +195,7 @@ export const router = createBrowserRouter([
           { path: '/college/students', element: <CollegeStudents /> },
           { path: '/college/departments', element: <CollegeDepartments /> },
           { path: '/college/achievements', element: <CollegeAchievements /> },
+          { path: '/college/reports', element: <CollegeReports /> },
           { path: '/college/settings', element: <CollegeSettings /> },
           { path: '/college/support', element: <SupportDesk /> },
         ],
