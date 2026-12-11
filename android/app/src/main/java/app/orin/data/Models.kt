@@ -95,3 +95,20 @@ data class AppNotification(
 
 @Serializable
 data class ReadPatch(@SerialName("read_at") val readAt: String)
+
+@Serializable
+data class SubmissionRow(
+    val id: String,
+    @SerialName("round_id") val roundId: String,
+    val content: String? = null,
+)
+
+@Serializable
+data class NewSubmission(
+    @SerialName("round_id") val roundId: String,
+    @SerialName("registration_id") val registrationId: String,
+    val content: String,
+)
+
+@Serializable
+data class SubmissionPatch(val content: String)

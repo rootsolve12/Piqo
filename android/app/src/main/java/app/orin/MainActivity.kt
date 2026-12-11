@@ -19,6 +19,7 @@ import app.orin.ui.HomeScreen
 import app.orin.ui.OrinTheme
 import app.orin.ui.SignInScreen
 import app.orin.ui.TicketScreen
+import app.orin.ui.WorkspaceScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,6 +45,7 @@ fun OrinApp(api: OrinApi) {
                 api,
                 onEvent = { nav.navigate("event/$it") },
                 onTicket = { id, title -> nav.navigate("ticket/$id/${android.net.Uri.encode(title)}") },
+                onWorkspace = { e, r, t -> nav.navigate("workspace/$e/$r/${android.net.Uri.encode(t)}") },
                 onSignOut = {
                     api.signOut()
                     signedIn = false
@@ -53,6 +55,10 @@ fun OrinApp(api: OrinApi) {
         }
         composable("event/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) {
             EventDetailScreen(api, it.arguments!!.getString("id")!!, onBack = { nav.popBackStack() })
+        }
+        composable("workspace/{event}/{reg}/{title}") {
+            val a = it.arguments!!
+            WorkspaceScreen(api, a.getString("event")!!, a.getString("reg")!!, a.getString("title").orEmpty(), onBack = { nav.popBackStack() })
         }
         composable("ticket/{id}/{title}") {
             TicketScreen(it.arguments!!.getString("id")!!, it.arguments!!.getString("title").orEmpty(), onBack = { nav.popBackStack() })

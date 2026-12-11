@@ -166,4 +166,17 @@ class OrinApi(context: Context) {
             request(rest("notifications", "user_id" to "eq.$uid", "read_at" to "is.null"), json.encodeToString(ReadPatch.serializer(), ReadPatch(now)), patch = true)
         }
     }
+
+    suspend fun submissions(registrationId: String): List<SubmissionRow> {
+        val text = call { request(rest("submissions", "select" to "id,round_id,content", "registration_id" to "eq.$registrationId")) }
+        return json.decodeFromString(ListSerializer(SubmissionRow.serializer()), text)
+    }
+
+    suspend fun saveSubmission(registrationId: String, roundId: String, existingId: String?, content: String) {
+        if (existingId != null) {
+            call { request(rest("submissions", "id" to "eq.$existingId"), json.encodeToString(SubmissionPatch.serializer(), SubmissionPatch(content)), patch = true) }
+        } else {
+            call { request(rest("submissions"), json.encodeToString(NewSubmission.serializer(), NewSubmission(roundId, registrationId, content))) }
+        }
+    }
 }

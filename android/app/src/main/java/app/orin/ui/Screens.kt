@@ -54,6 +54,7 @@ import app.orin.data.ApiException
 import app.orin.data.AppNotification
 import app.orin.data.EventSummary
 import app.orin.data.RoundSummary
+import app.orin.data.SubmissionRow
 import app.orin.data.MyRegistration
 import app.orin.data.OrinApi
 import com.google.zxing.BarcodeFormat
@@ -119,7 +120,7 @@ fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
 }
 
 @Composable
-fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onSignOut: () -> Unit) {
+fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onSignOut: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
     Scaffold(
         bottomBar = {
@@ -133,7 +134,7 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
         Column(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
                 0 -> ExploreTab(api, onEvent)
-                1 -> MyEventsTab(api, onEvent, onTicket, onSignOut)
+                1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onSignOut)
                 else -> AlertsTab(api)
             }
         }
@@ -185,7 +186,7 @@ private fun ExploreTab(api: OrinApi, onEvent: (String) -> Unit) {
 }
 
 @Composable
-private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onSignOut: () -> Unit) {
+private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onSignOut: () -> Unit) {
     var regs by remember { mutableStateOf<List<MyRegistration>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { try { regs = api.myRegistrations() } catch (e: Exception) { error = friendly(e) } }
@@ -211,6 +212,9 @@ private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (Stri
                             if (r.checkedInAt != null) "Checked in" else label(r.status),
                             style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp),
                         )
+                        if (r.status == "approved") {
+                            TextButton(onClick = { onWorkspace(r.eventId, r.id, r.events?.title ?: "Event") }) { Text("Open workspace") }
+                        }
                         if (r.status == "approved" && r.checkedInAt == null) {
                             TextButton(onClick = { onTicket(r.id, r.events?.title ?: "Event") }) { Text("Show check-in QR") }
                         }
@@ -363,6 +367,62 @@ private fun AlertsTab(api: OrinApi) {
                     }
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title: String, onBack: () -> Unit) {
+    var rounds by remember { mutableStateOf<List<RoundSummary>?>(null) }
+    var subs by remember { mutableStateOf<List<SubmissionRow>>(emptyList()) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var version by remember { mutableIntStateOf(0) }
+    LaunchedEffect(version) {
+        try {
+            rounds = api.rounds(eventId)
+            subs = api.submissions(registrationId)
+        } catch (e: Exception) { error = friendly(e) }
+    }
+    Scaffold(topBar = { TopAppBar(title = { Text(title, maxLines = 1) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) }) { pad ->
+        val list = rounds
+        when {
+            error != null && list == null -> Column(Modifier.padding(pad)) { Message(error!!) }
+            list == null -> Column(Modifier.padding(pad)) { Loading() }
+            list.isEmpty() -> Column(Modifier.padding(pad)) { Message("The organizer hasn’t set up rounds yet.") }
+            else -> LazyColumn(Modifier.padding(pad), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                items(list, key = { it.id }) { r ->
+                    RoundCard(api, registrationId, r, subs.firstOrNull { it.roundId == r.id }) { version++ }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary, existing: SubmissionRow?, onSaved: () -> Unit) {
+    var text by remember(existing?.id) { mutableStateOf(existing?.content.orEmpty()) }
+    var busy by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text("${round.name} · ${label(round.type)}", style = MaterialTheme.typography.titleMedium)
+            Text("Due ${whenText(round.endsAt)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            round.instructions?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp)) }
+            OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Your submission") }, minLines = 3, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+            message?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
+            Button(
+                enabled = !busy && text.isNotBlank(),
+                onClick = {
+                    busy = true; message = null
+                    scope.launch {
+                        try { api.saveSubmission(registrationId, round.id, existing?.id, text); message = "Saved"; onSaved() } catch (e: Exception) { message = friendly(e) }
+                        busy = false
+                    }
+                },
+                modifier = Modifier.padding(top = 8.dp),
+            ) { Text(if (existing == null) "Submit" else "Update") }
         }
     }
 }
