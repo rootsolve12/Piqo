@@ -93,7 +93,7 @@ export const FAQ = [
   },
   {
     q: 'What does it cost?',
-    a: 'Orin does not take payments, so there is nothing to pay inside the app. Plans and prices have not been published: {{price}}.',
+    a: 'Orin does not take payments, so there is nothing to pay inside the app. Pricing has not been announced.',
   },
   {
     q: 'Who can see a student’s entry?',
