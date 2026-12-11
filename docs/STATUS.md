@@ -42,7 +42,7 @@ The work was built as a chain of 44 small pull requests, each based on the one b
 
 - Mentor queue and the coding assessment (needs a backend design)
 - Campus network and trust centre with incidents (no design or backend yet)
-- Saved and scheduled reports. The report builder downloads CSV only.
+- Scheduled report exports. Saved reports exist, but nothing is sent automatically.
 - Verified achievements are not shown on the public portfolio yet
 - Maintenance mode and feature flags are enforced in the web app only. Android does not read them.
 - Android: file uploads, team workspace details, Google sign-in
