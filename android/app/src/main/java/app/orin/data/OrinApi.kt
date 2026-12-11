@@ -256,4 +256,12 @@ class OrinApi(context: Context) {
     suspend fun transitionEvent(id: String, to: String) {
         call { request("$base/rest/v1/rpc/transition_event_status", json.encodeToString(TransitionBody.serializer(), TransitionBody(id, to))) }
     }
+
+    suspend fun passport(): List<PassportSkill> {
+        val uid = userId ?: return emptyList()
+        val prof = call { request(rest("profiles", "select" to "skills", "id" to "eq.$uid")) }
+        val claimed = json.decodeFromString(ListSerializer(ProfileSkills.serializer()), prof).firstOrNull()?.skills.orEmpty()
+        val certs = call { request(rest("certificates", "select" to "issued_at,events(title,skills)", "user_id" to "eq.$uid")) }
+        return buildPassport(claimed, json.decodeFromString(ListSerializer(CertWithEvent.serializer()), certs))
+    }
 }

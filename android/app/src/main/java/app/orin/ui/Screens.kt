@@ -61,6 +61,7 @@ import app.orin.data.CheckInResult
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
 import app.orin.data.CertificateRow
+import app.orin.data.PassportSkill
 import app.orin.data.EventSummary
 import app.orin.data.RoundSummary
 import app.orin.data.SubmissionRow
@@ -455,8 +456,17 @@ private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary,
 @Composable
 private fun WalletTab(api: OrinApi) {
     var items by remember { mutableStateOf<List<CertificateRow>?>(null) }
+    var skills by remember { mutableStateOf<List<PassportSkill>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { try { items = api.certificates() } catch (e: Exception) { error = friendly(e) } }
+    LaunchedEffect(Unit) {
+        try { items = api.certificates(); skills = api.passport() } catch (e: Exception) { error = friendly(e) }
+    }
+    if (skills.isNotEmpty()) {
+        Text("Skill passport", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
+        skills.take(8).forEach { s ->
+            Text("${s.skill} · ${s.level}", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 16.dp, top = 4.dp))
+        }
+    }
     Text("Certificates", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
     val list = items
     when {
