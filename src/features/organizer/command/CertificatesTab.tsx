@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import type { CertificateKind, OrinEvent } from '@/lib/database.types'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Textarea } from '@/components/ui/input'
+import { CertificateDesigner } from './CertificateDesigner'
 import { useCertificatesForEvent, useEventRegistrations, useIssueCertificates, useRevokeCertificate } from '../api'
 
 export function CertificatesTab({ event }: { event: OrinEvent }) {
@@ -37,6 +38,7 @@ export function CertificatesTab({ event }: { event: OrinEvent }) {
           Most events issue certificates after they’re marked completed. You can still issue them now.
         </p>
       )}
+      <CertificateDesigner event={event} />
       <Card className="flex flex-col gap-4 p-5">
         <h3 className="font-semibold">Participation</h3>
         <div className="flex flex-col gap-1.5">

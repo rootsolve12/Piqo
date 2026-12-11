@@ -43,6 +43,19 @@ export function useVerifyCertificate(code: string | undefined) {
   })
 }
 
+/** How an event styles its certificates, or null when it uses the default look. */
+export function useCertificateStyle(eventId: string | undefined) {
+  return useQuery({
+    queryKey: ['certificate-style', eventId],
+    enabled: Boolean(eventId),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('certificate_style', { p_event: eventId! })
+      if (error) throw error
+      return data[0] ?? null
+    },
+  })
+}
+
 export function useProfile(userId: string | undefined) {
   return useQuery({
     queryKey: ['profile-public', userId],

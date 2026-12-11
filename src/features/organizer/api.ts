@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/useAuth'
-import type { EventStatus, OrinEvent, RegistrationStatus, Round } from '@/lib/database.types'
+import type { CertificateStyle, EventStatus, OrinEvent, RegistrationStatus, Round } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
 /** Events I organize (owner or co-organizer), newest first. */
@@ -407,6 +407,35 @@ export function useRevokeCertificate(eventId: string) {
     onSuccess: () => {
       toast.success('Certificate revoked. The recipient has been told.')
       void queryClient.invalidateQueries({ queryKey: ['organizer', 'certificates', eventId] })
+    },
+    onError: (e) => toast.error(e.message),
+  })
+}
+
+export function useCertificateStyleRow(eventId: string) {
+  return useQuery({
+    queryKey: ['organizer', 'certificate-style', eventId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('event_certificate_style').select('*').eq('event_id', eventId).maybeSingle()
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export function useSaveCertificateStyle(eventId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: CertificateStyle) => {
+      const { error } = await supabase
+        .from('event_certificate_style')
+        .upsert({ event_id: eventId, ...v, updated_at: new Date().toISOString() })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      toast.success('Certificate design saved')
+      void queryClient.invalidateQueries({ queryKey: ['organizer', 'certificate-style', eventId] })
+      void queryClient.invalidateQueries({ queryKey: ['certificate-style', eventId] })
     },
     onError: (e) => toast.error(e.message),
   })

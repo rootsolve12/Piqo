@@ -284,6 +284,7 @@ export type Database = {
       support_tickets: Table<SupportTicket, 'subject'>
       support_messages: Table<SupportMessage, 'ticket_id' | 'body'>
       circles: Table<Circle, 'name'>
+      event_certificate_style: Table<CertificateStyleRow, 'event_id'>
       circle_members: Table<CircleMember, 'circle_id'>
       circle_posts: Table<CirclePost, 'circle_id' | 'title' | 'body'>
       circle_replies: Table<CircleReply, 'post_id' | 'body'>
@@ -355,6 +356,7 @@ export type Database = {
       set_round_outcomes: Fn<{ p_round: string; p_advanced: string[]; p_eliminated: string[] }, number>
       revoke_certificate: Fn<{ p_certificate: string; p_reason: string }, undefined>
       broadcast_announcement: Fn<{ p_event: string; p_title: string; p_body: string; p_urgent?: boolean }, number>
+      certificate_style: Fn<{ p_event: string }, CertificateStyle[]>
       verify_certificate: Fn<
         { p_code: string },
         CertificateDetails[]
@@ -414,6 +416,10 @@ export type CertificateDetails = {
   verification_code: string
   revoked_at: string | null
 }
+
+export type CertificateAccent = 'gold' | 'iris' | 'teal' | 'ink'
+export type CertificateStyle = { signatory_name: string | null; signatory_title: string | null; accent: CertificateAccent; note: string | null }
+export type CertificateStyleRow = CertificateStyle & { event_id: string; updated_at: string }
 
 export type PortfolioVisibility = 'public' | 'members' | 'private'
 export type PortfolioTheme = 'iris' | 'teal' | 'ink' | 'amber'

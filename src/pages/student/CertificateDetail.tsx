@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CertificateDocument } from '@/features/profile/CertificateDocument'
-import { openCertificateFile, useMyCertificates, useVerifyCertificate } from '@/features/profile/api'
+import { openCertificateFile, useCertificateStyle, useMyCertificates, useVerifyCertificate } from '@/features/profile/api'
 import { usePageCrumb } from '@/layouts/crumbs'
 import { formatDate } from '@/lib/dates'
 import type { CertificateDetails } from '@/lib/database.types'
@@ -28,6 +28,7 @@ function linkedInUrl(c: CertificateDetails, verifyUrl: string) {
 export function CertificateDetail() {
   const { code } = useParams()
   const cert = useVerifyCertificate(code)
+  const style = useCertificateStyle(cert.data?.event_id)
   const mine = useMyCertificates()
   const c = cert.data
   usePageCrumb(c ? `${c.event_title} · ${c.title}` : 'Certificate')
@@ -57,7 +58,7 @@ export function CertificateDetail() {
   return (
     <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
       <div className="rounded-2xl bg-sunken p-4 sm:p-8">
-        <CertificateDocument cert={c} verifyUrl={verifyUrl} />
+        <CertificateDocument cert={c} verifyUrl={verifyUrl} style={style.data} />
       </div>
       <div className="grid gap-3">
         <div className="rounded-[var(--radius-card)] border border-border bg-surface p-5">
