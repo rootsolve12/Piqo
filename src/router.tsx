@@ -16,6 +16,7 @@ import { NotFound } from '@/pages/NotFound'
 import { CheckInScanner } from '@/pages/organizer/CheckInScanner'
 import { CommandCenter } from '@/pages/organizer/CommandCenter'
 import { EventWizard } from '@/pages/organizer/EventWizard'
+import { SponsorStudio } from '@/pages/organizer/SponsorStudio'
 import { OrganizerOverview } from '@/pages/organizer/OrganizerOverview'
 import { Landing } from '@/pages/public/Landing'
 import { Onboarding } from '@/pages/public/Onboarding'
@@ -148,6 +149,7 @@ export const router = createBrowserRouter([
             element: <RequireRole roles={AREA_ROLES.organizer} />,
             children: [
               { path: '/organizer', element: <OrganizerOverview /> },
+              { path: '/organizer/opportunities', element: <SponsorStudio /> },
               { path: '/organizer/events/new', element: <EventWizard /> },
               { path: '/organizer/events/:eventId', element: <CommandCenter /> },
               { path: '/organizer/events/:eventId/edit', element: <EventWizard /> },

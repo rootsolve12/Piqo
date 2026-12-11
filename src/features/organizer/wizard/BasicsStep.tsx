@@ -26,6 +26,7 @@ const schema = z
     team_max: z.number().int().min(1, 'At least 1').max(20, 'At most 20'),
     capacity: z.number().int().positive('Must be more than 0').nullable(),
     about_text: z.string().max(20000),
+    skills: z.string().max(300),
   })
   .refine((v) => v.team_max >= v.team_min, { path: ['team_max'], message: 'Must be at least the minimum team size' })
   .refine((v) => !v.starts_at || !v.ends_at || v.ends_at >= v.starts_at, { path: ['ends_at'], message: 'Ends before it starts' })
@@ -51,6 +52,7 @@ function initial(e?: OrinEvent): BasicsValues {
     team_max: e?.team_max ?? 1,
     capacity: e?.capacity ?? null,
     about_text: e?.about_text ?? '',
+    skills: (e?.skills ?? []).join(', '),
   }
 }
 
@@ -94,6 +96,7 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
           venue: d.venue || null,
           about_text: d.about_text || null,
           banner_url: banner,
+          skills: [...new Set(d.skills.split(',').map((x) => x.trim()).filter(Boolean))].slice(0, 12),
         },
       },
       { onSuccess: onSaved },
@@ -113,6 +116,9 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
       </Field>
       <Field id="summary" label="One-line summary" hint="Shown on event cards." error={errors.summary}>
         <Input id="summary" value={v.summary} maxLength={300} onChange={(e) => set('summary', e.target.value)} />
+      </Field>
+      <Field id="skills" label="Skills this event builds" hint="Comma-separated. Participants who earn a certificate get these verified in their Skill Passport." error={errors.skills}>
+        <Input id="skills" value={v.skills} maxLength={300} placeholder="Python, Machine learning, Pitching" onChange={(e) => set('skills', e.target.value)} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-3">
         <Field id="category" label="Category">

@@ -71,6 +71,7 @@ const organizerNav: NavSection = {
   items: [
     { to: '/organizer', label: 'Command Centre', icon: LayoutDashboard, end: true },
     { to: '/organizer/events/new', label: 'Create event', icon: PlusCircle },
+    { to: '/organizer/opportunities', label: 'Sponsor Studio', icon: Briefcase },
   ],
 }
 

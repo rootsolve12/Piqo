@@ -60,4 +60,14 @@ reset role;
 update public.quiz_attempts set submitted_at = null, deadline = now() - interval '1 minute', score = null;
 select pg_temp.act_as('92000000-0000-0000-0000-0000000000b1');
 select pg_temp.expect_error($$select public.quiz_save((select id from public.quiz_attempts limit 1), '92000000-0000-0000-0000-000000000a02', 2, false)$$, 'save after deadline');
+-- Organizers build questions and read attempts; students cannot write questions
+reset role;
+select pg_temp.act_as('92000000-0000-0000-0000-0000000000b1');
+select pg_temp.expect_error($$insert into public.quiz_questions (round_id, position, prompt, options, correct_index) values ('92000000-0000-0000-0000-0000000000f1', 9, 'x', '["a","b"]', 0)$$, 'student writes question');
+select pg_temp.act_as('92000000-0000-0000-0000-0000000000a1');
+insert into public.quiz_questions (round_id, position, prompt, options, correct_index) values ('92000000-0000-0000-0000-0000000000f1', 3, 'Three?', '["a","b"]', 0);
+do $$ begin
+  assert (select count(*) from public.quiz_questions) = 3, 'organizer reads and writes questions';
+  assert (select count(*) from public.quiz_attempts) = 1, 'organizer reads attempts';
+end $$;
 reset role;

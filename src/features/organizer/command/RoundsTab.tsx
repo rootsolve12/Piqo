@@ -1,4 +1,4 @@
-import { ExternalLink, ListOrdered, Send, Star } from 'lucide-react'
+import { ExternalLink, ListOrdered, Paperclip, Send, Star } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useAuth } from '@/auth/useAuth'
 import { EmptyState } from '@/components/EmptyState'
@@ -9,7 +9,9 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input, Label, Select, Textarea } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmButton } from '@/components/ConfirmButton'
+import { QuizPanel } from './QuizPanel'
 import { useOutcomesForEvent } from './useOutcomesForEvent'
+import { openProjectFile } from '@/features/projects/api'
 import { ROUND_TYPE_LABEL } from '@/features/events/rounds'
 import type { Round, Score, Submission } from '@/lib/database.types'
 import { type RegistrationRow, useEventRegistrations, useRoundReview, useSaveScore, useSetOutcomes } from '../api'
@@ -42,6 +44,17 @@ function ScoreDialog({
         <div className="flex flex-col gap-5">
           <section className="rounded-lg bg-surface-muted p-4">
             <Markdown>{submission.content || '_No description._'}</Markdown>
+            {submission.files.length > 0 && (
+              <ul className="mt-3 flex flex-col gap-1">
+                {submission.files.map((f) => (
+                  <li key={f.path}>
+                    <button type="button" onClick={() => void openProjectFile(f.path)} className="flex items-center gap-1 text-sm text-primary hover:underline">
+                      <Paperclip className="size-3.5" /> {f.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
             {submission.links.length > 0 && (
               <ul className="mt-3 flex flex-col gap-1">
                 {submission.links.map((l) => (
@@ -83,7 +96,7 @@ function ScoreDialog({
               ))}
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="comment">Comment (only organizers see this)</Label>
+              <Label htmlFor="comment">Comment (shown to the team as anonymous feedback once results are published)</Label>
               <Textarea id="comment" rows={2} value={comment} onChange={(e) => setComment(e.target.value)} />
             </div>
             <div className="flex items-center justify-between">
@@ -259,7 +272,11 @@ export function RoundsTab({ rounds }: { rounds: Round[] | undefined }) {
           </option>
         ))}
       </Select>
-      <RoundReview key={current.id} round={current} earlierRounds={earlier} />
+      {current.type === 'quiz' ? (
+        <QuizPanel key={current.id} round={current} />
+      ) : (
+        <RoundReview key={current.id} round={current} earlierRounds={earlier} />
+      )}
     </div>
   )
 }
