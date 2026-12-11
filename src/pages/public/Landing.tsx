@@ -1,8 +1,8 @@
 import { ArrowRight, ClipboardText, Certificate, ListChecks, Plus, QrCode, Scales } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { BENEFITS, FAQ, NAV_LINKS, PROBLEM, PROOF, STEPS, TAGLINE, type Benefit } from '@/features/landing/content'
-import { Reveal, WordReveal } from '@/features/landing/motion'
+import { BENEFITS, FAQ, NAV_LINKS, PROBLEM, PROOF, ROLES, STEPS, type Benefit } from '@/features/landing/content'
+import { Reveal } from '@/features/landing/motion'
 import '@/features/landing/landing.css'
 
 const YEAR = new Date().getFullYear()
@@ -172,23 +172,35 @@ export function Landing() {
         <section className={`${WRAP} pt-24 pb-24`}>
           <div className="mt-12 text-center">
             <h1 className="heading-1 hero-title hero-measure">
-              <span className="block">Run college events</span>
-              <span className="block">without spreadsheets</span>
+              <span className="block">College events,</span>
+              <span className="block">from sign-up to certificate</span>
             </h1>
             <p className="body-3 muted hero-measure mt-6" style={{ fontSize: '1.125rem', lineHeight: '1.75rem' }}>
-              Orin gives colleges one place to host events, run each round, judge entries without names and issue certificates anyone can verify.
+              A college posts an event on Orin, students register, each round runs on its own deadline, judges score entries without seeing names, and certificates can be verified online.
             </p>
             <div className="mt-8 flex justify-center">
               <CreateAccount size="lg" />
             </div>
-            <p className="caption-2 muted mt-4">Every certificate carries a code that anyone can check on the public verify page.</p>
+            
           </div>
           <EventPreview />
         </section>
 
-        {/* Tagline reveal */}
-        <section className={`${WRAP} py-24`} aria-label="What Orin is for">
-          <WordReveal text={TAGLINE} className="heading-2 hero-measure" />
+        {/* Who uses it */}
+        <section className={`${WRAP} py-16`} aria-label="Who Orin is for">
+          <Reveal>
+            <h2 className="heading-3 max-w-2xl">Three roles, one event</h2>
+          </Reveal>
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {ROLES.map((r) => (
+              <Reveal key={r.title}>
+                <div className="card h-full p-6">
+                  <h3 className="heading-6">{r.title}</h3>
+                  <p className="body-6 muted mt-2">{r.body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
         </section>
 
         {/* Problem to solution */}
@@ -213,7 +225,7 @@ export function Landing() {
         {/* Benefits */}
         <section id="benefits" className={`${WRAP} py-16`}>
           <Reveal>
-            <h2 className="heading-3 max-w-2xl">What changes for the people running and joining events</h2>
+            <h2 className="heading-3 max-w-2xl">What Orin handles</h2>
           </Reveal>
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-6">
             {BENEFITS.map((b, i) => {
@@ -259,7 +271,7 @@ export function Landing() {
         {/* Proof */}
         <section className={`${WRAP} py-16`}>
           <Reveal>
-            <h2 className="heading-3 max-w-2xl">Built so you can check it yourself</h2>
+            <h2 className="heading-3 max-w-2xl">How it treats your data</h2>
           </Reveal>
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {PROOF.map((p) => (
@@ -276,7 +288,7 @@ export function Landing() {
         {/* FAQ */}
         <section id="faq" className={`${WRAP} py-16`}>
           <Reveal className="mx-auto max-w-3xl">
-            <h2 className="heading-3">Questions people ask</h2>
+            <h2 className="heading-3">Questions</h2>
             <div className="mt-8 flex flex-col gap-3">
               {FAQ.map((f) => (
                 <details key={f.q} className="card p-4">
@@ -294,7 +306,7 @@ export function Landing() {
         {/* Final CTA with risk reversal */}
         <section className={`${WRAP} py-24`}>
           <Reveal className="card p-8 text-center md:p-12">
-            <h2 className="heading-3 hero-measure">Put your next event on Orin</h2>
+            <h2 className="heading-3 hero-measure">Set up your first event</h2>
             <p className="body-3 muted hero-measure mt-4">No payment details are asked for. You can delete your account at any time from Settings.</p>
             <div className="mt-8 flex justify-center">
               <CreateAccount size="lg" />

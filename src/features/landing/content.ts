@@ -6,15 +6,27 @@ export const NAV_LINKS = [
   { href: '#faq', label: 'FAQ' },
 ] as const
 
-export const TAGLINE =
-  'Every event, every round and every result in one place, so no team ever has to chase a spreadsheet again.'
+export const ROLES = [
+  {
+    title: 'Students',
+    body: 'Find events at your college and others, register alone or with a team, submit to each round and keep your certificates on one profile.',
+  },
+  {
+    title: 'Organizers',
+    body: 'Build the event page and its rounds, review registrations, assign judges, check people in and publish results.',
+  },
+  {
+    title: 'College admins',
+    body: 'Approve organizers and events before they go public, and see registrations and certificates across the college.',
+  },
+]
 
 export const PROBLEM = {
-  heading: 'Events run on forms, chat groups and spreadsheets',
+  heading: 'One event, four different tools',
   before:
-    'Registrations arrive in one form, files in a chat group, scores in a spreadsheet and certificates in a design tool. Nobody sees the whole event, and every handover is a place to lose something.',
+    'Registrations come in through a form, files through a chat group, scores through a spreadsheet and certificates out of a design tool. Each handover is a chance to lose a name or a file.',
   after:
-    'Orin keeps the event page, the rounds, the entries, the scores and the certificates in one place, with the right people seeing the right things.',
+    'The event page, rounds, entries, scores and certificates sit in one place, and each person only sees what their role allows.',
 }
 
 export type Benefit = { icon: 'register' | 'rounds' | 'judging' | 'checkin' | 'certificates'; title: string; body: string; detail: string }
@@ -22,39 +34,39 @@ export type Benefit = { icon: 'register' | 'rounds' | 'judging' | 'checkin' | 'c
 export const BENEFITS: Benefit[] = [
   {
     icon: 'register',
-    title: 'Registration without the back and forth',
+    title: 'Registration',
     body: 'Students join alone or as a team with a join code. Organizers approve, waitlist or decline from one list.',
     detail: 'Solo or team, with a waitlist',
   },
   {
     icon: 'rounds',
-    title: 'Every round with its own deadline',
-    body: 'Set rounds for entries, files or quizzes. Students always see what is due next, and announcements reach everyone registered.',
+    title: 'Rounds and deadlines',
+    body: 'Add rounds for entries, file uploads or quizzes, each with its own deadline. Students see what is due next; announcements go to everyone registered.',
     detail: 'Entries, file uploads and quiz rounds',
   },
   {
     icon: 'judging',
-    title: 'Judging that stays fair',
+    title: 'Blind judging',
     body: 'Judges see entries without names and score against criteria. A judge who knows an entrant can declare a conflict and step aside.',
     detail: 'Entries shown without names',
   },
   {
     icon: 'checkin',
-    title: 'Check in at the door',
+    title: 'Check-in',
     body: 'Each approved student gets a QR pass. Organizers scan it on a phone and see who has arrived.',
     detail: 'QR passes and a scanner',
   },
   {
     icon: 'certificates',
-    title: 'Certificates anyone can verify',
-    body: 'Each certificate carries a code that anyone can check on a public page. If one was issued in error, it is revoked and the page says so.',
+    title: 'Certificates',
+    body: 'Every certificate has a code that anyone can enter on a public page. A certificate issued by mistake can be revoked, and the page then says so.',
     detail: 'A public check for every certificate',
   },
 ]
 
 export const STEPS = [
   {
-    title: 'Your college sets up',
+    title: 'The college is approved',
     body: 'A college admin joins Orin, approves organizers and approves each event before it goes public.',
   },
   {
@@ -69,15 +81,15 @@ export const STEPS = [
 
 export const PROOF = [
   {
-    title: 'Rules live in the database',
-    body: 'Who can register, judge, score and issue certificates is enforced by the database itself, not only by the screens.',
+    title: 'Rules are enforced by the database',
+    body: 'Who can register, judge, score and issue certificates is checked in the database itself, so a hand-edited request gets the same answer as a screen.',
   },
   {
-    title: 'Sign up needs an emailed code',
-    body: 'New accounts confirm their email with a one time code before they can sign in.',
+    title: 'Email is confirmed',
+    body: 'New accounts confirm their email with a one-time code before they can sign in.',
   },
   {
-    title: 'Your data is yours',
+    title: 'Your data',
     body: 'Students can download everything Orin holds about them, or delete their account, from Settings.',
   },
 ]
