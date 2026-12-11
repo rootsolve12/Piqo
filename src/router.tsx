@@ -54,6 +54,8 @@ import { ReviewSubmission } from '@/pages/evaluate/ReviewSubmission'
 import { SupportDesk } from '@/pages/support/SupportDesk'
 import { CollegeStudents } from '@/pages/college/CollegeStudents'
 import { CollegeDepartments } from '@/pages/college/CollegeDepartments'
+import { CollegeAchievements } from '@/pages/college/CollegeAchievements'
+import { Achievements } from '@/pages/student/Achievements'
 import { CollegeSettings } from '@/pages/college/CollegeSettings'
 import { Users } from '@/pages/admin/Users'
 import { PlatformAnalytics } from '@/pages/admin/PlatformAnalytics'
@@ -121,6 +123,7 @@ export const router = createBrowserRouter([
           { path: '/evaluate/:eventId/:submissionId', element: <ReviewSubmission /> },
           { path: '/support', element: <SupportDesk /> },
           { path: '/skills', element: <SkillPassport /> },
+          { path: '/achievements', element: <Achievements /> },
           { path: '/careers', element: <FeatureGate flag="careers"><CareerBridge /></FeatureGate> },
           { path: '/live', element: <LiveArenaIndex /> },
           { path: '/live/:eventId', element: <LiveArena /> },
@@ -190,6 +193,7 @@ export const router = createBrowserRouter([
           { path: '/college/events', element: <CollegeEvents /> },
           { path: '/college/students', element: <CollegeStudents /> },
           { path: '/college/departments', element: <CollegeDepartments /> },
+          { path: '/college/achievements', element: <CollegeAchievements /> },
           { path: '/college/settings', element: <CollegeSettings /> },
           { path: '/college/support', element: <SupportDesk /> },
         ],

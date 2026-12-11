@@ -25,6 +25,7 @@ import {
   Settings,
   GraduationCap,
   Layers,
+  Trophy,
   ToggleRight,
   Briefcase,
   BadgeCheck,
@@ -71,6 +72,7 @@ function growthNav(careers: boolean): NavSection {
   items: [
     { to: '/skills', label: 'Skill Passport', icon: BadgeCheck },
     { to: '/certificates', label: 'Certificates', icon: Award },
+    { to: '/achievements', label: 'Achievements', icon: Trophy },
     { to: '/portfolio', label: 'Portfolio', icon: IdCard },
     ...(careers ? [{ to: '/careers', label: 'Career Bridge', icon: Briefcase }] : []),
   ],
@@ -176,6 +178,7 @@ export function CollegeAdminShell() {
             { to: '/college/organizers', label: 'Organizers', icon: Users },
             { to: '/college/students', label: 'Students', icon: GraduationCap },
             { to: '/college/departments', label: 'Departments', icon: Layers },
+            { to: '/college/achievements', label: 'Achievements', icon: Trophy },
             { to: '/verify', label: 'Verify a credential', icon: BadgeCheck },
           ],
         },
