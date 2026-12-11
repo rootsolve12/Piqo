@@ -34,6 +34,7 @@ import {
   ClipboardCheck,
   Radio,
   Users,
+  UsersRound,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/auth/useAuth'
@@ -47,6 +48,7 @@ const discoverNav: NavSection = {
     { to: '/explore', label: 'Opportunity Radar', icon: Radar },
     { to: '/calendar', label: 'Calendar', icon: CalendarDays },
     { to: '/saved', label: 'Saved', icon: Bookmark },
+    { to: '/people', label: 'People', icon: UsersRound },
   ],
 }
 

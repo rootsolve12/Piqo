@@ -99,7 +99,8 @@ export function Privacy() {
         <p>
           Your college administrators, the organizers of events you join, and judges assigned to those events. Judges
           see entries without your name. Your public portfolio and certificate pages show only what you choose to
-          share.
+          share. Other signed-in members can find you by name, college or skill in People search and see your
+          name, photo, headline, college and skills; set your portfolio to private to be left out.
         </p>
       </Section>
       <Section title="Services we use">

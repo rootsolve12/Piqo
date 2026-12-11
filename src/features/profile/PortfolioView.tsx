@@ -15,6 +15,7 @@ export function PortfolioView({ data, compact = false, action }: { data: PublicP
   const featured = data.events.filter((e) => e.featured)
   const work = (featured.length ? featured : data.events).slice(0, compact ? 2 : 4)
   const rest = data.events.filter((e) => !work.includes(e))
+  const wins = data.events.filter((e) => e.awards.length > 0)
   const stats = [
     { n: data.stats.podiums, label: 'Podium finishes' },
     { n: data.stats.events, label: 'Events' },
@@ -62,6 +63,26 @@ export function PortfolioView({ data, compact = false, action }: { data: PublicP
             </div>
           ))}
         </div>
+
+        {s.show_events && wins.length > 0 && (
+          <section className="grid gap-3 rounded-xl border border-warning/30 bg-warning-soft p-4">
+            <h2 className="flex items-center gap-2 font-semibold">
+              <Trophy className="size-5 text-warning" aria-hidden /> Wins and awards
+            </h2>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {wins.slice(0, compact ? 3 : undefined).map((e) => (
+                <li key={e.event_id}>
+                  <Link to={`/events/${e.event_id}`} className="block rounded-lg bg-surface px-4 py-3 hover:shadow-[var(--shadow-2)]">
+                    <span className="block text-sm font-semibold">{e.awards.join(' · ')}</span>
+                    <span className="block text-[13px] text-text-2">
+                      {e.title} · {e.college}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {s.show_events && work.length > 0 && (
           <section className="grid gap-3">

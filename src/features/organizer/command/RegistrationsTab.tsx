@@ -9,6 +9,7 @@ import { downloadCsv, toCsv } from '@/lib/csv'
 import { formatDateTime } from '@/lib/dates'
 import type { OrinEvent, RegistrationStatus } from '@/lib/database.types'
 import { useSetPayment } from '@/features/payments/api'
+import { yearLabel } from '@/features/profile/years'
 import { PAYMENT_LABEL } from '@/features/payments/money'
 import { useEventRegistrations, useSetRegistrationStatus } from '../api'
 
@@ -54,8 +55,8 @@ export function RegistrationsTab({ event }: { event: OrinEvent }) {
     downloadCsv(
       `${event.title.replace(/[^\w]+/g, '-').toLowerCase()}-registrations.csv`,
       toCsv(
-        ['Name', 'Team', 'Status', 'Registered', 'Checked in'],
-        regs.data.map((r) => [r.name, r.teamName, LABEL[r.status], formatDateTime(r.created_at), r.checked_in_at ? formatDateTime(r.checked_in_at) : '']),
+        ['Name', 'Year', 'Headline', 'Team', 'Status', 'Registered', 'Checked in'],
+        regs.data.map((r) => [r.name, yearLabel(r.year) ?? '', r.headline ?? '', r.teamName, LABEL[r.status], formatDateTime(r.created_at), r.checked_in_at ? formatDateTime(r.checked_in_at) : '']),
       ),
     )
   }
@@ -113,6 +114,7 @@ export function RegistrationsTab({ event }: { event: OrinEvent }) {
             ),
           },
           { key: 'name', header: 'Name', cell: (r) => <span className="font-medium">{r.name}</span> },
+          { key: 'year', header: 'Year', cell: (r) => yearLabel(r.year) ?? '–' },
           { key: 'team', header: 'Team', cell: (r) => r.teamName ?? '–' },
           {
             key: 'status',

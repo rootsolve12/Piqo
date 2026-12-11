@@ -30,6 +30,8 @@ import { BecomeOrganizer } from '@/pages/student/BecomeOrganizer'
 import { CalendarPage } from '@/pages/student/CalendarPage'
 import { Certificates } from '@/pages/student/Certificates'
 import { ProfilePage } from '@/pages/student/ProfilePage'
+import { MyProfile } from '@/pages/student/MyProfile'
+import { People } from '@/pages/student/People'
 import { Workspace } from '@/pages/student/Workspace'
 import { Compare } from '@/pages/student/Compare'
 import { EventDetail } from '@/pages/student/EventDetail'
@@ -171,7 +173,9 @@ export const router = createBrowserRouter([
           { path: '/settings/privacy', element: <PrivacySettings /> },
           { path: '/certificates', element: <Certificates /> },
           { path: '/certificates/:code', element: <CertificateDetail /> },
-          { path: '/profile', element: <ProfilePage /> },
+          { path: '/profile', element: <MyProfile /> },
+          { path: '/settings/account', element: <ProfilePage /> },
+          { path: '/people', element: <People /> },
           { path: '/portfolio', element: <PortfolioPage /> },
           { path: '/portfolio/edit', element: <PortfolioEditor /> },
           { path: '/become-organizer', element: <BecomeOrganizer /> },
