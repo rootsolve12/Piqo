@@ -41,6 +41,7 @@ data class MyRegistration(
     @SerialName("event_id") val eventId: String,
     val status: String,
     @SerialName("checked_in_at") val checkedInAt: String? = null,
+    @SerialName("team_id") val teamId: String? = null,
     val events: EventRef? = null,
 )
 
@@ -326,3 +327,21 @@ data class QuizSubmitBody(@SerialName("p_attempt") val attempt: String)
 
 @Serializable
 data class AnnouncementRow(val id: String, val title: String, val body: String, @SerialName("created_at") val createdAt: String)
+
+@Serializable
+data class TeamTaskRow(val id: String, val title: String, val status: String, val priority: String = "medium")
+
+@Serializable
+data class NewTaskBody(@SerialName("team_id") val teamId: String, val title: String)
+
+@Serializable
+data class TaskStatusPatch(val status: String)
+
+@Serializable
+data class ChannelRow(val id: String, val name: String)
+
+@Serializable
+data class TeamMessageRow(val id: String, val body: String, @SerialName("created_at") val createdAt: String, val profiles: ReplyAuthor? = null)
+
+@Serializable
+data class NewTeamMessageBody(@SerialName("team_id") val teamId: String, @SerialName("channel_id") val channelId: String, val body: String)

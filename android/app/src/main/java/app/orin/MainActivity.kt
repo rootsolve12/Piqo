@@ -22,6 +22,7 @@ import app.orin.ui.QuizScreen
 import app.orin.ui.ReviewQueueScreen
 import app.orin.ui.ReviewScreen
 import app.orin.ui.TicketScreen
+import app.orin.ui.TeamSpaceScreen
 import app.orin.ui.WorkspaceScreen
 
 class MainActivity : ComponentActivity() {
@@ -49,6 +50,7 @@ fun OrinApp(api: OrinApi) {
                 onEvent = { nav.navigate("event/$it") },
                 onTicket = { id, title -> nav.navigate("ticket/$id/${android.net.Uri.encode(title)}") },
                 onWorkspace = { e, r, t -> nav.navigate("workspace/$e/$r/${android.net.Uri.encode(t)}") },
+                onTeam = { id, t -> nav.navigate("team/$id/${android.net.Uri.encode(t)}") },
                 onJudge = { e, t -> nav.navigate("judge/$e/${android.net.Uri.encode(t)}") },
                 onSignOut = {
                     api.signOut()
@@ -63,6 +65,9 @@ fun OrinApp(api: OrinApi) {
         composable("workspace/{event}/{reg}/{title}") {
             val a = it.arguments!!
             WorkspaceScreen(api, a.getString("event")!!, a.getString("reg")!!, a.getString("title").orEmpty(), onQuiz = { r, t -> nav.navigate("quiz/$r/${android.net.Uri.encode(t)}") }, onBack = { nav.popBackStack() })
+        }
+        composable("team/{team}/{title}") {
+            TeamSpaceScreen(api, it.arguments!!.getString("team")!!, it.arguments!!.getString("title").orEmpty(), onBack = { nav.popBackStack() })
         }
         composable("quiz/{round}/{title}") {
             QuizScreen(api, it.arguments!!.getString("round")!!, it.arguments!!.getString("title").orEmpty(), onBack = { nav.popBackStack() })

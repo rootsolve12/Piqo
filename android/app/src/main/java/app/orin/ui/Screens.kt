@@ -140,7 +140,7 @@ fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
 private data class Dest(val id: Int, val label: String, val icon: ImageVector)
 
 @Composable
-fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onJudge: (String, String) -> Unit, onSignOut: () -> Unit) {
+fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onJudge: (String, String) -> Unit, onSignOut: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
     var organizer by remember { mutableStateOf(false) }
     var judge by remember { mutableStateOf(false) }
@@ -203,7 +203,7 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
         Column(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
                 0 -> ExploreTab(api, onEvent)
-                1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onSignOut)
+                1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onTeam, onSignOut)
                 2 -> AlertsTab(api)
                 3 -> WalletTab(api)
                 4 -> ScanTab(api)
@@ -271,7 +271,7 @@ private fun ExploreTab(api: OrinApi, onEvent: (String) -> Unit) {
 }
 
 @Composable
-private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onSignOut: () -> Unit) {
+private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onSignOut: () -> Unit) {
     var regs by remember { mutableStateOf<List<MyRegistration>?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { try { regs = api.myRegistrations() } catch (e: Exception) { error = friendly(e) } }
@@ -299,6 +299,7 @@ private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (Stri
                         )
                         if (r.status == "approved") {
                             TextButton(onClick = { onWorkspace(r.eventId, r.id, r.events?.title ?: "Event") }) { Text("Open workspace") }
+                            r.teamId?.let { tid -> TextButton(onClick = { onTeam(tid, r.events?.title ?: "Team") }) { Text("Team space") } }
                         }
                         if (r.status == "approved" && r.checkedInAt == null) {
                             TextButton(onClick = { onTicket(r.id, r.events?.title ?: "Event") }) { Text("Show check-in QR") }
