@@ -1,7 +1,7 @@
 import { ArrowRight, ClipboardText, Certificate, ListChecks, Plus, QrCode, Scales } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { BENEFITS, FAQ, NAV_LINKS, PLACEHOLDER_PERSON, PLACEHOLDER_PROOF, PROBLEM, PROOF, STEPS, TAGLINE, type Benefit } from '@/features/landing/content'
+import { BENEFITS, FAQ, NAV_LINKS, PROBLEM, PROOF, STEPS, TAGLINE, type Benefit } from '@/features/landing/content'
 import { Reveal, WordReveal } from '@/features/landing/motion'
 import '@/features/landing/landing.css'
 
@@ -271,13 +271,6 @@ export function Landing() {
               </Reveal>
             ))}
           </div>
-          <Reveal className="mt-6">
-            <figure className="p-6" style={{ border: '1px dashed var(--muted)', borderRadius: 16 }}>
-              <p className="caption-4 muted">Placeholder. Replace with a real customer story before launch.</p>
-              <blockquote className="heading-5 mt-2">{PLACEHOLDER_PROOF}</blockquote>
-              <figcaption className="body-5 muted mt-4">{PLACEHOLDER_PERSON}</figcaption>
-            </figure>
-          </Reveal>
         </section>
 
         {/* FAQ */}
@@ -330,7 +323,7 @@ export function Landing() {
               </Link>
             ))}
           </nav>
-          <p className="caption-2 muted">© {YEAR} Orin</p>
+          <p className="caption-2 muted">Chennai, India · © {YEAR} Orin</p>
         </div>
       </footer>
 
