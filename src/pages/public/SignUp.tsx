@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { FieldError, Input, Label } from '@/components/ui/input'
 import { signInWithGoogle } from '@/auth/oauth'
+import { authMessage } from '@/auth/errors'
 import { supabase } from '@/lib/supabase'
 import { AuthLayout, GoogleIcon } from './AuthLayout'
 import { OtpForm } from './OtpForm'
@@ -39,7 +40,7 @@ export function SignUp() {
       },
     })
     if (error) {
-      toast.error(error.message)
+      toast.error(authMessage(error))
       return
     }
     // With email confirmation on, there is no session yet: ask them to check their inbox.
