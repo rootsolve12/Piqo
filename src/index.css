@@ -18,7 +18,7 @@
   --divider: #eceaf2;
   --foreground: #14131f;
   --text-2: #4d4960;
-  --muted-foreground: #716d86;
+  --muted-foreground: #6a667f;
   --primary: #5a3fe0;
   --primary-hover: #4a31bd;
   --primary-soft: #f2efff;
@@ -33,7 +33,7 @@
   --ring: rgba(90, 63, 224, 0.28);
   --success: #15803d;
   --success-soft: #e3f5e9;
-  --warning: #a86a06;
+  --warning: #9a5f05;
   --warning-soft: #fdf3dc;
   --danger: #c62828;
   --danger-soft: #fde8e8;
@@ -63,7 +63,7 @@
 }
 
 [data-shell='college'] {
-  --primary: #0c8a7b;
+  --primary: #0a7d70;
   --primary-hover: #0a6e63;
   --primary-soft: #e5f7f3;
   --primary-soft-2: #c6eee6;

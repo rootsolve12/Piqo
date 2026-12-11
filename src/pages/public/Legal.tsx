@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/Logo'
+import { MIN_AGE, OPERATOR } from '@/lib/legal'
 
 function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -31,7 +32,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
       <h2 className="mb-1 text-base font-semibold text-foreground">{title}</h2>
-      <p>{children}</p>
+      <div className="space-y-2">{children}</div>
     </section>
   )
 }
@@ -40,20 +41,45 @@ export function Terms() {
   return (
     <LegalPage title="Terms of use">
       <Section title="Using Orin">
-        Orin lets colleges and universities host events and lets students take part in them. You must give accurate
-        details and keep your sign-in private.
+        <p>
+          Orin lets colleges and universities host events and lets students take part in them. You must be at least{' '}
+          {MIN_AGE} years old, give accurate details and keep your sign-in private.
+        </p>
       </Section>
       <Section title="Your work">
-        You keep ownership of what you submit. You allow the organizers and judges of an event to view it so they can
-        run and score that event.
+        <p>
+          You keep ownership of what you submit. You allow the organizers and judges of an event to view it so they can
+          run and score that event.
+        </p>
       </Section>
       <Section title="Conduct">
-        Do not cheat, copy others’ work, or harass anyone. Organizers and college administrators may remove content or
-        accounts that break these rules.
+        <p>
+          Do not cheat, copy others’ work, or harass anyone. Organizers and college administrators may remove content
+          or accounts that break these rules, and platform administrators may suspend an account.
+        </p>
       </Section>
       <Section title="Certificates">
-        Certificates can be verified with their code. A certificate may be revoked if it was issued in error or
-        obtained unfairly.
+        <p>
+          Certificates can be verified with their code. A certificate may be revoked if it was issued in error or
+          obtained unfairly. A revoked certificate stays visible as revoked on its verification page.
+        </p>
+      </Section>
+      <Section title="Cost">
+        <p>
+          Orin does not take payments. Events listed on Orin may be run by organizers who set their own rules; read
+          the event page before registering. See the <Link to="/refunds" className="underline">refund policy</Link>.
+        </p>
+      </Section>
+      <Section title="Ending your account">
+        <p>
+          You can delete your account at any time from Settings, Privacy &amp; data. See the{' '}
+          <Link to="/privacy" className="underline">privacy policy</Link> for what is removed.
+        </p>
+      </Section>
+      <Section title="Contact">
+        <p>
+          Questions about these terms: see the <Link to="/contact" className="underline">contact page</Link>.
+        </p>
       </Section>
     </LegalPage>
   )
@@ -63,15 +89,108 @@ export function Privacy() {
   return (
     <LegalPage title="Privacy policy">
       <Section title="What we collect">
-        Your name, email, college, and what you submit to events, including scores and feedback you receive.
+        <p>
+          Your name, email, college and department, your profile and portfolio details, what you submit to events,
+          scores and feedback you receive, your registrations, teams, certificates, achievements, messages you post
+          in teams and circles, and support tickets. We collect only what the features you use need.
+        </p>
       </Section>
       <Section title="Who sees it">
-        Your college administrators, the organizers of events you join, and judges assigned to those events. Judges
-        see entries without your name. Your public portfolio shows only what you choose to share.
+        <p>
+          Your college administrators, the organizers of events you join, and judges assigned to those events. Judges
+          see entries without your name. Your public portfolio and certificate pages show only what you choose to
+          share.
+        </p>
+      </Section>
+      <Section title="Services we use">
+        <p>
+          Orin stores data and handles sign-in with Supabase. Sign-in with Google is optional and handled by Google.
+          Orin does not use advertising or analytics trackers, and does not sell personal data.
+        </p>
+      </Section>
+      <Section title="How long we keep it">
+        <p>
+          Until you delete your account. Notifications and event views are kept only as long as they are useful to
+          you and the organizers.
+        </p>
       </Section>
       <Section title="Your choices">
-        You can edit your profile and portfolio visibility at any time. Contact support from Help &amp; support to ask
-        for your data to be corrected or deleted.
+        <p>
+          In Settings, Privacy &amp; data you can download everything Orin holds about you, and delete your account.
+          Deleting removes your registrations, certificates, achievements, notifications, saved items and portfolio.
+          Posts and messages other people rely on stay, shown as “Deleted user”, with every personal detail removed.
+          You can also edit your profile and portfolio visibility at any time, and ask for help from Help &amp;
+          support.
+        </p>
+      </Section>
+      <Section title="Children">
+        <p>Orin is for people aged {MIN_AGE} and over. You confirm your age when you sign up.</p>
+      </Section>
+      <Section title="Contact">
+        <p>
+          See the <Link to="/contact" className="underline">contact page</Link>.
+        </p>
+      </Section>
+    </LegalPage>
+  )
+}
+
+export function Cookies() {
+  return (
+    <LegalPage title="Cookie policy">
+      <Section title="What Orin stores in your browser">
+        <p>
+          Orin stores one thing in your browser: your sign-in session, so you stay signed in. It is needed for the
+          service to work, so it does not need a consent choice. Orin sets no advertising, analytics or tracking
+          cookies.
+        </p>
+      </Section>
+      <Section title="Clearing it">
+        <p>Sign out, or clear this site’s data in your browser, to remove it.</p>
+      </Section>
+    </LegalPage>
+  )
+}
+
+export function Refunds() {
+  return (
+    <LegalPage title="Refund policy">
+      <Section title="Payments">
+        <p>
+          Orin does not sell anything and does not take payments, so there is nothing to refund through Orin. If an
+          organizer charges a fee outside Orin, any refund is between you and that organizer. Check the event page and
+          ask the organizer before paying.
+        </p>
+      </Section>
+    </LegalPage>
+  )
+}
+
+export function Contact() {
+  return (
+    <LegalPage title="Contact and business details">
+      <Section title="Who runs this site">
+        {OPERATOR.name ? (
+          <p>
+            {OPERATOR.name}
+            {OPERATOR.address ? `, ${OPERATOR.address}` : ''}
+          </p>
+        ) : (
+          <p>The operator’s legal name and address have not been set for this site yet.</p>
+        )}
+      </Section>
+      <Section title="Reach us">
+        {OPERATOR.email ? (
+          <p>
+            <a href={`mailto:${OPERATOR.email}`} className="underline">
+              {OPERATOR.email}
+            </a>
+          </p>
+        ) : (
+          <p>
+            Signed-in users can use <Link to="/support" className="underline">Help &amp; support</Link>.
+          </p>
+        )}
       </Section>
     </LegalPage>
   )

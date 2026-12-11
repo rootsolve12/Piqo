@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 const ITEMS = [
   { to: '/profile', label: 'Profile' },
   { to: '/settings/notifications', label: 'Notifications' },
+  { to: '/settings/privacy', label: 'Privacy & data' },
 ]
 
 /** Secondary navigation for personal settings (atlas STU-55). */

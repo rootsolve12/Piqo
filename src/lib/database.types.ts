@@ -50,6 +50,8 @@ export type Profile = {
   department_id: string | null
   suspended_at: string | null
   suspended_reason: string | null
+  terms_accepted_at: string | null
+  age_confirmed_at: string | null
   headline: string | null
   bio: string | null
   skills: string[]
@@ -322,6 +324,9 @@ export type Database = {
     Views: Record<string, never>
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
+      accept_terms: Fn<Record<string, never>, undefined>
+      export_my_data: Fn<Record<string, never>, Record<string, unknown>>
+      delete_my_account: Fn<Record<string, never>, 'deleted' | 'anonymised'>
       my_feedback: Fn<{ p_registration: string }, RoundFeedback[]>
       review_achievement: Fn<{ p_id: string; p_approve: boolean; p_note?: string | null }, undefined>
       admin_system_health: Fn<Record<string, never>, SystemHealth>

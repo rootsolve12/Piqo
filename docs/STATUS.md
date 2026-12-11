@@ -48,3 +48,10 @@ The work was built as a chain of 44 small pull requests, each based on the one b
 - Android: file uploads, team workspace details, Google sign-in
 - Terms and Privacy text is placeholder and needs legal review
 - The six judging rubric factors are still the atlas defaults and need your confirmation
+
+## Legal and privacy pass
+- Sign-up and first setup record consent to the Terms and Privacy policy and confirmation of age 16+. Migration 29.
+- Settings, Privacy & data: download your data, delete your account (removed outright, or stripped to "Deleted user" where others rely on the content).
+- Pages: /terms, /privacy, /cookies, /refunds, /contact. Contact details come from `VITE_OPERATOR_NAME`, `VITE_OPERATOR_ADDRESS`, `VITE_CONTACT_EMAIL`; nothing is invented. All text is draft until a lawyer reviews it.
+- Accessibility: three failing contrast pairs fixed, skip-to-content link added.
+- Five launch documents in `docs/launch/`.
