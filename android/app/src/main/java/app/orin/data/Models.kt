@@ -173,3 +173,30 @@ data class EvaluationBody(
     @SerialName("p_criteria") val criteria: Map<String, Double>,
     @SerialName("p_comment") val comment: String? = null,
 )
+
+@Serializable
+data class RoleOnly(val role: String)
+
+@Serializable
+data class PendingEvent(val id: String, val title: String, val summary: String? = null, @SerialName("starts_at") val startsAt: String? = null)
+
+@Serializable
+data class OrgRequest(
+    val id: String,
+    @SerialName("club_name") val clubName: String,
+    val reason: String? = null,
+    @SerialName("created_at") val createdAt: String,
+)
+
+@Serializable
+data class ReviewRequestBody(
+    @SerialName("p_request") val request: String,
+    @SerialName("p_approve") val approve: Boolean,
+)
+
+@Serializable
+data class TransitionBody(
+    @SerialName("p_event") val event: String,
+    @SerialName("p_to") val to: String,
+    @SerialName("p_note") val note: String? = null,
+)

@@ -232,4 +232,28 @@ class OrinApi(context: Context) {
             request("$base/rest/v1/rpc/submit_evaluation", json.encodeToString(EvaluationBody.serializer(), EvaluationBody(submissionId, criteria, comment.ifBlank { null })))
         }
     }
+
+    suspend fun isCollegeAdmin(): Boolean {
+        val uid = userId ?: return false
+        val text = call { request(rest("profiles", "select" to "role", "id" to "eq.$uid")) }
+        return json.decodeFromString(ListSerializer(RoleOnly.serializer()), text).firstOrNull()?.role == "college_admin"
+    }
+
+    suspend fun pendingEvents(): List<PendingEvent> {
+        val text = call { request(rest("events", "select" to "id,title,summary,starts_at", "status" to "eq.pending_approval", "order" to "updated_at.desc")) }
+        return json.decodeFromString(ListSerializer(PendingEvent.serializer()), text)
+    }
+
+    suspend fun pendingOrganizerRequests(): List<OrgRequest> {
+        val text = call { request(rest("organizer_requests", "select" to "id,club_name,reason,created_at", "status" to "eq.pending", "order" to "created_at.desc")) }
+        return json.decodeFromString(ListSerializer(OrgRequest.serializer()), text)
+    }
+
+    suspend fun reviewOrganizerRequest(id: String, approve: Boolean) {
+        call { request("$base/rest/v1/rpc/review_organizer_request", json.encodeToString(ReviewRequestBody.serializer(), ReviewRequestBody(id, approve))) }
+    }
+
+    suspend fun transitionEvent(id: String, to: String) {
+        call { request("$base/rest/v1/rpc/transition_event_status", json.encodeToString(TransitionBody.serializer(), TransitionBody(id, to))) }
+    }
 }

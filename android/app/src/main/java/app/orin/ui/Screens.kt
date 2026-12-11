@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.VerifiedUser
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material3.Button
@@ -132,8 +133,10 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
     var tab by remember { mutableIntStateOf(0) }
     var organizer by remember { mutableStateOf(false) }
     var judge by remember { mutableStateOf(false) }
+    var collegeAdmin by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         organizer = runCatching { api.isOrganizer() }.getOrDefault(false)
+        collegeAdmin = runCatching { api.isCollegeAdmin() }.getOrDefault(false)
         judge = runCatching { api.judging().isNotEmpty() }.getOrDefault(false)
     }
     Scaffold(
@@ -145,6 +148,7 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
                 NavigationBarItem(selected = tab == 3, onClick = { tab = 3 }, icon = { Icon(Icons.Default.WorkspacePremium, null) }, label = { Text("Wallet") })
                 if (organizer) NavigationBarItem(selected = tab == 4, onClick = { tab = 4 }, icon = { Icon(Icons.Default.QrCodeScanner, null) }, label = { Text("Scan") })
                 if (judge) NavigationBarItem(selected = tab == 5, onClick = { tab = 5 }, icon = { Icon(Icons.Default.Gavel, null) }, label = { Text("Judge") })
+                if (collegeAdmin) NavigationBarItem(selected = tab == 6, onClick = { tab = 6 }, icon = { Icon(Icons.Default.VerifiedUser, null) }, label = { Text("Approve") })
             }
         },
     ) { pad ->
@@ -155,7 +159,8 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
                 2 -> AlertsTab(api)
                 3 -> WalletTab(api)
                 4 -> ScanTab(api)
-                else -> JudgeTab(api, onJudge)
+                5 -> JudgeTab(api, onJudge)
+                else -> ApprovalsTab(api)
             }
         }
     }

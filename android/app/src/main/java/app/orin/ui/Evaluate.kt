@@ -175,3 +175,53 @@ private fun ScoreForm(api: OrinApi, submissionId: String, rubric: List<RubricIte
         ) { Text(if (busy) "Submitting…" else "Submit score") }
     }
 }
+
+@Composable
+fun ApprovalsTab(api: OrinApi) {
+    var events by remember { mutableStateOf<List<app.orin.data.PendingEvent>?>(null) }
+    var requests by remember { mutableStateOf<List<app.orin.data.OrgRequest>>(emptyList()) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var version by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(version) {
+        try { events = api.pendingEvents(); requests = api.pendingOrganizerRequests() } catch (e: Exception) { error = msg(e) }
+    }
+    fun act(block: suspend () -> Unit) {
+        error = null
+        scope.launch { try { block(); version++ } catch (e: Exception) { error = msg(e) } }
+    }
+    val list = events
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        item { Text("Approvals", style = MaterialTheme.typography.headlineSmall) }
+        error?.let { e -> item { Text(e, color = MaterialTheme.colorScheme.error) } }
+        item { Text("Events waiting for review", style = MaterialTheme.typography.titleMedium) }
+        if (list == null) item { Text("Loading…") }
+        else if (list.isEmpty()) item { Text("Nothing waiting.", style = MaterialTheme.typography.bodyMedium) }
+        else items(list, key = { "e" + it.id }) { e ->
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(e.title, style = MaterialTheme.typography.titleSmall)
+                    e.summary?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 2) }
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { act { api.transitionEvent(e.id, "published") } }) { Text("Approve") }
+                        OutlinedButton(onClick = { act { api.transitionEvent(e.id, "draft") } }) { Text("Send back") }
+                    }
+                }
+            }
+        }
+        item { Text("Organizer requests", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
+        if (requests.isEmpty()) item { Text("No pending requests.", style = MaterialTheme.typography.bodyMedium) }
+        items(requests, key = { "r" + it.id }) { r ->
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(r.clubName, style = MaterialTheme.typography.titleSmall)
+                    r.reason?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { act { api.reviewOrganizerRequest(r.id, true) } }) { Text("Approve") }
+                        OutlinedButton(onClick = { act { api.reviewOrganizerRequest(r.id, false) } }) { Text("Decline") }
+                    }
+                }
+            }
+        }
+    }
+}
