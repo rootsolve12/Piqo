@@ -13,7 +13,7 @@ export function SystemHealth() {
 
   return (
     <div className="grid max-w-4xl gap-5">
-      <PageHeader overline="Platform" title="System health" description="Real numbers from the database. This page refreshes itself every 30 seconds." />
+      <PageHeader overline="Platform" title="System health" description="Counts straight from the database. Refreshes every 30 seconds." />
       {!h ? (
         <Skeleton className="h-64 w-full" />
       ) : (
