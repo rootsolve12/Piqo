@@ -19,8 +19,8 @@ const ICONS: Record<Benefit['icon'], typeof QrCode> = {
 function Mark() {
   return (
     <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden>
-      <circle cx="16" cy="16" r="11" fill="none" stroke="#ffffff" strokeWidth="4.2" />
-      <circle cx="25.2" cy="7.2" r="4.4" fill="#2dd4bf" stroke="#181818" strokeWidth="2" />
+      <circle cx="16" cy="16" r="11" fill="none" stroke="var(--text)" strokeWidth="4.2" />
+      <circle cx="25.2" cy="7.2" r="4.4" fill="var(--accent)" stroke="var(--surface)" strokeWidth="2" />
     </svg>
   )
 }
@@ -108,28 +108,28 @@ function Nav() {
 /** A drawn example of an event's rounds. Sample data, labelled as such. */
 function EventPreview() {
   const rounds = [
-    { name: 'Idea submission', state: 'Closed', tone: '#9b9b9b' },
-    { name: 'Working prototype', state: 'Open', tone: '#2dd4bf' },
-    { name: 'Final pitch', state: 'Not started', tone: '#9b9b9b' },
+    { name: 'Idea submission', state: 'Closed', tone: 'var(--muted)' },
+    { name: 'Working prototype', state: 'Open', tone: 'var(--accent)' },
+    { name: 'Final pitch', state: 'Not started', tone: 'var(--muted)' },
   ]
   return (
     <figure className="mx-auto mt-16 w-full max-w-4xl">
       <div className="card p-2" role="img" aria-label="Example of an event page with three rounds, drawn with sample data">
-        <div className="rounded-lg p-6" style={{ background: '#1f1f1f' }}>
+        <div className="rounded-lg p-6" style={{ background: 'var(--surface-2)' }}>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="caption-4 muted">Example event</p>
               <p className="heading-5">Campus Build Week</p>
             </div>
-            <span className="caption-4 rounded-lg px-3 py-1" style={{ background: '#272727', border: '1px solid #313131' }}>
+            <span className="caption-4 rounded-lg px-3 py-1" style={{ background: 'var(--surface-3)', border: '1px solid var(--line)' }}>
               Registration open
             </span>
           </div>
           <ul className="mt-6 flex flex-col gap-3">
             {rounds.map((r, i) => (
-              <li key={r.name} className="flex items-center justify-between gap-4 p-4" style={{ background: '#181818', border: '1px solid #313131', borderRadius: 8 }}>
+              <li key={r.name} className="flex items-center justify-between gap-4 p-4" style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8 }}>
                 <span className="flex items-center gap-3">
-                  <span className="caption-1 flex size-8 items-center justify-center rounded-lg" style={{ background: '#272727' }}>
+                  <span className="caption-1 flex size-8 items-center justify-center rounded-lg" style={{ background: 'var(--surface-3)' }}>
                     {i + 1}
                   </span>
                   <span className="title-3">{r.name}</span>
@@ -146,7 +146,7 @@ function EventPreview() {
               ['Entries in', '47'],
               ['Judges', '6'],
             ].map(([k, v]) => (
-              <div key={k} className="p-3" style={{ background: '#181818', border: '1px solid #313131', borderRadius: 8 }}>
+              <div key={k} className="p-3" style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8 }}>
                 <p className="heading-5">{v}</p>
                 <p className="caption-4 muted">{k}</p>
               </div>
@@ -201,7 +201,7 @@ export function Landing() {
                 <p className="body-3 mt-2">{PROBLEM.before}</p>
               </div>
               <div className="card p-6">
-                <p className="caption-1" style={{ color: '#2dd4bf' }}>
+                <p className="caption-1" style={{ color: 'var(--accent)' }}>
                   With Orin
                 </p>
                 <p className="body-3 mt-2">{PROBLEM.after}</p>
@@ -221,12 +221,12 @@ export function Landing() {
               return (
                 <Reveal key={b.title} className={`${i < 2 ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
                   <article className="card card-hover h-full p-6">
-                    <span className="flex size-10 items-center justify-center rounded-lg" style={{ background: '#272727' }}>
+                    <span className="flex size-10 items-center justify-center rounded-lg" style={{ background: 'var(--surface-3)' }}>
                       <Icon size={24} aria-hidden />
                     </span>
                     <h3 className="heading-6 mt-6">{b.title}</h3>
                     <p className="body-6 muted mt-2">{b.body}</p>
-                    <p className="caption-4 mt-4" style={{ color: '#2dd4bf' }}>
+                    <p className="caption-4 mt-4" style={{ color: 'var(--accent)' }}>
                       {b.detail}
                     </p>
                   </article>
@@ -245,7 +245,7 @@ export function Landing() {
             {STEPS.map((s, i) => (
               <Reveal as="li" key={s.title}>
                 <div className="card h-full p-6">
-                  <span className="caption-1 flex size-8 items-center justify-center rounded-lg" style={{ background: '#272727' }}>
+                  <span className="caption-1 flex size-8 items-center justify-center rounded-lg" style={{ background: 'var(--surface-3)' }}>
                     {i + 1}
                   </span>
                   <h3 className="heading-6 mt-4">{s.title}</h3>
@@ -272,7 +272,7 @@ export function Landing() {
             ))}
           </div>
           <Reveal className="mt-6">
-            <figure className="p-6" style={{ border: '1px dashed #9b9b9b', borderRadius: 16 }}>
+            <figure className="p-6" style={{ border: '1px dashed var(--muted)', borderRadius: 16 }}>
               <p className="caption-4 muted">Placeholder. Replace with a real customer story before launch.</p>
               <blockquote className="heading-5 mt-2">{PLACEHOLDER_PROOF}</blockquote>
               <figcaption className="body-5 muted mt-4">{PLACEHOLDER_PERSON}</figcaption>
@@ -310,7 +310,7 @@ export function Landing() {
         </section>
       </main>
 
-      <footer className="py-12" style={{ borderTop: '1px solid #313131' }}>
+      <footer className="py-12" style={{ borderTop: '1px solid var(--line)' }}>
         <div className={`${WRAP} flex flex-col gap-6 md:flex-row md:items-center md:justify-between`}>
           <span className="flex items-center gap-2">
             <Mark />
