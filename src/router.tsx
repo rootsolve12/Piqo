@@ -36,6 +36,7 @@ import { RegisterPage } from '@/pages/student/RegisterPage'
 import { Saved } from '@/pages/student/Saved'
 import { Explore, ExploreSearch } from '@/pages/student/Explore'
 import { OrganizerProfile } from '@/pages/student/OrganizerProfile'
+import { CertificateDetail } from '@/pages/student/CertificateDetail'
 import { RepresentCollege } from '@/pages/student/RepresentCollege'
 import { StudentHome } from '@/pages/student/StudentHome'
 
@@ -56,6 +57,7 @@ export const router = createBrowserRouter([
       { path: '/explore', element: <Explore /> },
       { path: '/explore/search', element: <ExploreSearch /> },
       { path: '/events/:eventId', element: <EventDetail /> },
+      { path: '/verify', element: <VerifyCertificate /> },
       { path: '/verify/:code', element: <VerifyCertificate /> },
       { path: '/organizers/:userId', element: <OrganizerProfile /> },
     ],
@@ -76,6 +78,7 @@ export const router = createBrowserRouter([
           { path: '/inbox', element: <Inbox /> },
           { path: '/settings/notifications', element: <NotificationSettings /> },
           { path: '/certificates', element: <Certificates /> },
+          { path: '/certificates/:code', element: <CertificateDetail /> },
           { path: '/profile', element: <ProfilePage /> },
           { path: '/people/:userId', element: <ProfilePage /> },
           { path: '/become-organizer', element: <BecomeOrganizer /> },

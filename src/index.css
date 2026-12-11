@@ -223,3 +223,24 @@
   .bn-quant { background: radial-gradient(120% 120% at 20% 20%, #2fc2ae 0%, #164e63 55%, #0b1e2b 100%); }
   .bn-relay { background: linear-gradient(135deg, #d9487a 0%, #5a3fe0 100%); }
 }
+
+/* Printing a certificate (Save as PDF) prints only the certificate, on one landscape page. */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .certificate-print,
+  .certificate-print * {
+    visibility: visible;
+  }
+  .certificate-print {
+    position: fixed;
+    inset: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}

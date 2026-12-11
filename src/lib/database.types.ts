@@ -310,7 +310,7 @@ export type Database = {
       set_round_outcomes: Fn<{ p_round: string; p_advanced: string[]; p_eliminated: string[] }, number>
       verify_certificate: Fn<
         { p_code: string },
-        { title: string; kind: CertificateKind; recipient: string; event_title: string; college: string; issued_at: string }[]
+        CertificateDetails[]
       >
       portfolio: Fn<
         { p_user: string },
@@ -349,4 +349,20 @@ export type OrganizerProfile = {
   events_hosted: number
   participants: number
   certificates_issued: number
+}
+
+/** A certificate as the public verification lookup returns it. */
+export type CertificateDetails = {
+  title: string
+  kind: CertificateKind
+  recipient: string
+  event_id: string
+  event_title: string
+  event_category: string | null
+  college: string
+  starts_at: string | null
+  ends_at: string | null
+  issuer: string | null
+  issued_at: string
+  verification_code: string
 }

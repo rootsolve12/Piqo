@@ -49,5 +49,6 @@ set role anon;
 do $$ begin
   assert (select recipient from public.verify_certificate(' abc123 ')) = 'Ravi Kumar', 'anyone can verify a certificate';
   assert not exists (select 1 from public.verify_certificate('nope')), 'unknown codes return nothing';
+  assert (select verification_code from public.verify_certificate('abc123')) = 'ABC123', 'returns the normalised code';
 end $$;
 reset role;

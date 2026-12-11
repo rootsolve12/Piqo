@@ -57,12 +57,20 @@ export const TABLES = {
   college_admin_requests: [],
   event_flags: [],
   audit_log: [],
-  certificates: [],
+  certificates: [
+    { id: 'c1', event_id: 'e4', user_id: USER, kind: 'winner', title: '1st place', file_path: null, verification_code: 'A1B2C3D4E5F60718', issued_by: USER, issued_at: iso(-30) },
+    { id: 'c2', event_id: 'e3', user_id: USER, kind: 'participation', title: 'Participation', file_path: null, verification_code: 'FFEE001122334455', issued_by: USER, issued_at: iso(-60) },
+  ],
   announcements: [],
   event_organizers: [{ event_id: 'e1', user_id: USER, is_owner: true, created_at: iso(-20) }],
 }
 
 export const RPC = {
+  verify_certificate: [{
+    title: '1st place', kind: 'winner', recipient: 'Meera Iyer', event_id: 'e4', event_title: 'CodeRelay 2026',
+    event_category: 'Hackathon', college: 'Northfield Institute', starts_at: iso(-34), ends_at: iso(-32),
+    issuer: 'Arjun Rao', issued_at: iso(-30), verification_code: 'A1B2C3D4E5F60718',
+  }],
   organizer_profile: {
     user_id: USER, full_name: 'Arjun Rao', avatar_url: null, headline: null,
     club_name: 'Northfield Coding Club', college_id: COLLEGE, college_name: 'Northfield Institute', college_city: 'Pune',
