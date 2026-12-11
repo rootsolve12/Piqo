@@ -46,6 +46,8 @@ import { TeamTasks } from '@/pages/student/teams/TeamTasks'
 import { Teams } from '@/pages/student/teams/Teams'
 import { NewProject } from '@/pages/student/projects/NewProject'
 import { Results } from '@/pages/student/Results'
+import { CircleView } from '@/pages/student/circles/CircleView'
+import { Circles } from '@/pages/student/circles/Circles'
 import { ProjectFeedback } from '@/pages/student/projects/ProjectFeedback'
 import { ProjectFiles } from '@/pages/student/projects/ProjectFiles'
 import { ProjectLayout } from '@/pages/student/projects/ProjectLayout'
@@ -94,6 +96,8 @@ export const router = createBrowserRouter([
           { path: '/events/:eventId/workspace', element: <Workspace /> },
           { path: '/events/:eventId/register', element: <RegisterPage /> },
           { path: '/calendar', element: <CalendarPage /> },
+          { path: '/circles', element: <Circles /> },
+          { path: '/circles/:circleId', element: <CircleView /> },
           { path: '/teams', element: <Teams /> },
           { path: '/projects', element: <ProjectStudio /> },
           { path: '/projects/new', element: <NewProject /> },

@@ -18,6 +18,7 @@ import {
   Stamp,
   Sun,
   FolderKanban,
+  MessagesSquare,
   Users,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
@@ -45,7 +46,10 @@ const myWorkNav: NavSection = {
 }
 
 function communityNav(unread: number): NavSection {
-  return { title: 'Community', items: [{ to: '/inbox', label: 'Inbox', icon: Inbox, count: unread }] }
+  return { title: 'Community', items: [
+      { to: '/circles', label: 'Campus Circles', icon: MessagesSquare },
+      { to: '/inbox', label: 'Inbox', icon: Inbox, count: unread },
+    ] }
 }
 
 const growthNav: NavSection = {

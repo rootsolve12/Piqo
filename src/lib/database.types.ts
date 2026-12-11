@@ -272,6 +272,11 @@ export type Database = {
       team_tasks: Table<TeamTask, 'team_id' | 'title'>
       team_files: Table<TeamFile, 'team_id' | 'name' | 'path'>
       team_activity: Table<TeamActivity>
+      circles: Table<Circle, 'name'>
+      circle_members: Table<CircleMember, 'circle_id'>
+      circle_posts: Table<CirclePost, 'circle_id' | 'title' | 'body'>
+      circle_replies: Table<CircleReply, 'post_id' | 'body'>
+      circle_votes: Table<CircleVote, 'post_id'>
       projects: Table<Project, 'name'>
       project_files: Table<ProjectFile, 'project_id' | 'name' | 'path'>
       project_versions: Table<ProjectVersion>
@@ -547,3 +552,10 @@ export type ProjectVersion = {
   created_at: string
   submitted_round_id: string | null
 }
+
+export type PostKind = 'discussion' | 'question' | 'writeup'
+export type Circle = { id: string; name: string; description: string | null; college_id: string | null; created_by: string; created_at: string }
+export type CircleMember = { circle_id: string; user_id: string; is_moderator: boolean; joined_at: string }
+export type CirclePost = { id: string; circle_id: string; author_id: string; kind: PostKind; title: string; body: string; created_at: string }
+export type CircleReply = { id: string; post_id: string; author_id: string; body: string; created_at: string }
+export type CircleVote = { post_id: string; user_id: string }
