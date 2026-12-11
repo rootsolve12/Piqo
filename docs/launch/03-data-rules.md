@@ -13,7 +13,7 @@ What Orin keeps, and for how long. Version 1, 2026-12-11. Draft: have a lawyer r
 | Messages (teams, circles), support tickets | The features | Members of that space; platform admins for tickets |
 | Notifications | Alerts | The person |
 
-Orin does **not** store: card numbers, bank details, government ID, or tax numbers. It takes no payments. It has no advertising or analytics trackers.
+Orin does **not** store: card numbers, bank details, government ID, or tax numbers. Entry fees for paid events are collected by Razorpay, so the app only stores whether a payment was received and its reference. It has no advertising or analytics trackers.
 
 ## 3.2 How long
 Until the person deletes their account. Notification and view records are operational and are cleared with the account. **Open:** decide whether to purge old notifications automatically.

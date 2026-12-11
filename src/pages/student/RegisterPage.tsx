@@ -1,3 +1,5 @@
+import { PaymentCard } from '@/features/payments/PaymentCard'
+import { formatFee } from '@/features/payments/money'
 import { ArrowLeft, ArrowRight, CheckCircle2, Copy, SearchX, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -83,6 +85,10 @@ function Summary({ event, collegeName }: { event: OrinEvent; collegeName?: strin
             </div>
           )}
           <div className="flex justify-between gap-3">
+            <dt className="text-muted-foreground">Fee</dt>
+            <dd>{formatFee(event.fee_amount)}</dd>
+          </div>
+          <div className="flex justify-between gap-3">
             <dt className="text-muted-foreground">Approval</dt>
             <dd>Reviewed by the organizers</dd>
           </div>
@@ -133,6 +139,7 @@ export function RegisterPage() {
               </p>
             </div>
           </div>
+          <PaymentCard event={e} reg={reg} />
           {reg.team_id && <TeamPanel teamId={reg.team_id} />}
           <div className="flex flex-wrap gap-2">
             <Button asChild>

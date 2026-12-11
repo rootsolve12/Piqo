@@ -66,8 +66,8 @@ export function Terms() {
       </Section>
       <Section title="Cost">
         <p>
-          Orin does not take payments. Events listed on Orin may be run by organizers who set their own rules; read
-          the event page before registering. See the <Link to="/refunds" className="underline">refund policy</Link>.
+          Joining Orin is free. Some events charge an entry fee, which is shown on the event page before you register.
+          Events are run by organizers who set their own rules; read the event page before registering. See the <Link to="/refunds" className="underline">refund policy</Link>.
         </p>
       </Section>
       <Section title="Ending your account">
@@ -104,7 +104,7 @@ export function Privacy() {
       </Section>
       <Section title="Services we use">
         <p>
-          Orin stores data and handles sign-in with Supabase. Sign-in with Google is optional and handled by Google.
+          Orin stores data and handles sign-in with Supabase. Sign-in with Google is optional and handled by Google. Entry fees for paid events are collected by Razorpay; Orin never sees or stores your card, UPI or bank details, only whether a payment was received and its reference.
           Orin does not use advertising or analytics trackers, and does not sell personal data.
         </p>
       </Section>
@@ -157,9 +157,9 @@ export function Refunds() {
     <LegalPage title="Refund policy">
       <Section title="Payments">
         <p>
-          Orin does not sell anything and does not take payments, so there is nothing to refund through Orin. If an
-          organizer charges a fee outside Orin, any refund is between you and that organizer. Check the event page and
-          ask the organizer before paying.
+          Entry fees for paid events go through Razorpay for the event organizer. Whether a fee can be refunded is the
+          organizer’s decision, so check the event page and ask the organizer before paying. If an organizer agrees to
+          a refund, they record it in Orin and arrange the money with you directly.
         </p>
       </Section>
     </LegalPage>

@@ -67,3 +67,7 @@ The work was built as a chain of 44 small pull requests, each based on the one b
 
 ## Landing page
 New public landing page at `/`, built to the landing page design brief: dark flat theme, Geist only, named text styles, floating nav with a full height mobile menu, scroll reveals and a word by word tagline reveal (IntersectionObserver, reduced motion respected), Phosphor icons. Copy and content live in `src/features/landing/content.ts`. Only true statements about the product are used. Three things are marked placeholders on purpose: the customer story (`{{testimonial}}` block), the price (`{{price}}` in the FAQ), and the og:image address, which should be set to the final web address.
+
+## Paid events
+
+Events can be Free or Paid (fee in rupees). Registrations carry a payment status (not required, awaiting, paid, refunded). Payment changes happen only through server functions or organizer actions; a paid registration cannot be approved until paid. Razorpay checkout is wired through two edge functions in `supabase/functions` and stays inactive until the keys are added. See `docs/launch/payments-setup.md`. Android does not show paid events yet.

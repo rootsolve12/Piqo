@@ -78,6 +78,9 @@ export type OrinEvent = {
   team_min: number
   team_max: number
   capacity: number | null
+  fee_amount: number | null
+  fee_currency: string
+  payment_instructions: string | null
   status: EventStatus
   about_text: string | null
   theme_tracks: ThemeTrack[]
@@ -121,6 +124,8 @@ export type Team = {
 
 export type TeamMember = { team_id: string; user_id: string; joined_at: string }
 
+export type PaymentStatus = 'not_required' | 'awaiting' | 'paid' | 'refunded'
+
 export type Registration = {
   id: string
   event_id: string
@@ -129,6 +134,11 @@ export type Registration = {
   status: RegistrationStatus
   answers: Record<string, unknown>
   checked_in_at: string | null
+  payment_status: PaymentStatus
+  payment_order_id: string | null
+  payment_id: string | null
+  amount_paid: number | null
+  paid_at: string | null
   created_at: string
   updated_at: string
 }
@@ -324,6 +334,7 @@ export type Database = {
     Views: Record<string, never>
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
+      organizer_set_payment: Fn<{ p_registration: string; p_status: string; p_reference?: string | null }, Registration>
       accept_terms: Fn<Record<string, never>, undefined>
       export_my_data: Fn<Record<string, never>, Record<string, unknown>>
       delete_my_account: Fn<Record<string, never>, 'deleted' | 'anonymised'>

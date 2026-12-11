@@ -8,6 +8,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { downloadCsv, toCsv } from '@/lib/csv'
 import { formatDateTime } from '@/lib/dates'
 import type { OrinEvent, RegistrationStatus } from '@/lib/database.types'
+import { useSetPayment } from '@/features/payments/api'
+import { PAYMENT_LABEL } from '@/features/payments/money'
 import { useEventRegistrations, useSetRegistrationStatus } from '../api'
 
 const LABEL: Record<RegistrationStatus, string> = {
@@ -28,6 +30,8 @@ const TONE: Record<RegistrationStatus, string> = {
 export function RegistrationsTab({ event }: { event: OrinEvent }) {
   const regs = useEventRegistrations(event.id)
   const setStatus = useSetRegistrationStatus(event.id)
+  const setPayment = useSetPayment(event.id)
+  const isPaid = (event.fee_amount ?? 0) > 0
   const [filter, setFilter] = useState<RegistrationStatus | 'all'>('all')
   const [selected, setSelected] = useState<Set<string>>(new Set())
 
@@ -115,6 +119,29 @@ export function RegistrationsTab({ event }: { event: OrinEvent }) {
             header: 'Status',
             cell: (r) => <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TONE[r.status]}`}>{LABEL[r.status]}</span>,
           },
+          ...(isPaid
+            ? [
+                {
+                  key: 'payment',
+                  header: 'Payment',
+                  cell: (r: (typeof rows extends (infer T)[] | undefined ? T : never)) => (
+                    <span className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-medium">{PAYMENT_LABEL[r.payment_status]}</span>
+                      {r.payment_status === 'awaiting' && (
+                        <Button size="sm" variant="secondary" disabled={setPayment.isPending} onClick={() => setPayment.mutate({ id: r.id, status: 'paid' })}>
+                          Mark paid
+                        </Button>
+                      )}
+                      {r.payment_status === 'paid' && (
+                        <Button size="sm" variant="link" disabled={setPayment.isPending} onClick={() => setPayment.mutate({ id: r.id, status: 'refunded' })}>
+                          Mark refunded
+                        </Button>
+                      )}
+                    </span>
+                  ),
+                },
+              ]
+            : []),
           { key: 'when', header: 'Registered', cell: (r) => formatDateTime(r.created_at), hideOnMobile: true },
           { key: 'checkin', header: 'Checked in', cell: (r) => (r.checked_in_at ? 'Yes' : '–'), hideOnMobile: true },
         ]}
