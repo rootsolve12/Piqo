@@ -44,6 +44,16 @@ import { TeamLayout } from '@/pages/student/teams/TeamLayout'
 import { TeamOverview } from '@/pages/student/teams/TeamOverview'
 import { TeamTasks } from '@/pages/student/teams/TeamTasks'
 import { Teams } from '@/pages/student/teams/Teams'
+import { NewProject } from '@/pages/student/projects/NewProject'
+import { Results } from '@/pages/student/Results'
+import { ProjectFeedback } from '@/pages/student/projects/ProjectFeedback'
+import { ProjectFiles } from '@/pages/student/projects/ProjectFiles'
+import { ProjectLayout } from '@/pages/student/projects/ProjectLayout'
+import { ProjectOverview } from '@/pages/student/projects/ProjectOverview'
+import { ProjectRepository } from '@/pages/student/projects/ProjectRepository'
+import { ProjectStudio } from '@/pages/student/projects/ProjectStudio'
+import { ProjectSubmission } from '@/pages/student/projects/ProjectSubmission'
+import { ProjectVersions } from '@/pages/student/projects/ProjectVersions'
 import { PortfolioPage } from '@/pages/student/PortfolioPage'
 import { PeopleRedirect, PublicPortfolio } from '@/pages/public/PublicPortfolio'
 import { RepresentCollege } from '@/pages/student/RepresentCollege'
@@ -66,6 +76,7 @@ export const router = createBrowserRouter([
       { path: '/explore', element: <Explore /> },
       { path: '/explore/search', element: <ExploreSearch /> },
       { path: '/events/:eventId', element: <EventDetail /> },
+      { path: '/events/:eventId/results', element: <Results /> },
       { path: '/verify', element: <VerifyCertificate /> },
       { path: '/verify/:code', element: <VerifyCertificate /> },
       { path: '/organizers/:userId', element: <OrganizerProfile /> },
@@ -84,6 +95,20 @@ export const router = createBrowserRouter([
           { path: '/events/:eventId/register', element: <RegisterPage /> },
           { path: '/calendar', element: <CalendarPage /> },
           { path: '/teams', element: <Teams /> },
+          { path: '/projects', element: <ProjectStudio /> },
+          { path: '/projects/new', element: <NewProject /> },
+          {
+            path: '/projects/:projectId',
+            element: <ProjectLayout />,
+            children: [
+              { index: true, element: <ProjectOverview /> },
+              { path: 'files', element: <ProjectFiles /> },
+              { path: 'repository', element: <ProjectRepository /> },
+              { path: 'versions', element: <ProjectVersions /> },
+              { path: 'submission', element: <ProjectSubmission /> },
+              { path: 'feedback', element: <ProjectFeedback /> },
+            ],
+          },
           {
             path: '/teams/:teamId',
             element: <TeamLayout />,

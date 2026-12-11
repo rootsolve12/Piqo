@@ -215,7 +215,7 @@ export type Submission = {
   registration_id: string
   content: string | null
   links: { label?: string; url: string }[]
-  files: { name: string; path: string }[]
+  files: { name: string; path: string; bucket?: string; size?: number }[]
   submitted_at: string
   updated_at: string
 }
@@ -272,6 +272,9 @@ export type Database = {
       team_tasks: Table<TeamTask, 'team_id' | 'title'>
       team_files: Table<TeamFile, 'team_id' | 'name' | 'path'>
       team_activity: Table<TeamActivity>
+      projects: Table<Project, 'name'>
+      project_files: Table<ProjectFile, 'project_id' | 'name' | 'path'>
+      project_versions: Table<ProjectVersion>
       registrations: Table<Registration, 'event_id' | 'user_id'>
       watchlist: Table<WatchlistItem, 'user_id' | 'event_id'>
       recently_viewed: Table<RecentlyViewed, 'user_id' | 'event_id'>
@@ -295,6 +298,11 @@ export type Database = {
     Views: Record<string, never>
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
+      my_feedback: Fn<{ p_registration: string }, RoundFeedback[]>
+      event_leaderboard: Fn<{ p_event: string }, LeaderboardRow[]>
+      save_project_version: Fn<{ p_project: string; p_label: string }, ProjectVersion>
+      restore_project_version: Fn<{ p_version: string }, ProjectVersion>
+      submit_project: Fn<{ p_project: string; p_round: string }, ProjectVersion>
       public_portfolio: Fn<{ p_user: string }, PublicPortfolio | null>
       record_portfolio_view: Fn<{ p_user: string }, undefined>
       organizer_profile: Fn<{ p_user: string }, OrganizerProfile | null>
@@ -468,4 +476,74 @@ export type TeamActivity = {
   kind: 'joined' | 'task_created' | 'task_done' | 'file_uploaded'
   subject: string
   created_at: string
+}
+
+export type RoundFeedback = {
+  round_id: string
+  round_name: string
+  position: number
+  outcome: RoundOutcomeValue
+  average: number | null
+  max: number | null
+  judges: number
+  rank: number | null
+  of: number
+  criteria: { name: string; max: number; average: number | null }[]
+  comments: { label: string; comment: string }[]
+}
+
+export type LeaderboardRow = {
+  rank: number
+  entrant: string
+  label: string
+  total: number
+  round_scores: Record<string, number>
+  is_mine: boolean
+}
+
+export type Project = {
+  id: string
+  owner_id: string
+  team_id: string | null
+  event_id: string | null
+  name: string
+  pitch: string | null
+  description: string | null
+  track: string | null
+  skills: string[]
+  repo_url: string | null
+  created_at: string
+  updated_at: string
+}
+
+export type ProjectFile = {
+  id: string
+  project_id: string
+  name: string
+  path: string
+  size_bytes: number
+  mime: string | null
+  uploaded_by: string
+  created_at: string
+}
+
+export type ProjectSnapshot = {
+  name: string
+  pitch: string | null
+  description: string | null
+  track: string | null
+  skills: string[]
+  repo_url: string | null
+  files: { name: string; path: string; size: number }[]
+}
+
+export type ProjectVersion = {
+  id: string
+  project_id: string
+  number: number
+  label: string
+  snapshot: ProjectSnapshot
+  created_by: string | null
+  created_at: string
+  submitted_round_id: string | null
 }
