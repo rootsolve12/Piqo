@@ -64,3 +64,6 @@ The work was built as a chain of 44 small pull requests, each based on the one b
 
 ## Hosting on Cloudflare
 `wrangler.jsonc` deploys `dist` as static assets with single-page-app fallback. In the Cloudflare dashboard (Workers Builds): project/Worker name `orin`, build command `npm run build`, deploy command `npx wrangler deploy`.
+
+## Landing page
+New public landing page at `/`, built to the landing page design brief: dark flat theme, Geist only, named text styles, floating nav with a full height mobile menu, scroll reveals and a word by word tagline reveal (IntersectionObserver, reduced motion respected), Phosphor icons. Copy and content live in `src/features/landing/content.ts`. Only true statements about the product are used. Three things are marked placeholders on purpose: the customer story (`{{testimonial}}` block), the price (`{{price}}` in the FAQ), and the og:image address, which should be set to the final web address.
