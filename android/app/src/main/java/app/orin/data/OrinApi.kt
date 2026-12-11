@@ -38,12 +38,12 @@ class OrinApi(context: Context) {
         }.apply()
     }
 
-    private fun request(url: String, body: String? = null, auth: Boolean = true, patch: Boolean = false, returning: Boolean = false): Request {
+    private fun request(url: String, body: String? = null, auth: Boolean = true, patch: Boolean = false, returning: Boolean = false, delete: Boolean = false): Request {
         val b = Request.Builder().url(url).header("apikey", BuildConfig.SUPABASE_KEY)
         val token = if (auth) session?.accessToken else null
         b.header("Authorization", "Bearer ${token ?: BuildConfig.SUPABASE_KEY}")
         if (returning) b.header("Prefer", "return=representation")
-        if (body != null && patch) b.patch(body.toRequestBody(jsonType)) else if (body != null) b.post(body.toRequestBody(jsonType)) else b.get()
+        if (delete) b.delete() else if (body != null && patch) b.patch(body.toRequestBody(jsonType)) else if (body != null) b.post(body.toRequestBody(jsonType)) else b.get()
         return b.build()
     }
 
@@ -294,8 +294,30 @@ class OrinApi(context: Context) {
     }
 
     suspend fun circlePosts(circleId: String): List<CirclePostRow> {
-        val text = call { request(rest("circle_posts", "select" to "id,kind,title,body,created_at", "circle_id" to "eq.$circleId", "order" to "created_at.desc", "limit" to "50")) }
+        val text = call { request(rest("circle_posts", "select" to "id,kind,title,body,created_at,circle_votes(count),circle_replies(count)", "circle_id" to "eq.$circleId", "order" to "created_at.desc", "limit" to "50")) }
         return json.decodeFromString(ListSerializer(CirclePostRow.serializer()), text)
+    }
+
+    /** Post ids in this list that the signed-in user has upvoted. */
+    suspend fun myVotes(): Set<String> {
+        val uid = userId ?: return emptySet()
+        val text = call { request(rest("circle_votes", "select" to "post_id", "user_id" to "eq.$uid")) }
+        return json.decodeFromString(ListSerializer(VoteRow.serializer()), text).map { it.postId }.toSet()
+    }
+
+    suspend fun setVote(postId: String, on: Boolean) {
+        val uid = userId ?: return
+        if (on) call { request(rest("circle_votes"), json.encodeToString(NewVoteBody.serializer(), NewVoteBody(postId))) }
+        else call { request(rest("circle_votes", "post_id" to "eq.$postId", "user_id" to "eq.$uid"), delete = true) }
+    }
+
+    suspend fun replies(postId: String): List<ReplyRow> {
+        val text = call { request(rest("circle_replies", "select" to "id,body,created_at,profiles(full_name)", "post_id" to "eq.$postId", "order" to "created_at.asc")) }
+        return json.decodeFromString(ListSerializer(ReplyRow.serializer()), text)
+    }
+
+    suspend fun addReply(postId: String, body: String) {
+        call { request(rest("circle_replies"), json.encodeToString(NewReplyBody.serializer(), NewReplyBody(postId, body.trim()))) }
     }
 
     suspend fun createPost(circleId: String, title: String, body: String) {
