@@ -264,4 +264,43 @@ class OrinApi(context: Context) {
         val certs = call { request(rest("certificates", "select" to "issued_at,events(title,skills)", "user_id" to "eq.$uid")) }
         return buildPassport(claimed, json.decodeFromString(ListSerializer(CertWithEvent.serializer()), certs))
     }
+
+    suspend fun circles(): List<CircleRow> {
+        val text = call { request(rest("circles", "select" to "id,name,description", "order" to "name.asc")) }
+        return json.decodeFromString(ListSerializer(CircleRow.serializer()), text)
+    }
+
+    suspend fun myCircleIds(): Set<String> {
+        val uid = userId ?: return emptySet()
+        val text = call { request(rest("circle_members", "select" to "circle_id", "user_id" to "eq.$uid")) }
+        return json.decodeFromString(ListSerializer(CircleMemberRow.serializer()), text).map { it.circleId }.toSet()
+    }
+
+    suspend fun joinCircle(id: String) {
+        call { request(rest("circle_members"), json.encodeToString(JoinCircleBody.serializer(), JoinCircleBody(id))) }
+    }
+
+    suspend fun circlePosts(circleId: String): List<CirclePostRow> {
+        val text = call { request(rest("circle_posts", "select" to "id,kind,title,body,created_at", "circle_id" to "eq.$circleId", "order" to "created_at.desc", "limit" to "50")) }
+        return json.decodeFromString(ListSerializer(CirclePostRow.serializer()), text)
+    }
+
+    suspend fun createPost(circleId: String, title: String, body: String) {
+        call { request(rest("circle_posts"), json.encodeToString(NewPostBody.serializer(), NewPostBody(circleId, "discussion", title.trim(), body.trim()))) }
+    }
+
+    suspend fun opportunities(): List<OpportunityRow> {
+        val text = call { request(rest("opportunities", "select" to "id,title,company,location,kind,duration,compensation", "is_open" to "eq.true", "order" to "created_at.desc")) }
+        return json.decodeFromString(ListSerializer(OpportunityRow.serializer()), text)
+    }
+
+    suspend fun myApplications(): Map<String, String> {
+        val uid = userId ?: return emptyMap()
+        val text = call { request(rest("applications", "select" to "opportunity_id,status", "user_id" to "eq.$uid")) }
+        return json.decodeFromString(ListSerializer(ApplicationRow.serializer()), text).associate { it.opportunityId to it.status }
+    }
+
+    suspend fun apply(opportunityId: String) {
+        call { request(rest("applications"), json.encodeToString(ApplyBody.serializer(), ApplyBody(opportunityId))) }
+    }
 }

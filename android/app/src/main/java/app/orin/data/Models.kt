@@ -200,3 +200,35 @@ data class TransitionBody(
     @SerialName("p_to") val to: String,
     @SerialName("p_note") val note: String? = null,
 )
+
+@Serializable
+data class CircleRow(val id: String, val name: String, val description: String? = null)
+
+@Serializable
+data class CircleMemberRow(@SerialName("circle_id") val circleId: String)
+
+@Serializable
+data class CirclePostRow(val id: String, val kind: String, val title: String, val body: String, @SerialName("created_at") val createdAt: String)
+
+@Serializable
+data class JoinCircleBody(@SerialName("circle_id") val circleId: String)
+
+@Serializable
+data class NewPostBody(@SerialName("circle_id") val circleId: String, val kind: String, val title: String, val body: String)
+
+@Serializable
+data class OpportunityRow(
+    val id: String,
+    val title: String,
+    val company: String,
+    val location: String? = null,
+    val kind: String,
+    val duration: String? = null,
+    val compensation: String? = null,
+)
+
+@Serializable
+data class ApplicationRow(@SerialName("opportunity_id") val opportunityId: String, val status: String)
+
+@Serializable
+data class ApplyBody(@SerialName("opportunity_id") val opportunityId: String)

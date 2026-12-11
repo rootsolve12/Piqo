@@ -23,6 +23,7 @@ import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Gavel
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material3.Button
@@ -150,6 +151,7 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
                 if (organizer) NavigationBarItem(selected = tab == 4, onClick = { tab = 4 }, icon = { Icon(Icons.Default.QrCodeScanner, null) }, label = { Text("Scan") })
                 if (judge) NavigationBarItem(selected = tab == 5, onClick = { tab = 5 }, icon = { Icon(Icons.Default.Gavel, null) }, label = { Text("Judge") })
                 if (collegeAdmin) NavigationBarItem(selected = tab == 6, onClick = { tab = 6 }, icon = { Icon(Icons.Default.VerifiedUser, null) }, label = { Text("Approve") })
+                NavigationBarItem(selected = tab == 7, onClick = { tab = 7 }, icon = { Icon(Icons.Default.Groups, null) }, label = { Text("Community") })
             }
         },
     ) { pad ->
@@ -161,7 +163,8 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
                 3 -> WalletTab(api)
                 4 -> ScanTab(api)
                 5 -> JudgeTab(api, onJudge)
-                else -> ApprovalsTab(api)
+                6 -> ApprovalsTab(api)
+                else -> CommunityTab(api)
             }
         }
     }
