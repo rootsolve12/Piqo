@@ -16,6 +16,7 @@ import { OrganizerRequests } from '@/pages/college/OrganizerRequests'
 import { NotFound } from '@/pages/NotFound'
 import { CheckInScanner } from '@/pages/organizer/CheckInScanner'
 import { CommandCenter } from '@/pages/organizer/CommandCenter'
+import { ImpactReport } from '@/pages/organizer/ImpactReport'
 import { EventWizard } from '@/pages/organizer/EventWizard'
 import { SponsorStudio } from '@/pages/organizer/SponsorStudio'
 import { OrganizerOverview } from '@/pages/organizer/OrganizerOverview'
@@ -176,6 +177,7 @@ export const router = createBrowserRouter([
               { path: '/organizer/events/new', element: <EventWizard /> },
               { path: '/organizer/events/:eventId', element: <CommandCenter /> },
               { path: '/organizer/events/:eventId/edit', element: <EventWizard /> },
+              { path: '/organizer/events/:eventId/report', element: <ImpactReport /> },
               { path: '/organizer/events/:eventId/check-in', element: <CheckInScanner /> },
             ],
           },

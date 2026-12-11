@@ -244,3 +244,14 @@
     border-radius: 0;
   }
 }
+
+@media print {
+  body > #root aside,
+  body > #root header,
+  body > #root nav {
+    display: none !important;
+  }
+  body > #root div[class*='lg:ml-'] {
+    margin-left: 0 !important;
+  }
+}

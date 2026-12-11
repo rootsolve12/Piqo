@@ -1,4 +1,4 @@
-import { Copy, Eye, Pencil, ScanLine, SearchX } from 'lucide-react'
+import { Copy, Eye, FileBarChart, Pencil, ScanLine, SearchX } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
@@ -78,6 +78,13 @@ export function CommandCenter() {
             >
               <Copy /> Duplicate
             </Button>
+            {['in_progress', 'completed', 'archived'].includes(e.status) && (
+              <Button variant="ghost" size="sm" asChild>
+                <Link to={`/organizer/events/${e.id}/report`}>
+                  <FileBarChart /> Impact report
+                </Link>
+              </Button>
+            )}
             {canCheckIn && (
               <Button variant="secondary" size="sm" asChild>
                 <Link to={`/organizer/events/${e.id}/check-in`}>
