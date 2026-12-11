@@ -123,7 +123,7 @@ class OrinApi(context: Context) {
             request(
                 rest(
                     "registrations",
-                    "select" to "id,event_id,status,checked_in_at,events(title,starts_at,venue)",
+                    "select" to "id,event_id,status,checked_in_at,team_id,events(title,starts_at,venue)",
                     "user_id" to "eq.$uid",
                     "status" to "neq.withdrawn",
                     "order" to "created_at.desc",
@@ -379,5 +379,32 @@ class OrinApi(context: Context) {
     suspend fun announcements(eventId: String): List<AnnouncementRow> {
         val text = call { request(rest("announcements", "select" to "id,title,body,created_at", "event_id" to "eq.$eventId", "order" to "created_at.desc", "limit" to "20")) }
         return json.decodeFromString(ListSerializer(AnnouncementRow.serializer()), text)
+    }
+
+    suspend fun teamTasks(teamId: String): List<TeamTaskRow> {
+        val text = call { request(rest("team_tasks", "select" to "id,title,status,priority", "team_id" to "eq.$teamId", "order" to "created_at.asc")) }
+        return json.decodeFromString(ListSerializer(TeamTaskRow.serializer()), text)
+    }
+
+    suspend fun addTeamTask(teamId: String, title: String) {
+        call { request(rest("team_tasks"), json.encodeToString(NewTaskBody.serializer(), NewTaskBody(teamId, title.trim()))) }
+    }
+
+    suspend fun setTeamTaskStatus(id: String, status: String) {
+        call { request(rest("team_tasks", "id" to "eq.$id"), json.encodeToString(TaskStatusPatch.serializer(), TaskStatusPatch(status)), patch = true) }
+    }
+
+    suspend fun generalChannel(teamId: String): ChannelRow? {
+        val text = call { request(rest("team_channels", "select" to "id,name", "team_id" to "eq.$teamId", "name" to "eq.general", "limit" to "1")) }
+        return json.decodeFromString(ListSerializer(ChannelRow.serializer()), text).firstOrNull()
+    }
+
+    suspend fun teamMessages(channelId: String): List<TeamMessageRow> {
+        val text = call { request(rest("team_messages", "select" to "id,body,created_at,profiles(full_name)", "channel_id" to "eq.$channelId", "order" to "created_at.asc", "limit" to "100")) }
+        return json.decodeFromString(ListSerializer(TeamMessageRow.serializer()), text)
+    }
+
+    suspend fun sendTeamMessage(teamId: String, channelId: String, body: String) {
+        call { request(rest("team_messages"), json.encodeToString(NewTeamMessageBody.serializer(), NewTeamMessageBody(teamId, channelId, body.trim()))) }
     }
 }
