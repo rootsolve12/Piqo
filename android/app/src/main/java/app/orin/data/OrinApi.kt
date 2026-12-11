@@ -187,4 +187,16 @@ class OrinApi(context: Context) {
         }
         return json.decodeFromString(ListSerializer(CertificateRow.serializer()), text)
     }
+
+    suspend fun isOrganizer(): Boolean {
+        val uid = userId ?: return false
+        val text = call { request(rest("profiles", "select" to "role", "id" to "eq.$uid")) }
+        val role = json.decodeFromString(ListSerializer(RoleRow.serializer()), text).firstOrNull()?.role
+        return role == "organizer" || role == "college_admin" || role == "super_admin"
+    }
+
+    suspend fun checkIn(registrationId: String): CheckInResult {
+        val text = call { request("$base/rest/v1/rpc/check_in", json.encodeToString(CheckInBody.serializer(), CheckInBody(registrationId))) }
+        return json.decodeFromString(ListSerializer(CheckInResult.serializer()), text).first()
+    }
 }

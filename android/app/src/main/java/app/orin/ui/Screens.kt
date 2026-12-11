@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material3.Button
@@ -52,7 +53,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.orin.data.ApiException
+import androidx.activity.compose.rememberLauncherForActivityResult
 import app.orin.data.AppNotification
+import app.orin.data.CheckInResult
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import app.orin.data.CertificateRow
 import app.orin.data.EventSummary
 import app.orin.data.RoundSummary
@@ -124,6 +129,8 @@ fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
 @Composable
 fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onSignOut: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
+    var organizer by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { organizer = runCatching { api.isOrganizer() }.getOrDefault(false) }
     Scaffold(
         bottomBar = {
             NavigationBar {
@@ -131,6 +138,7 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
                 NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Default.ConfirmationNumber, null) }, label = { Text("My events") })
                 NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Icon(Icons.Default.Notifications, null) }, label = { Text("Alerts") })
                 NavigationBarItem(selected = tab == 3, onClick = { tab = 3 }, icon = { Icon(Icons.Default.WorkspacePremium, null) }, label = { Text("Wallet") })
+                if (organizer) NavigationBarItem(selected = tab == 4, onClick = { tab = 4 }, icon = { Icon(Icons.Default.QrCodeScanner, null) }, label = { Text("Scan") })
             }
         },
     ) { pad ->
@@ -139,7 +147,8 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
                 0 -> ExploreTab(api, onEvent)
                 1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onSignOut)
                 2 -> AlertsTab(api)
-                else -> WalletTab(api)
+                3 -> WalletTab(api)
+                else -> ScanTab(api)
             }
         }
     }
@@ -450,6 +459,50 @@ private fun WalletTab(api: OrinApi) {
                         Text("${label(c.kind)} · ${whenText(c.issuedAt)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 2.dp))
                         Text("Verify code: ${c.code}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScanTab(api: OrinApi) {
+    var result by remember { mutableStateOf<CheckInResult?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    var manual by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+
+    fun submit(raw: String) {
+        // Same payload as the web scanner: orin:checkin:<registration id>
+        val id = raw.trim().removePrefix("orin:checkin:")
+        if (!Regex("^[0-9a-fA-F-]{36}$").matches(id)) { error = "That isn’t an Orin pass."; result = null; return }
+        busy = true; error = null
+        scope.launch {
+            try { result = api.checkIn(id) } catch (e: Exception) { error = friendly(e); result = null }
+            busy = false
+        }
+    }
+
+    val scanner = rememberLauncherForActivityResult(ScanContract()) { r -> r.contents?.let { submit(it) } }
+
+    Column(Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState())) {
+        Text("Check-in", style = MaterialTheme.typography.headlineSmall)
+        Text("Scan a participant’s pass at the door.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+        Button(
+            enabled = !busy,
+            onClick = { scanner.launch(ScanOptions().setDesiredBarcodeFormats(ScanOptions.QR_CODE).setPrompt("Point at the participant’s QR").setBeepEnabled(false).setOrientationLocked(false)) },
+            modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+        ) { Text(if (busy) "Checking…" else "Scan QR code") }
+        OutlinedTextField(value = manual, onValueChange = { manual = it }, label = { Text("Or paste a pass code") }, singleLine = true, modifier = Modifier.fillMaxWidth().padding(top = 16.dp))
+        TextButton(enabled = !busy && manual.isNotBlank(), onClick = { submit(manual) }) { Text("Check in") }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp)) }
+        result?.let { r ->
+            Card(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text(if (r.already) "Already checked in" else "Checked in", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                    Text(r.fullName ?: "Participant", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp))
+                    r.teamName?.let { Text("Team: $it", style = MaterialTheme.typography.bodySmall) }
                 }
             }
         }

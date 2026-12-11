@@ -121,3 +121,16 @@ data class CertificateRow(
     @SerialName("verification_code") val code: String,
     @SerialName("issued_at") val issuedAt: String,
 )
+
+@Serializable
+data class RoleRow(val role: String)
+
+@Serializable
+data class CheckInBody(@SerialName("p_registration") val registration: String)
+
+@Serializable
+data class CheckInResult(
+    @SerialName("full_name") val fullName: String? = null,
+    @SerialName("team_name") val teamName: String? = null,
+    val already: Boolean = false,
+)
