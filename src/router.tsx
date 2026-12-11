@@ -24,6 +24,7 @@ import { OrganizerOverview } from '@/pages/organizer/OrganizerOverview'
 import { Landing } from '@/pages/public/Landing'
 import { Onboarding } from '@/pages/public/Onboarding'
 import { SignIn } from '@/pages/public/SignIn'
+import { StaffSignIn } from '@/pages/staff/StaffSignIn'
 import { SignUp } from '@/pages/public/SignUp'
 import { VerifyCertificate } from '@/pages/public/VerifyCertificate'
 import { BecomeOrganizer } from '@/pages/student/BecomeOrganizer'
@@ -96,6 +97,7 @@ export const router = createBrowserRouter([
   { path: '/refunds', element: <Refunds /> },
   { path: '/contact', element: <Contact /> },
   { path: '/forgot-password', element: <ForgotPassword /> },
+  { path: '/staff', element: <StaffSignIn /> },
   {
     element: <RedirectIfSignedIn />,
     children: [
@@ -231,7 +233,7 @@ export const router = createBrowserRouter([
           { path: '/admin/health', element: <SystemHealth /> },
           { path: '/admin/platform', element: <PlatformControls /> },
           { path: '/admin/analytics', element: <PlatformAnalytics /> },
-          { path: '/admin/support', element: <SupportDesk staff /> },
+          { path: '/admin/support', element: <SupportDesk /> },
         ],
       },
     ],
