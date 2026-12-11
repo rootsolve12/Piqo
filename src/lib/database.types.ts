@@ -347,6 +347,8 @@ export type Database = {
       add_co_organizer: Fn<{ p_event: string; p_email: string }, { user_id: string; full_name: string }[]>
       duplicate_event: Fn<{ p_event: string }, OrinEvent>
       set_round_outcomes: Fn<{ p_round: string; p_advanced: string[]; p_eliminated: string[] }, number>
+      revoke_certificate: Fn<{ p_certificate: string; p_reason: string }, undefined>
+      broadcast_announcement: Fn<{ p_event: string; p_title: string; p_body: string; p_urgent?: boolean }, number>
       verify_certificate: Fn<
         { p_code: string },
         CertificateDetails[]
@@ -404,6 +406,7 @@ export type CertificateDetails = {
   issuer: string | null
   issued_at: string
   verification_code: string
+  revoked_at: string | null
 }
 
 export type PortfolioVisibility = 'public' | 'members' | 'private'

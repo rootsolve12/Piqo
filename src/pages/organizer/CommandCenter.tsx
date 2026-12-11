@@ -15,13 +15,16 @@ import { AnalyticsTab } from '@/features/organizer/command/AnalyticsTab'
 import { AnnouncementsTab } from '@/features/organizer/command/AnnouncementsTab'
 import { CertificatesTab } from '@/features/organizer/command/CertificatesTab'
 import { RegistrationsTab } from '@/features/organizer/command/RegistrationsTab'
+import { AttendanceTab } from '@/features/organizer/command/AttendanceTab'
+import { ResultsTab } from '@/features/organizer/command/ResultsTab'
+import { ReadinessTab } from '@/features/organizer/command/ReadinessTab'
 import { JudgesTab } from '@/features/organizer/command/JudgesTab'
 import { RoundsTab } from '@/features/organizer/command/RoundsTab'
 import { TeamTab } from '@/features/organizer/command/TeamTab'
 import { ORGANIZER_ACTIONS, type LifecycleAction } from '@/features/organizer/lifecycle'
 import { formatRange } from '@/lib/dates'
 
-const TABS = ['registrations', 'rounds', 'announcements', 'analytics', 'certificates', 'team'] as const
+const TABS = ['readiness', 'registrations', 'attendance', 'rounds', 'judges', 'results', 'announcements', 'analytics', 'certificates', 'team'] as const
 
 export function CommandCenter() {
   const { eventId } = useParams()
@@ -104,19 +107,31 @@ export function CommandCenter() {
       />
       <Tabs value={tab} onValueChange={(v) => setParams({ tab: v }, { replace: true })}>
         <TabsList>
+          <TabsTrigger value="readiness">Readiness</TabsTrigger>
           <TabsTrigger value="registrations">Registrations</TabsTrigger>
+          <TabsTrigger value="attendance">Attendance</TabsTrigger>
           <TabsTrigger value="rounds">Rounds & Shortlisting</TabsTrigger>
           <TabsTrigger value="judges">Evaluators</TabsTrigger>
+          <TabsTrigger value="results">Results</TabsTrigger>
           <TabsTrigger value="announcements">Announcements</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
           <TabsTrigger value="certificates">Certificates</TabsTrigger>
           <TabsTrigger value="team">Team</TabsTrigger>
         </TabsList>
+        <TabsContent value="readiness">
+          <ReadinessTab event={e} rounds={rounds.data} onOpenRounds={() => setParams({ tab: 'rounds' }, { replace: true })} />
+        </TabsContent>
+        <TabsContent value="attendance">
+          <AttendanceTab event={e} />
+        </TabsContent>
         <TabsContent value="registrations">
           <RegistrationsTab event={e} />
         </TabsContent>
         <TabsContent value="rounds">
           <RoundsTab rounds={rounds.data} />
+        </TabsContent>
+        <TabsContent value="results">
+          <ResultsTab event={e} rounds={rounds.data} />
         </TabsContent>
         <TabsContent value="judges">
           <JudgesTab eventId={e.id} />

@@ -78,9 +78,15 @@ export function VerifyCertificate() {
             <div>
               <dt className="text-[13px] text-text-2">Status</dt>
               <dd className="mt-1">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2 py-0.5 text-[13px] font-medium text-success">
-                  <span className="size-1.5 rounded-full bg-success" /> Valid
-                </span>
+                {c.revoked_at ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-2 py-0.5 text-[13px] font-medium text-danger">
+                    <span className="size-1.5 rounded-full bg-danger" /> Revoked {formatDate(c.revoked_at)}
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2 py-0.5 text-[13px] font-medium text-success">
+                    <span className="size-1.5 rounded-full bg-success" /> Valid
+                  </span>
+                )}
               </dd>
             </div>
           </dl>

@@ -290,17 +290,15 @@ export function useSetOutcomes(roundId: string) {
 }
 
 export function usePostAnnouncement(eventId: string) {
-  const { session } = useAuth()
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (input: { title: string; body: string }) => {
-      const { error } = await supabase
-        .from('announcements')
-        .insert({ event_id: eventId, author_id: session!.user.id, title: input.title, body: input.body })
+    mutationFn: async (input: { title: string; body: string; urgent: boolean }) => {
+      const { data, error } = await supabase.rpc('broadcast_announcement', { p_event: eventId, p_title: input.title, p_body: input.body, p_urgent: input.urgent })
       if (error) throw error
+      return data
     },
-    onSuccess: () => {
-      toast.success('Announcement posted')
+    onSuccess: (n) => {
+      toast.success(`Posted and sent to ${n} ${n === 1 ? 'participant' : 'participants'}`)
       void queryClient.invalidateQueries({ queryKey: ['announcements', eventId] })
     },
     onError: (e) => toast.error(e.message),
@@ -397,4 +395,19 @@ export async function uploadEventImage(eventId: string, file: File): Promise<str
   const { error } = await supabase.storage.from('event-media').upload(path, small, { contentType: small.type })
   if (error) throw error
   return supabase.storage.from('event-media').getPublicUrl(path).data.publicUrl
+}
+
+export function useRevokeCertificate(eventId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: { id: string; reason: string }) => {
+      const { error } = await supabase.rpc('revoke_certificate', { p_certificate: v.id, p_reason: v.reason })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      toast.success('Certificate revoked. The recipient has been told.')
+      void queryClient.invalidateQueries({ queryKey: ['organizer', 'certificates', eventId] })
+    },
+    onError: (e) => toast.error(e.message),
+  })
 }

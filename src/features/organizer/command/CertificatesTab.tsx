@@ -6,12 +6,17 @@ import { Card } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { CertificateKind, OrinEvent } from '@/lib/database.types'
-import { useCertificatesForEvent, useEventRegistrations, useIssueCertificates } from '../api'
+import { Dialog, DialogContent } from '@/components/ui/dialog'
+import { Textarea } from '@/components/ui/input'
+import { useCertificatesForEvent, useEventRegistrations, useIssueCertificates, useRevokeCertificate } from '../api'
 
 export function CertificatesTab({ event }: { event: OrinEvent }) {
   const regs = useEventRegistrations(event.id)
   const certs = useCertificatesForEvent(event.id)
   const issue = useIssueCertificates(event.id)
+  const revoke = useRevokeCertificate(event.id)
+  const [revoking, setRevoking] = useState<string | null>(null)
+  const [reason, setReason] = useState('')
   const [title, setTitle] = useState(`Certificate of participation · ${event.title}`)
   const [winners, setWinners] = useState<Set<string>>(new Set())
   const [winnerTitle, setWinnerTitle] = useState('Winner')
@@ -91,6 +96,42 @@ export function CertificatesTab({ event }: { event: OrinEvent }) {
           Issue to {winners.size} {winners.size === 1 ? 'winner' : 'winners'}
         </Button>
       </Card>
+      <Card className="flex flex-col gap-3 p-5">
+        <h3 className="font-semibold">Issued · {certs.data.length}</h3>
+        {certs.data.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nothing issued yet.</p>
+        ) : (
+          <ul className="divide-y divide-border text-sm">
+            {certs.data.map((c) => (
+              <li key={c.id} className="flex items-center justify-between gap-3 py-2">
+                <span className="min-w-0">
+                  <span className="font-medium">{regs.data.find((r) => r.user_id === c.user_id)?.name ?? 'Participant'}</span>
+                  <span className="text-muted-foreground"> · {c.title} · {c.verification_code}</span>
+                </span>
+                <Button variant="ghost" size="sm" onClick={() => setRevoking(c.id)}>
+                  Revoke
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+      <Dialog open={revoking !== null} onOpenChange={(o) => !o && setRevoking(null)}>
+        <DialogContent title="Revoke this certificate?" description="It stops counting toward the recipient’s portfolio and skills. Its verification page will show it as revoked, and the recipient is told why.">
+          <form
+            className="grid gap-3"
+            onSubmit={(e) => {
+              e.preventDefault()
+              revoke.mutate({ id: revoking!, reason }, { onSuccess: () => { setRevoking(null); setReason('') } })
+            }}
+          >
+            <Textarea value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason" required minLength={3} maxLength={500} />
+            <Button type="submit" disabled={revoke.isPending}>
+              Revoke certificate
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

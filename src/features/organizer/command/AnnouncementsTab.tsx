@@ -17,6 +17,7 @@ export function AnnouncementsTab({ eventId }: { eventId: string }) {
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [error, setError] = useState<string>()
+  const [urgent, setUrgent] = useState(false)
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
@@ -28,11 +29,12 @@ export function AnnouncementsTab({ eventId }: { eventId: string }) {
             if (!title.trim()) return setError('Add a title')
             setError(undefined)
             post.mutate(
-              { title: title.trim(), body: body.trim() },
+              { title: title.trim(), body: body.trim(), urgent },
               {
                 onSuccess: () => {
                   setTitle('')
                   setBody('')
+                  setUrgent(false)
                 },
               },
             )
@@ -47,9 +49,13 @@ export function AnnouncementsTab({ eventId }: { eventId: string }) {
             <Label htmlFor="a-body">Message</Label>
             <Textarea id="a-body" rows={6} placeholder="Markdown supported" value={body} onChange={(e) => setBody(e.target.value)} />
           </div>
-          <p className="text-xs text-muted-foreground">Posted on the event page and every participant’s workspace.</p>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" className="size-4 accent-[var(--primary)]" checked={urgent} onChange={(e) => setUrgent(e.target.checked)} />
+            Urgent broadcast (marked URGENT in every participant’s notifications)
+          </label>
+          <p className="text-xs text-muted-foreground">Posted on the event page and sent to every approved or waitlisted participant.</p>
           <Button type="submit" className="self-start" disabled={post.isPending}>
-            {post.isPending ? 'Posting…' : 'Post announcement'}
+            {post.isPending ? 'Sending…' : urgent ? 'Send urgent broadcast' : 'Post announcement'}
           </Button>
         </form>
       </Card>
