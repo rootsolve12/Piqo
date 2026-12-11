@@ -1,7 +1,7 @@
 {
   // Cloudflare Workers Builds deploys the built site (dist) as static assets.
   // The name must match the Worker/project name chosen in the Cloudflare dashboard.
-  "name": "piqo",
+  "name": "orin",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
