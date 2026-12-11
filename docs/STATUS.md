@@ -63,4 +63,4 @@ The work was built as a chain of 44 small pull requests, each based on the one b
 - The web app is connected to the live project through the committed `.env` (used by `npm run dev` and `npm run build`; a local `.env.local` overrides it); Android through `android/gradle.properties`. Both hold only the public (publishable) key.
 
 ## Hosting on Cloudflare
-`wrangler.jsonc` deploys `dist` as static assets with single-page-app fallback. In the Cloudflare dashboard (Workers Builds): project/Worker name `orin-app`, build command `npm run build`, deploy command `npx wrangler deploy`.
+`wrangler.jsonc` deploys `dist` as static assets with single-page-app fallback. In the Cloudflare dashboard (Workers Builds): project/Worker name `orin`, build command `npm run build`, deploy command `npx wrangler deploy`.
