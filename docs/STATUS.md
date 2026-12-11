@@ -61,3 +61,6 @@ The work was built as a chain of 44 small pull requests, each based on the one b
 - Web sign-up asks for the emailed code to finish creating the account; sign-in has "Email me a code instead". Android sign-in has the same. Codes are verified by Supabase Auth (`verifyOtp`, `/auth/v1/verify`).
 - Needs dashboard settings, see `docs/launch/supabase-dashboard-setup.md`. Until the email templates include the code, emails still carry only a link.
 - The web app is connected to the live project through the committed `.env` (used by `npm run dev` and `npm run build`; a local `.env.local` overrides it); Android through `android/gradle.properties`. Both hold only the public (publishable) key.
+
+## Hosting on Cloudflare
+`wrangler.jsonc` deploys `dist` as static assets with single-page-app fallback. In the Cloudflare dashboard (Workers Builds): project/Worker name `piqo`, build command `npm run build`, deploy command `npx wrangler deploy`.
