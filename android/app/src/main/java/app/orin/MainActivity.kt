@@ -18,6 +18,7 @@ import app.orin.ui.EventDetailScreen
 import app.orin.ui.HomeScreen
 import app.orin.ui.OrinTheme
 import app.orin.ui.SignInScreen
+import app.orin.ui.WelcomeScreen
 import app.orin.ui.QuizScreen
 import app.orin.ui.ReviewQueueScreen
 import app.orin.ui.ReviewScreen
@@ -37,7 +38,20 @@ class MainActivity : ComponentActivity() {
 fun OrinApp(api: OrinApi) {
     val nav = rememberNavController()
     var signedIn by remember { mutableStateOf(api.signedIn) }
-    NavHost(navController = nav, startDestination = if (signedIn) "home" else "sign-in") {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val ui = remember { context.getSharedPreferences("orin_ui", android.content.Context.MODE_PRIVATE) }
+    val start = when {
+        signedIn -> "home"
+        ui.getBoolean("welcome_seen", false) -> "sign-in"
+        else -> "welcome"
+    }
+    NavHost(navController = nav, startDestination = start) {
+        composable("welcome") {
+            WelcomeScreen {
+                ui.edit().putBoolean("welcome_seen", true).apply()
+                nav.navigate("sign-in") { popUpTo("welcome") { inclusive = true } }
+            }
+        }
         composable("sign-in") {
             SignInScreen(api) {
                 signedIn = true
