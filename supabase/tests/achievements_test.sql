@@ -58,3 +58,16 @@ do $$ begin
   assert (select status from public.achievements where id = '99000000-0000-0000-0000-000000000f01') = 'verified', 'verified';
   assert (select count(*) from public.notifications where user_id = '99000000-0000-0000-0000-0000000000b1' and type = 'achievement_verified') = 1, 'student notified';
 end $$;
+
+-- A verified achievement appears on the portfolio; pending ones never do.
+reset role;
+insert into public.achievements (id, user_id, title) values ('99000000-0000-0000-0000-000000000f02', '99000000-0000-0000-0000-0000000000b1', 'Still pending');
+insert into public.portfolio_settings (user_id, visibility) values ('99000000-0000-0000-0000-0000000000b1', 'public')
+  on conflict (user_id) do update set visibility = 'public';
+select pg_temp.act_as(null);
+do $$
+declare p jsonb := public.public_portfolio('99000000-0000-0000-0000-0000000000b1');
+begin
+  assert jsonb_array_length(p -> 'achievements') = 1, 'only the verified achievement is public';
+  assert p -> 'achievements' -> 0 ->> 'title' = 'University rank 2', 'verified title shown';
+end $$;

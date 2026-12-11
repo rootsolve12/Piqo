@@ -476,6 +476,8 @@ export type PublicPortfolio = {
   stats: { events: number; podiums: number; certificates: number; skills: number }
   events: PortfolioEvent[]
   certificates: { title: string; kind: CertificateKind; event_title: string; code: string }[]
+  /** Achievements the student's college has verified. */
+  achievements: { title: string; kind: AchievementKind; issuer: string | null; achieved_on: string | null; link: string | null }[]
 }
 
 export type TaskStatus = 'todo' | 'in_progress' | 'review' | 'done'

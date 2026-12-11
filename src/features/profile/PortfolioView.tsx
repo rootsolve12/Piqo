@@ -1,7 +1,9 @@
-import { Award, GraduationCap, MapPin, Sparkles } from 'lucide-react'
+import { Award, GraduationCap, MapPin, Sparkles, Trophy } from 'lucide-react'
 import { Link } from 'react-router'
+import { KIND_LABEL } from '@/features/achievements/api'
 import { bannerClass } from '@/lib/banner'
 import type { PublicPortfolio } from '@/lib/database.types'
+import { formatDate } from '@/lib/dates'
 import { cn } from '@/lib/utils'
 import { Avatar } from './Avatar'
 import { THEMES, eventResult } from './portfolio'
@@ -123,6 +125,30 @@ export function PortfolioView({ data, compact = false, action }: { data: PublicP
                 </Link>
               ))}
             </div>
+          </section>
+        )}
+
+        {s.show_certificates && !compact && data.achievements.length > 0 && (
+          <section className="grid gap-3">
+            <h2 className="font-semibold">Achievements</h2>
+            <ul className="grid gap-2 sm:grid-cols-2">
+              {data.achievements.map((a, i) => (
+                <li key={i} className="flex items-start gap-3 rounded-xl border border-border px-4 py-3">
+                  <Trophy className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+                  <span className="min-w-0 text-sm">
+                    <span className="block font-medium">{a.title}</span>
+                    <span className="block text-xs text-text-2">
+                      {[KIND_LABEL[a.kind], a.issuer, a.achieved_on ? formatDate(a.achieved_on) : null].filter(Boolean).join(' · ')} · Verified by their college
+                    </span>
+                    {a.link && (
+                      <a href={a.link} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-primary-text hover:underline">
+                        See proof
+                      </a>
+                    )}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
       </div>
