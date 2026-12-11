@@ -163,6 +163,49 @@ export type Notification = {
   created_at: string
 }
 
+export type CertificateKind = 'participation' | 'merit' | 'winner'
+export type RoundOutcomeValue = 'pending' | 'advanced' | 'eliminated'
+
+export type Submission = {
+  id: string
+  round_id: string
+  registration_id: string
+  content: string | null
+  links: { label?: string; url: string }[]
+  files: { name: string; path: string }[]
+  submitted_at: string
+  updated_at: string
+}
+
+export type RoundOutcome = {
+  round_id: string
+  registration_id: string
+  outcome: RoundOutcomeValue
+  decided_by: string | null
+  decided_at: string | null
+}
+
+export type Announcement = {
+  id: string
+  event_id: string
+  author_id: string
+  title: string
+  body: string
+  created_at: string
+}
+
+export type Certificate = {
+  id: string
+  event_id: string
+  user_id: string
+  kind: CertificateKind
+  title: string
+  file_path: string | null
+  verification_code: string
+  issued_by: string | null
+  issued_at: string
+}
+
 type Table<T, Required extends keyof T = never> = {
   Row: T
   Insert: Partial<T> & Pick<T, Required>
@@ -187,6 +230,10 @@ export type Database = {
       organizer_requests: Table<OrganizerRequest, 'user_id' | 'college_id' | 'club_name'>
       college_admin_requests: Table<CollegeAdminRequest, 'user_id' | 'college_name' | 'designation'>
       notifications: Table<Notification, 'user_id' | 'type' | 'title'>
+      submissions: Table<Submission, 'round_id' | 'registration_id'>
+      round_outcomes: Table<RoundOutcome, 'round_id' | 'registration_id'>
+      announcements: Table<Announcement, 'event_id' | 'author_id' | 'title'>
+      certificates: Table<Certificate, 'event_id' | 'user_id' | 'title'>
     }
     Views: Record<string, never>
     Functions: {
@@ -196,6 +243,14 @@ export type Database = {
       register_new_team: Fn<{ p_event: string; p_team_name: string; p_answers?: Record<string, unknown> }, Registration>
       register_join_team: Fn<{ p_join_code: string; p_answers?: Record<string, unknown> }, Registration>
       withdraw_registration: Fn<{ p_event: string }, Registration>
+      verify_certificate: Fn<
+        { p_code: string },
+        { title: string; kind: CertificateKind; recipient: string; event_title: string; college: string; issued_at: string }[]
+      >
+      portfolio: Fn<
+        { p_user: string },
+        { event_id: string; event_title: string; college: string; starts_at: string | null; certificate_kinds: CertificateKind[] }[]
+      >
     }
     Enums: {
       app_role: AppRole
@@ -205,6 +260,8 @@ export type Database = {
       event_mode: EventMode
       round_type: RoundType
       registration_status: RegistrationStatus
+      certificate_kind: CertificateKind
+      round_outcome: RoundOutcomeValue
     }
     CompositeTypes: Record<string, never>
   }

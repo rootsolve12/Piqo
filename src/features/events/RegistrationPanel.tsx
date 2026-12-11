@@ -1,15 +1,15 @@
-import { CheckCircle2, Clock, Copy, Hourglass, LogIn, XCircle } from 'lucide-react'
+import { CheckCircle2, Clock, Hourglass, LogIn, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router'
-import { toast } from 'sonner'
 import { useAuth } from '@/auth/useAuth'
 import { ConfirmButton } from '@/components/ConfirmButton'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/dates'
 import type { OrinEvent, RegistrationStatus } from '@/lib/database.types'
-import { useMyRegistration, useTeam, useWithdraw } from './api'
+import { useMyRegistration, useWithdraw } from './api'
 import { RegisterDialog } from './RegisterDialog'
+import { TeamCode } from './TeamCode'
 import { registrationWindow } from './registration'
 
 const STATE: Record<Exclude<RegistrationStatus, 'withdrawn'>, { icon: typeof Clock; text: string; tone: string }> = {
@@ -17,31 +17,6 @@ const STATE: Record<Exclude<RegistrationStatus, 'withdrawn'>, { icon: typeof Clo
   approved: { icon: CheckCircle2, text: 'You’re in! Your registration is approved.', tone: 'text-green-700' },
   waitlisted: { icon: Hourglass, text: 'You’re on the waitlist. We’ll let you know if a spot opens.', tone: 'text-orange-700' },
   rejected: { icon: XCircle, text: 'Your registration wasn’t approved for this event.', tone: 'text-red-700' },
-}
-
-function TeamCode({ teamId }: { teamId: string }) {
-  const team = useTeam(teamId)
-  if (!team.data) return <Skeleton className="h-16 w-full" />
-  const { team: t, members } = team.data
-  return (
-    <div className="rounded-lg bg-surface-muted p-3 text-sm">
-      <p className="font-medium">{t.name}</p>
-      <p className="text-xs text-muted-foreground">{members.map((m) => m.full_name || 'Member').join(', ')}</p>
-      <div className="mt-2 flex items-center gap-2">
-        <code className="rounded bg-surface px-2 py-1 font-mono text-sm tracking-widest">{t.join_code}</code>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => {
-            void navigator.clipboard.writeText(t.join_code)
-            toast.success('Team code copied')
-          }}
-        >
-          <Copy /> Copy code
-        </Button>
-      </div>
-    </div>
-  )
 }
 
 /** The "Register" area on the event page: shows the right action for who you are and where the event is. */

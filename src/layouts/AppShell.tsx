@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { Logo } from '@/components/Logo'
+import { useNotificationsRealtime } from '@/features/notifications/api'
+import { NotificationsDrawer } from '@/features/notifications/NotificationsDrawer'
 import { Button } from '@/components/ui/button'
 import { ROLE_LABEL } from '@/lib/roles'
 import { cn } from '@/lib/utils'
@@ -22,6 +24,7 @@ export interface NavSection {
 export function AppShell({ shell, areaLabel, sections }: { shell: Shell; areaLabel: string; sections: NavSection[] }) {
   const [open, setOpen] = useState(false)
   const { profile, signOut } = useAuth()
+  useNotificationsRealtime()
 
   const nav = (
     <nav aria-label={areaLabel} className="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
@@ -75,6 +78,9 @@ export function AppShell({ shell, areaLabel, sections }: { shell: Shell; areaLab
         <div className="flex h-16 items-center gap-2 px-5">
           <Logo />
           <span className="rounded-md bg-primary-soft px-2 py-0.5 text-xs font-medium text-primary">{areaLabel}</span>
+          <div className="ml-auto">
+            <NotificationsDrawer />
+          </div>
         </div>
         {nav}
         {footer}
@@ -82,9 +88,12 @@ export function AppShell({ shell, areaLabel, sections }: { shell: Shell; areaLab
 
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-sidebar px-4 lg:hidden">
         <Logo />
-        <Button variant="ghost" size="icon" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
-          {open ? <X /> : <Menu />}
-        </Button>
+        <div className="flex items-center gap-1">
+          <NotificationsDrawer />
+          <Button variant="ghost" size="icon" aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+            {open ? <X /> : <Menu />}
+          </Button>
+        </div>
       </header>
       {open && (
         <div className="fixed inset-x-0 top-14 bottom-0 z-20 flex flex-col bg-sidebar lg:hidden">

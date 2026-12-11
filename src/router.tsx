@@ -12,7 +12,12 @@ import { Landing } from '@/pages/public/Landing'
 import { Onboarding } from '@/pages/public/Onboarding'
 import { SignIn } from '@/pages/public/SignIn'
 import { SignUp } from '@/pages/public/SignUp'
+import { VerifyCertificate } from '@/pages/public/VerifyCertificate'
 import { BecomeOrganizer } from '@/pages/student/BecomeOrganizer'
+import { CalendarPage } from '@/pages/student/CalendarPage'
+import { Certificates } from '@/pages/student/Certificates'
+import { ProfilePage } from '@/pages/student/ProfilePage'
+import { Workspace } from '@/pages/student/Workspace'
 import { EventDetail } from '@/pages/student/EventDetail'
 import { Explore } from '@/pages/student/Explore'
 import { RepresentCollege } from '@/pages/student/RepresentCollege'
@@ -35,6 +40,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/explore', element: <Explore /> },
       { path: '/events/:eventId', element: <EventDetail /> },
+      { path: '/verify/:code', element: <VerifyCertificate /> },
     ],
   },
   {
@@ -44,9 +50,11 @@ export const router = createBrowserRouter([
         element: <StudentShell />,
         children: [
           { path: '/home', element: <StudentHome /> },
-          soon('/calendar', 'Calendar'),
-          soon('/certificates', 'Certificates'),
-          soon('/profile', 'Profile'),
+          { path: '/events/:eventId/workspace', element: <Workspace /> },
+          { path: '/calendar', element: <CalendarPage /> },
+          { path: '/certificates', element: <Certificates /> },
+          { path: '/profile', element: <ProfilePage /> },
+          { path: '/people/:userId', element: <ProfilePage /> },
           { path: '/become-organizer', element: <BecomeOrganizer /> },
           { path: '/represent-college', element: <RepresentCollege /> },
           {
