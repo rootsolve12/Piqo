@@ -84,6 +84,9 @@ export function SignIn() {
             {...register('password')}
           />
           <FieldError message={errors.password?.message} />
+          <Link to="/forgot-password" className="self-end text-sm text-primary hover:underline">
+            Forgot password?
+          </Link>
         </div>
         <Button type="submit" disabled={isSubmitting} className="w-full">
           {isSubmitting ? 'Signing in…' : 'Sign in'}

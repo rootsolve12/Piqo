@@ -4,12 +4,23 @@ import { Button } from '@/components/ui/button'
 import { FieldError, Input, Label } from '@/components/ui/input'
 import { supabase } from '@/lib/supabase'
 
-export type OtpKind = 'signup' | 'email'
+export type OtpKind = 'signup' | 'email' | 'recovery'
 
 const RESEND_SECONDS = 30
 
 /** Asks for the one-time code that was emailed, verifies it, and lets the person ask for another. */
-export function OtpForm({ email, kind, onBack }: { email: string; kind: OtpKind; onBack: () => void }) {
+export function OtpForm({
+  email,
+  kind,
+  onBack,
+  onVerified,
+}: {
+  email: string
+  kind: OtpKind
+  onBack: () => void
+  /** Called after the code is accepted. Without it the auth listener signs the person in and redirects. */
+  onVerified?: () => void
+}) {
   const [code, setCode] = useState('')
   const [error, setError] = useState<string>()
   const [busy, setBusy] = useState(false)
@@ -33,6 +44,7 @@ export function OtpForm({ email, kind, onBack }: { email: string; kind: OtpKind;
     const { error: err } = await supabase.auth.verifyOtp({ email, token, type: kind })
     setBusy(false)
     if (err) setError(err.message)
+    else onVerified?.()
     // On success the auth listener signs the person in and redirects.
   }
 
@@ -40,7 +52,9 @@ export function OtpForm({ email, kind, onBack }: { email: string; kind: OtpKind;
     const { error: err } =
       kind === 'signup'
         ? await supabase.auth.resend({ type: 'signup', email })
-        : await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
+        : kind === 'recovery'
+          ? await supabase.auth.resetPasswordForEmail(email)
+          : await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } })
     if (err) toast.error(err.message)
     else {
       toast.success('A new code is on its way')

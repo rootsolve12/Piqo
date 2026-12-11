@@ -34,3 +34,15 @@ describe('OtpForm', () => {
     expect(await screen.findByText('Token has expired or is invalid')).toBeInTheDocument()
   })
 })
+
+describe('OtpForm recovery', () => {
+  it('verifies with the recovery type and tells the page it worked', async () => {
+    verifyOtp.mockResolvedValue({ error: null })
+    const done = vi.fn()
+    render(<OtpForm email="a@b.test" kind="recovery" onBack={() => {}} onVerified={done} />)
+    fireEvent.change(screen.getByLabelText('Code'), { target: { value: '654321' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Verify' }))
+    await waitFor(() => expect(done).toHaveBeenCalled())
+    expect(verifyOtp).toHaveBeenCalledWith({ email: 'a@b.test', token: '654321', type: 'recovery' })
+  })
+})

@@ -57,6 +57,7 @@ The work was built as a chain of 44 small pull requests, each based on the one b
 - Five launch documents in `docs/launch/`.
 
 ## One-time codes (OTP)
+- Forgot password is also by code on web (/forgot-password) and Android: email, code, then a new password.
 - Web sign-up asks for the emailed code to finish creating the account; sign-in has "Email me a code instead". Android sign-in has the same. Codes are verified by Supabase Auth (`verifyOtp`, `/auth/v1/verify`).
 - Needs dashboard settings, see `docs/launch/supabase-dashboard-setup.md`. Until the email templates include the code, emails still carry only a link.
 - The web build is connected to the live project through `.env.production`; Android through `android/gradle.properties`. Both hold only the public (publishable) key.

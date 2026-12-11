@@ -38,12 +38,12 @@ class OrinApi(context: Context) {
         }.apply()
     }
 
-    private fun request(url: String, body: String? = null, auth: Boolean = true, patch: Boolean = false, returning: Boolean = false, delete: Boolean = false): Request {
+    private fun request(url: String, body: String? = null, auth: Boolean = true, patch: Boolean = false, returning: Boolean = false, delete: Boolean = false, put: Boolean = false): Request {
         val b = Request.Builder().url(url).header("apikey", BuildConfig.SUPABASE_KEY)
         val token = if (auth) session?.accessToken else null
         b.header("Authorization", "Bearer ${token ?: BuildConfig.SUPABASE_KEY}")
         if (returning) b.header("Prefer", "return=representation")
-        if (delete) b.delete() else if (body != null && patch) b.patch(body.toRequestBody(jsonType)) else if (body != null) b.post(body.toRequestBody(jsonType)) else b.get()
+        if (delete) b.delete() else if (body != null && put) b.put(body.toRequestBody(jsonType)) else if (body != null && patch) b.patch(body.toRequestBody(jsonType)) else if (body != null) b.post(body.toRequestBody(jsonType)) else b.get()
         return b.build()
     }
 
@@ -103,6 +103,25 @@ class OrinApi(context: Context) {
             execute(request("$base/auth/v1/verify", json.encodeToString(OtpVerifyBody.serializer(), OtpVerifyBody(email.trim(), code.replace(" ", ""))), auth = false))
         }
         store(json.decodeFromString(SessionTokens.serializer(), text))
+    }
+
+    /** Emails a password-reset code. */
+    suspend fun requestPasswordCode(email: String) {
+        withContext(Dispatchers.IO) {
+            execute(request("$base/auth/v1/recover", json.encodeToString(RecoverBody.serializer(), RecoverBody(email.trim())), auth = false))
+        }
+    }
+
+    /** Checks the reset code, which signs the person in so they can then choose a new password. */
+    suspend fun verifyPasswordCode(email: String, code: String) {
+        val text = withContext(Dispatchers.IO) {
+            execute(request("$base/auth/v1/verify", json.encodeToString(OtpVerifyBody.serializer(), OtpVerifyBody(email.trim(), code.replace(" ", ""), "recovery")), auth = false))
+        }
+        store(json.decodeFromString(SessionTokens.serializer(), text))
+    }
+
+    suspend fun setNewPassword(password: String) {
+        call { request("$base/auth/v1/user", json.encodeToString(NewPasswordBody.serializer(), NewPasswordBody(password)), put = true) }
     }
 
     fun signOut() = store(null)

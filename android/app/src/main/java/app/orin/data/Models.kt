@@ -52,6 +52,12 @@ data class SignInBody(val email: String, val password: String)
 data class OtpRequestBody(val email: String, @SerialName("create_user") val createUser: Boolean = false)
 
 @Serializable
+data class RecoverBody(val email: String)
+
+@Serializable
+data class NewPasswordBody(val password: String)
+
+@Serializable
 data class OtpVerifyBody(val email: String, val token: String, val type: String = "email")
 
 @Serializable

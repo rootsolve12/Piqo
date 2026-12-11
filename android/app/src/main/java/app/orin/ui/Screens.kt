@@ -102,6 +102,9 @@ fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
     var error by remember { mutableStateOf<String?>(null) }
     var codeSent by remember { mutableStateOf(false) }
     var code by remember { mutableStateOf("") }
+    // Forgot password: null = off, then "email", "code", "password".
+    var reset by remember { mutableStateOf<String?>(null) }
+    var newPassword by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
 
     Column(
@@ -127,6 +130,58 @@ fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
             )
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
+        if (reset != null) {
+            when (reset) {
+                "email" -> Button(
+                    enabled = !busy && email.isNotBlank(),
+                    onClick = {
+                        busy = true; error = null
+                        scope.launch {
+                            try { api.requestPasswordCode(email); reset = "code" } catch (e: Exception) { error = friendly(e) }
+                            busy = false
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+                ) { Text(if (busy) "Sending…" else "Email me a reset code") }
+                "code" -> {
+                    OutlinedTextField(
+                        value = code, onValueChange = { code = it.filter { c -> c.isDigit() }.take(8) }, label = { Text("Code from your email") }, singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    )
+                    Button(
+                        enabled = !busy && code.length >= 6,
+                        onClick = {
+                            busy = true; error = null
+                            scope.launch {
+                                try { api.verifyPasswordCode(email, code); reset = "password" } catch (e: Exception) { error = friendly(e) }
+                                busy = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+                    ) { Text(if (busy) "Checking…" else "Verify code") }
+                }
+                else -> {
+                    OutlinedTextField(
+                        value = newPassword, onValueChange = { newPassword = it }, label = { Text("New password (8+ characters)") }, singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    )
+                    Button(
+                        enabled = !busy && newPassword.length >= 8,
+                        onClick = {
+                            busy = true; error = null
+                            scope.launch {
+                                try { api.setNewPassword(newPassword); onDone() } catch (e: Exception) { error = friendly(e) }
+                                busy = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
+                    ) { Text(if (busy) "Saving…" else "Save password") }
+                }
+            }
+            if (reset != "password") TextButton(onClick = { reset = null; code = ""; error = null }) { Text("Back to sign in") }
+            return@Column
+        }
         if (codeSent) {
             Button(
                 enabled = !busy && code.length >= 6,
@@ -163,6 +218,7 @@ fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
                 }
             },
         ) { Text("Email me a code instead") }
+        TextButton(onClick = { reset = "email"; error = null }) { Text("Forgot password?") }
         Text(
             "New to Orin? Create your account on the web first, then sign in here.",
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 16.dp),

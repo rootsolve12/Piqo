@@ -1,3 +1,4 @@
+import { ForgotPassword } from '@/pages/public/ForgotPassword'
 import { Contact, Cookies, Privacy, Refunds, Terms } from '@/pages/public/Legal'
 import { createBrowserRouter } from 'react-router'
 import { RedirectIfSignedIn, RequireOnboarding, RequireRole } from '@/auth/guards'
@@ -92,6 +93,7 @@ export const router = createBrowserRouter([
   { path: '/cookies', element: <Cookies /> },
   { path: '/refunds', element: <Refunds /> },
   { path: '/contact', element: <Contact /> },
+  { path: '/forgot-password', element: <ForgotPassword /> },
   {
     element: <RedirectIfSignedIn />,
     children: [
