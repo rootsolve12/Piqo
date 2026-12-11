@@ -61,6 +61,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.orin.data.ApiException
 import androidx.activity.compose.rememberLauncherForActivityResult
+import app.orin.data.AnnouncementRow
 import app.orin.data.AppNotification
 import app.orin.data.CheckInResult
 import com.journeyapps.barcodescanner.ScanContract
@@ -436,10 +437,12 @@ fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title
     var subs by remember { mutableStateOf<List<SubmissionRow>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     var version by remember { mutableIntStateOf(0) }
+    var news by remember { mutableStateOf<List<AnnouncementRow>>(emptyList()) }
     LaunchedEffect(version) {
         try {
             rounds = api.rounds(eventId)
             subs = api.submissions(registrationId)
+            news = api.announcements(eventId)
         } catch (e: Exception) { error = friendly(e) }
     }
     Scaffold(topBar = { TopAppBar(title = { Text(title, maxLines = 1) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) }) { pad ->
@@ -449,6 +452,18 @@ fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title
             list == null -> Column(Modifier.padding(pad)) { Loading() }
             list.isEmpty() -> Column(Modifier.padding(pad)) { Message("The organizer hasn’t set up rounds yet.") }
             else -> LazyColumn(Modifier.padding(pad), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (news.isNotEmpty()) {
+                    item { Text("Announcements", style = MaterialTheme.typography.titleMedium) }
+                    items(news.take(3), key = { "n" + it.id }) { a ->
+                        Card(Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(14.dp)) {
+                                Text(a.title, style = MaterialTheme.typography.titleSmall)
+                                Text(a.body, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 2.dp))
+                            }
+                        }
+                    }
+                    item { Text("Rounds", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
+                }
                 items(list, key = { it.id }) { r ->
                     RoundCard(api, registrationId, r, subs.firstOrNull { it.roundId == r.id }, onQuiz) { version++ }
                 }

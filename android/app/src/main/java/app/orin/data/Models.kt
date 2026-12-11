@@ -276,3 +276,6 @@ data class QuizSaveBody(
 
 @Serializable
 data class QuizSubmitBody(@SerialName("p_attempt") val attempt: String)
+
+@Serializable
+data class AnnouncementRow(val id: String, val title: String, val body: String, @SerialName("created_at") val createdAt: String)

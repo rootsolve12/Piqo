@@ -341,4 +341,9 @@ class OrinApi(context: Context) {
         val text = call { request("$base/rest/v1/rpc/quiz_submit", json.encodeToString(QuizSubmitBody.serializer(), QuizSubmitBody(attemptId))) }
         return json.decodeFromString(QuizPayload.serializer(), text)
     }
+
+    suspend fun announcements(eventId: String): List<AnnouncementRow> {
+        val text = call { request(rest("announcements", "select" to "id,title,body,created_at", "event_id" to "eq.$eventId", "order" to "created_at.desc", "limit" to "20")) }
+        return json.decodeFromString(ListSerializer(AnnouncementRow.serializer()), text)
+    }
 }
