@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link, Navigate, Outlet, useLocation } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -74,4 +75,12 @@ export function RedirectIfSignedIn() {
   if (initializing || (session && profileLoading)) return <FullPageSpinner />
   if (session) return <Navigate to={homePathFor(profile)} replace />
   return <Outlet />
+}
+
+/** The public landing page. Signed-in people go to their own home instead of seeing it. */
+export function LandingEntry({ children }: { children: ReactNode }) {
+  const { session, profile, profileLoading } = useAuth()
+  if (session && profileLoading) return <FullPageSpinner />
+  if (session && profile) return <Navigate to={homePathFor(profile)} replace />
+  return <>{children}</>
 }

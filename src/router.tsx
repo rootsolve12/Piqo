@@ -1,10 +1,11 @@
 import { ForgotPassword } from '@/pages/public/ForgotPassword'
 import { Contact, Cookies, Privacy, Refunds, Terms } from '@/pages/public/Legal'
 import { createBrowserRouter } from 'react-router'
-import { RedirectIfSignedIn, RequireOnboarding, RequireRole } from '@/auth/guards'
+import { LandingEntry, RedirectIfSignedIn, RequireOnboarding, RequireRole } from '@/auth/guards'
 import { BrowseShell } from '@/layouts/BrowseShell'
 import { CollegeAdminShell, StudentShell, SuperAdminShell } from '@/layouts/shells'
 import { AREA_ROLES } from '@/lib/roles'
+import { HostRules } from '@/layouts/HostRules'
 import { AdminDashboard } from '@/pages/admin/AdminDashboard'
 import { AuditLog } from '@/pages/admin/AuditLog'
 import { CollegeRequests } from '@/pages/admin/CollegeRequests'
@@ -90,7 +91,10 @@ import { StudentHome } from '@/pages/student/StudentHome'
 
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Landing /> },
+  {
+    element: <HostRules />,
+    children: [
+  { path: '/', element: <LandingEntry><Landing /></LandingEntry> },
   { path: '/terms', element: <Terms /> },
   { path: '/privacy', element: <Privacy /> },
   { path: '/cookies', element: <Cookies /> },
@@ -239,4 +243,6 @@ export const router = createBrowserRouter([
     ],
   },
   { path: '*', element: <NotFound /> },
+    ],
+  },
 ])
