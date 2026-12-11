@@ -112,3 +112,12 @@ data class NewSubmission(
 
 @Serializable
 data class SubmissionPatch(val content: String)
+
+@Serializable
+data class CertificateRow(
+    val id: String,
+    val kind: String,
+    val title: String,
+    @SerialName("verification_code") val code: String,
+    @SerialName("issued_at") val issuedAt: String,
+)

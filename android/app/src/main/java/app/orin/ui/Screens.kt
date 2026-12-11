@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material.icons.filled.ConfirmationNumber
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -52,6 +53,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import app.orin.data.ApiException
 import app.orin.data.AppNotification
+import app.orin.data.CertificateRow
 import app.orin.data.EventSummary
 import app.orin.data.RoundSummary
 import app.orin.data.SubmissionRow
@@ -128,6 +130,7 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
                 NavigationBarItem(selected = tab == 0, onClick = { tab = 0 }, icon = { Icon(Icons.Default.Explore, null) }, label = { Text("Explore") })
                 NavigationBarItem(selected = tab == 1, onClick = { tab = 1 }, icon = { Icon(Icons.Default.ConfirmationNumber, null) }, label = { Text("My events") })
                 NavigationBarItem(selected = tab == 2, onClick = { tab = 2 }, icon = { Icon(Icons.Default.Notifications, null) }, label = { Text("Alerts") })
+                NavigationBarItem(selected = tab == 3, onClick = { tab = 3 }, icon = { Icon(Icons.Default.WorkspacePremium, null) }, label = { Text("Wallet") })
             }
         },
     ) { pad ->
@@ -135,7 +138,8 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
             when (tab) {
                 0 -> ExploreTab(api, onEvent)
                 1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onSignOut)
-                else -> AlertsTab(api)
+                2 -> AlertsTab(api)
+                else -> WalletTab(api)
             }
         }
     }
@@ -423,6 +427,31 @@ private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary,
                 },
                 modifier = Modifier.padding(top = 8.dp),
             ) { Text(if (existing == null) "Submit" else "Update") }
+        }
+    }
+}
+
+@Composable
+private fun WalletTab(api: OrinApi) {
+    var items by remember { mutableStateOf<List<CertificateRow>?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { try { items = api.certificates() } catch (e: Exception) { error = friendly(e) } }
+    Text("Certificates", style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(start = 16.dp, top = 16.dp))
+    val list = items
+    when {
+        error != null -> Message(error!!)
+        list == null -> Loading()
+        list.isEmpty() -> Message("No certificates yet. They appear here when an organizer issues them.")
+        else -> LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(list, key = { it.id }) { c ->
+                Card(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(c.title, style = MaterialTheme.typography.titleMedium)
+                        Text("${label(c.kind)} · ${whenText(c.issuedAt)}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 2.dp))
+                        Text("Verify code: ${c.code}", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 8.dp))
+                    }
+                }
+            }
         }
     }
 }

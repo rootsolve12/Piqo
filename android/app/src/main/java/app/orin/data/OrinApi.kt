@@ -179,4 +179,12 @@ class OrinApi(context: Context) {
             call { request(rest("submissions"), json.encodeToString(NewSubmission.serializer(), NewSubmission(roundId, registrationId, content))) }
         }
     }
+
+    suspend fun certificates(): List<CertificateRow> {
+        val uid = userId ?: return emptyList()
+        val text = call {
+            request(rest("certificates", "select" to "id,kind,title,verification_code,issued_at", "user_id" to "eq.$uid", "order" to "issued_at.desc"))
+        }
+        return json.decodeFromString(ListSerializer(CertificateRow.serializer()), text)
+    }
 }
