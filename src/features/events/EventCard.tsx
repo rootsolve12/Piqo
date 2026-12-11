@@ -7,7 +7,8 @@ import { bannerClass } from '@/lib/banner'
 import { formatDate } from '@/lib/dates'
 import type { OrinEvent } from '@/lib/database.types'
 import { cn } from '@/lib/utils'
-import { MODE_LABEL } from './registration'
+import { formatFee } from '@/features/payments/money'
+import { MODE_LABEL, closingNote, seatsNote } from './registration'
 
 /** Event artwork: the uploaded banner, or the atlas's generative gradient with its ring mark. */
 export function EventBanner({
@@ -46,6 +47,7 @@ export function EventCard({
   corner?: ReactNode
 }) {
   const over = [event.category, collegeName].filter(Boolean).join(' · ')
+  const notes = [closingNote(event), seatsNote(event.capacity, registrations)].filter(Boolean)
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface transition-shadow hover:shadow-[var(--shadow-2)]">
       <EventBanner event={event} className="h-[84px] w-full">
@@ -77,6 +79,14 @@ export function EventCard({
             </div>
           )}
         </dl>
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[13px]">
+          <span className="font-medium text-foreground">{event.fee_amount ? formatFee(event.fee_amount) : 'Free'}</span>
+          {notes.map((n) => (
+            <span key={n} className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-medium text-warning">
+              {n}
+            </span>
+          ))}
+        </p>
       </Link>
       {footer && <div className="relative z-10 border-t border-divider px-3.5 py-2.5">{footer}</div>}
     </article>
