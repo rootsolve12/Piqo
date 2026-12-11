@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/Logo'
+import { isSupabaseConfigured } from '@/lib/supabase'
 
 export function AuthLayout({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
@@ -10,6 +11,13 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
           <Logo />
         </Link>
         <div className="rounded-[var(--radius-card)] border border-border bg-surface p-6 shadow-sm sm:p-8">
+          {!isSupabaseConfigured && (
+            <p role="alert" className="mb-4 rounded-lg bg-warning-soft p-3 text-sm text-warning">
+              Orin is not connected to its database, so sign-in and sign-up will not work. Add{' '}
+              <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> to a file named{' '}
+              <code>.env.local</code> and restart the dev server.
+            </p>
+          )}
           <h1 className="text-xl font-semibold">{title}</h1>
           <p className="mt-1 mb-6 text-sm text-muted-foreground">{subtitle}</p>
           {children}

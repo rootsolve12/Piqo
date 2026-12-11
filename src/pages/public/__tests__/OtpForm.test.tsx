@@ -4,6 +4,7 @@ import { OtpForm } from '../OtpForm'
 
 const verifyOtp = vi.fn()
 vi.mock('@/lib/supabase', () => ({
+  isSupabaseConfigured: true,
   supabase: { auth: { verifyOtp: (a: unknown) => verifyOtp(a), resend: vi.fn(), signInWithOtp: vi.fn() } },
 }))
 

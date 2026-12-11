@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { FieldError, Input, Label } from '@/components/ui/input'
+import { authMessage } from '@/auth/errors'
 import { supabase } from '@/lib/supabase'
 import { AuthLayout } from './AuthLayout'
 import { OtpForm } from './OtpForm'
@@ -30,7 +31,7 @@ export function ForgotPassword() {
   const sendCode = async ({ email: value }: z.infer<typeof emailSchema>) => {
     const { error } = await supabase.auth.resetPasswordForEmail(value)
     if (error) {
-      toast.error(error.message)
+      toast.error(authMessage(error))
       return
     }
     setEmail(value)
@@ -40,7 +41,7 @@ export function ForgotPassword() {
   const setPassword = async ({ password }: z.infer<typeof passwordSchema>) => {
     const { error } = await supabase.auth.updateUser({ password })
     if (error) {
-      toast.error(error.message)
+      toast.error(authMessage(error))
       return
     }
     toast.success('Password changed')
