@@ -2,35 +2,45 @@ import {
   Award,
   Building2,
   CalendarDays,
+  CalendarRange,
   ClipboardCheck,
-  Compass,
   Flag,
-  Home,
+  IdCard,
   LayoutDashboard,
-  ListChecks,
   Megaphone,
   PlusCircle,
+  Radar,
+  School,
   ScrollText,
-  UserCircle,
+  Stamp,
+  Sun,
   Users,
 } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/auth/useAuth'
+import { supabase } from '@/lib/supabase'
 import { AppShell, type NavSection } from './AppShell'
 
-const studentNav: NavSection = {
+const discoverNav: NavSection = {
   items: [
-    { to: '/home', label: 'Home', icon: Home },
-    { to: '/explore', label: 'Explore', icon: Compass },
+    { to: '/home', label: 'Today', icon: Sun },
+    { to: '/explore', label: 'Opportunity Radar', icon: Radar },
     { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+  ],
+}
+
+const growthNav: NavSection = {
+  title: 'Growth',
+  items: [
     { to: '/certificates', label: 'Certificates', icon: Award },
-    { to: '/profile', label: 'Profile', icon: UserCircle },
+    { to: '/profile', label: 'Portfolio', icon: IdCard },
   ],
 }
 
 const organizerNav: NavSection = {
   title: 'Organize',
   items: [
-    { to: '/organizer', label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: '/organizer', label: 'Command Centre', icon: LayoutDashboard, end: true },
     { to: '/organizer/events/new', label: 'Create event', icon: PlusCircle },
   ],
 }
@@ -43,7 +53,49 @@ const getInvolvedNav: NavSection = {
   ],
 }
 
-/** Students and organizers share one shell; organizers get an extra section. */
+function useMyCollege() {
+  const { profile } = useAuth()
+  const id = profile?.college_id
+  return useQuery({
+    queryKey: ['college', id],
+    enabled: Boolean(id),
+    queryFn: async () => {
+      const { data, error } = await supabase.from('colleges').select('*').eq('id', id!).single()
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+/** The workspace card under the wordmark: which college this area works for. */
+function WorkspaceCard({ sub, color }: { sub: string; color: string }) {
+  const college = useMyCollege()
+  const name = college.data?.name ?? 'Your college'
+  const short = name
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-z]/.test(w))
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase()
+  return (
+    <div className="mb-1 flex items-center gap-2.5 rounded-lg border border-border px-2.5 py-2">
+      <span
+        aria-hidden
+        style={{ background: color }}
+        className="flex size-[26px] shrink-0 items-center justify-center rounded-md text-[10px] font-bold text-white"
+      >
+        {short || 'O'}
+      </span>
+      <span className="flex min-w-0 flex-col">
+        <span className="truncate text-[13px] font-semibold">{name}</span>
+        <span className="truncate text-xs text-muted-foreground">{sub}</span>
+      </span>
+    </div>
+  )
+}
+
+/** Students and organizers share one shell; organizers get the Organize section and a workspace card. */
 export function StudentShell() {
   const { profile } = useAuth()
   const canOrganize = profile?.role === 'organizer' || profile?.role === 'college_admin'
@@ -51,7 +103,8 @@ export function StudentShell() {
     <AppShell
       shell="student"
       areaLabel={canOrganize ? 'Organizer' : 'Student'}
-      sections={canOrganize ? [studentNav, organizerNav] : [studentNav, getInvolvedNav]}
+      workspace={canOrganize ? <WorkspaceCard sub="Organizer workspace" color="#1A1926" /> : undefined}
+      sections={canOrganize ? [discoverNav, organizerNav, growthNav] : [discoverNav, growthNav, getInvolvedNav]}
     />
   )
 }
@@ -60,17 +113,18 @@ export function CollegeAdminShell() {
   return (
     <AppShell
       shell="college"
-      areaLabel="College admin"
+      areaLabel="Institution"
+      workspace={<WorkspaceCard sub="Institution workspace" color="#0C8A7B" />}
       sections={[
         {
           items: [
             { to: '/college', label: 'Dashboard', icon: LayoutDashboard, end: true },
+            { to: '/college/events', label: 'Approvals', icon: Stamp },
             { to: '/college/requests', label: 'Organizer requests', icon: ClipboardCheck },
             { to: '/college/organizers', label: 'Organizers', icon: Users },
-            { to: '/college/events', label: 'Events', icon: ListChecks },
           ],
         },
-        { title: 'Organize', items: [{ to: '/organizer', label: 'Host an event', icon: PlusCircle }] },
+        { title: 'Organize', items: [{ to: '/organizer', label: 'Host an event', icon: CalendarRange }] },
       ]}
     />
   )
@@ -80,15 +134,27 @@ export function SuperAdminShell() {
   return (
     <AppShell
       shell="admin"
-      areaLabel="Super admin"
+      areaLabel="Admin"
+      workspace={
+        <div className="mb-1 flex items-center gap-2 rounded-lg border border-border px-2.5 py-2">
+          <span className="size-2 rounded-full bg-[#4ade80]" aria-hidden />
+          <span className="flex-1 text-[13px]">Platform admin</span>
+          <span className="font-mono text-xs text-muted-foreground">prod</span>
+        </div>
+      }
       sections={[
         {
           items: [
-            { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-            { to: '/admin/college-requests', label: 'College requests', icon: ClipboardCheck },
-            { to: '/admin/colleges', label: 'Colleges', icon: Building2 },
-            { to: '/admin/moderation', label: 'Moderation', icon: Flag },
-            { to: '/admin/audit-log', label: 'Audit log', icon: ScrollText },
+            { to: '/admin', label: 'Command Centre', icon: LayoutDashboard, end: true },
+            { to: '/admin/college-requests', label: 'Approval Queue', icon: Stamp },
+          ],
+        },
+        {
+          title: 'Governance',
+          items: [
+            { to: '/admin/colleges', label: 'Colleges', icon: School },
+            { to: '/admin/moderation', label: 'Event Moderation', icon: Flag },
+            { to: '/admin/audit-log', label: 'Audit Logs', icon: ScrollText },
           ],
         },
       ]}

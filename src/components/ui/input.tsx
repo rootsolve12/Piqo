@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
 const field =
-  'w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 aria-[invalid=true]:border-danger'
+  'w-full rounded-[var(--radius-control)] border border-border-strong bg-surface px-3 text-sm text-foreground shadow-[0_1px_2px_rgba(20,19,31,.04)] placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-none focus-visible:shadow-[0_0_0_3px_var(--ring)] disabled:bg-surface-muted disabled:text-muted-foreground aria-[invalid=true]:border-danger'
 
 export function Input({ className, ...props }: ComponentProps<'input'>) {
   return <input className={cn(field, 'h-10', className)} {...props} />
@@ -17,7 +17,7 @@ export function Select({ className, ...props }: ComponentProps<'select'>) {
 }
 
 export function Label({ className, ...props }: ComponentProps<'label'>) {
-  return <label className={cn('text-sm font-medium text-foreground', className)} {...props} />
+  return <label className={cn('text-[13px] leading-4 font-medium text-foreground', className)} {...props} />
 }
 
 export function FieldError({ message }: { message?: string }) {

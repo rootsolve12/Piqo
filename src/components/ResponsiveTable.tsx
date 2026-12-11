@@ -35,22 +35,22 @@ export function ResponsiveTable<T>({
   return (
     <>
       <div className="hidden overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface md:block">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-left text-[13.5px]">
           {caption && <caption className="sr-only">{caption}</caption>}
-          <thead className="bg-surface-muted text-xs uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-surface-muted text-xs leading-4 text-muted-foreground">
             <tr>
               {columns.map((c) => (
-                <th key={c.key} scope="col" className={cn('px-4 py-3 font-medium', c.className)}>
+                <th key={c.key} scope="col" className={cn('border-b border-border px-3 py-[9px] font-medium whitespace-nowrap', c.className)}>
                   {c.header}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody className="divide-y divide-divider">
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="hover:bg-surface-muted/60">
+              <tr key={rowKey(row)} className="hover:bg-surface-muted">
                 {columns.map((c) => (
-                  <td key={c.key} className={cn('px-4 py-3 align-middle', c.className)}>
+                  <td key={c.key} className={cn('h-12 px-3 py-2.5 align-middle', c.className)}>
                     {c.cell(row)}
                   </td>
                 ))}

@@ -9,11 +9,12 @@ export function StatusBadge({ status, className }: { status: BadgeStatus; classN
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset',
+        'inline-flex h-[22px] items-center gap-[5px] whitespace-nowrap rounded-full px-2 text-xs font-medium',
         meta.className,
         className,
       )}
     >
+      <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {meta.label}
     </span>
   )
