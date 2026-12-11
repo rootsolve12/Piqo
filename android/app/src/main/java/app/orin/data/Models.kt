@@ -102,6 +102,20 @@ data class SubmissionRow(
     val id: String,
     @SerialName("round_id") val roundId: String,
     val content: String? = null,
+    val files: List<SubmittedFile> = emptyList(),
+)
+
+@Serializable
+data class SubmittedFile(val name: String, val path: String, val size: Long? = null, val bucket: String? = null)
+
+@Serializable
+data class FilesPatch(val files: List<SubmittedFile>)
+
+@Serializable
+data class NewSubmissionFiles(
+    @SerialName("round_id") val roundId: String,
+    @SerialName("registration_id") val registrationId: String,
+    val files: List<SubmittedFile>,
 )
 
 @Serializable

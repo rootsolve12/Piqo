@@ -169,7 +169,7 @@ class OrinApi(context: Context) {
     }
 
     suspend fun submissions(registrationId: String): List<SubmissionRow> {
-        val text = call { request(rest("submissions", "select" to "id,round_id,content", "registration_id" to "eq.$registrationId")) }
+        val text = call { request(rest("submissions", "select" to "id,round_id,content,files", "registration_id" to "eq.$registrationId")) }
         return json.decodeFromString(ListSerializer(SubmissionRow.serializer()), text)
     }
 
@@ -407,4 +407,30 @@ class OrinApi(context: Context) {
     suspend fun sendTeamMessage(teamId: String, channelId: String, body: String) {
         call { request(rest("team_messages"), json.encodeToString(NewTeamMessageBody.serializer(), NewTeamMessageBody(teamId, channelId, body.trim()))) }
     }
+
+    /** Uploads one file to the private submissions bucket, then records it on the submission (creating it if needed). */
+    suspend fun attachSubmissionFile(registrationId: String, roundId: String, existing: SubmissionRow?, fileName: String, mime: String, bytes: ByteArray) {
+        if (bytes.size > MAX_UPLOAD_BYTES) throw ApiException("That file is over 25 MB.")
+        val safe = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_").take(100).ifBlank { "file" }
+        val path = "$registrationId/$roundId/${System.currentTimeMillis()}-$safe"
+        withContext(Dispatchers.IO) {
+            val send = {
+                val b = Request.Builder().url("$base/storage/v1/object/submissions/$path")
+                    .header("apikey", BuildConfig.SUPABASE_KEY)
+                    .header("Authorization", "Bearer ${session?.accessToken ?: BuildConfig.SUPABASE_KEY}")
+                    .post(bytes.toRequestBody(mime.toMediaType()))
+                    .build()
+                execute(b)
+            }
+            try { send() } catch (e: ApiException) { if (e.code == 401 && refresh()) send() else throw e }
+        }
+        val files = (existing?.files ?: emptyList()) + SubmittedFile(fileName, path, bytes.size.toLong(), "submissions")
+        if (existing != null) {
+            call { request(rest("submissions", "id" to "eq.${existing.id}"), json.encodeToString(FilesPatch.serializer(), FilesPatch(files)), patch = true) }
+        } else {
+            call { request(rest("submissions"), json.encodeToString(NewSubmissionFiles.serializer(), NewSubmissionFiles(roundId, registrationId, files))) }
+        }
+    }
+
+    companion object { const val MAX_UPLOAD_BYTES = 25 * 1024 * 1024 }
 }

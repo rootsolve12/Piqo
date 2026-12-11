@@ -516,6 +516,29 @@ private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary,
             }
             OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Your submission") }, minLines = 3, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             message?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
+            existing?.files?.forEach { f -> Text("Attached: ${f.name}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp)) }
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val picker = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri != null) {
+                    busy = true; message = "Uploading…"
+                    scope.launch {
+                        try {
+                            val resolver = context.contentResolver
+                            val name = resolver.query(uri, null, null, null, null)?.use { c ->
+                                val col = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
+                                if (col >= 0 && c.moveToFirst()) c.getString(col) else null
+                            } ?: "file"
+                            val mime = resolver.getType(uri) ?: "application/octet-stream"
+                            val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { resolver.openInputStream(uri)?.use { it.readBytes() } }
+                                ?: throw ApiException("Could not read that file.")
+                            api.attachSubmissionFile(registrationId, round.id, existing, name, mime, bytes)
+                            message = "File attached"; onSaved()
+                        } catch (e: Exception) { message = friendly(e) }
+                        busy = false
+                    }
+                }
+            }
+            androidx.compose.material3.OutlinedButton(enabled = !busy, onClick = { picker.launch(arrayOf("*/*")) }, modifier = Modifier.padding(top = 8.dp)) { Text("Attach a file (max 25 MB)") }
             Button(
                 enabled = !busy && text.isNotBlank(),
                 onClick = {
