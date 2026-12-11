@@ -1,4 +1,5 @@
 import { addDays, addMonths, format, isSameDay, isSameMonth, isToday } from 'date-fns'
+import { PageHeader } from '@/components/PageHeader'
 import { CalendarDays, ChevronLeft, ChevronRight, Download } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
@@ -70,8 +71,9 @@ export function CalendarPage() {
 
   return (
     <div className="grid gap-4">
+      <PageHeader overline="Discover" title="Calendar" description="Rounds, deadlines and events you’re part of, in one place." />
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-auto text-[28px] leading-tight font-semibold tracking-[-0.02em]">{heading}</h1>
+        <h2 className="mr-auto text-lg font-semibold tracking-[-0.01em]">{heading}</h2>
         <Segmented
           label="Calendar view"
           value={view}
