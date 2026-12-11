@@ -10,6 +10,7 @@ import { NotificationsDrawer } from '@/features/notifications/NotificationsDrawe
 import { Avatar } from '@/features/profile/Avatar'
 import { ROLE_LABEL } from '@/lib/roles'
 import { cn } from '@/lib/utils'
+import { CrumbContext } from './crumbs'
 import { activeItem, type NavSection } from './nav'
 
 export type { NavItem, NavSection } from './nav'
@@ -38,6 +39,9 @@ export function AppShell({
   const { pathname } = useLocation()
   useNotificationsRealtime()
   const current = activeItem(sections, pathname)
+  const [pageTitle, setPageTitle] = useState<string | null>(null)
+  const exact = current && current.to === pathname
+  const crumb = (exact ? current.label : (pageTitle ?? current?.label)) ?? areaLabel
 
   const nav = (
     <nav aria-label={areaLabel} className="flex flex-1 flex-col overflow-y-auto">
@@ -116,9 +120,21 @@ export function AppShell({
           {open ? <X /> : <Menu />}
         </Button>
         <div className="flex min-w-0 items-center gap-2 text-[13.5px] font-medium whitespace-nowrap text-muted-foreground">
-          <span className="hidden sm:inline">{areaLabel}</span>
-          <ChevronRight className="hidden size-3.5 sm:inline" aria-hidden />
-          <span className="truncate text-foreground">{current?.label ?? areaLabel}</span>
+          {(exact || !current || !pageTitle) && (
+            <>
+              <span className="hidden sm:inline">{areaLabel}</span>
+              <ChevronRight className="hidden size-3.5 sm:inline" aria-hidden />
+            </>
+          )}
+          {!exact && current && pageTitle && (
+            <>
+              <Link to={current.to} className="hidden hover:text-foreground sm:inline">
+                {current.label}
+              </Link>
+              <ChevronRight className="hidden size-3.5 sm:inline" aria-hidden />
+            </>
+          )}
+          <span className="truncate text-foreground">{crumb}</span>
         </div>
         <span className="flex-1" />
         <TopSearch placeholder={searchPlaceholder} />
@@ -135,7 +151,9 @@ export function AppShell({
 
       <main className="lg:pl-[248px]">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-          <Outlet />
+          <CrumbContext.Provider value={setPageTitle}>
+            <Outlet />
+          </CrumbContext.Provider>
         </div>
       </main>
     </div>

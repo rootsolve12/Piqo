@@ -27,7 +27,12 @@ import { CalendarPage } from '@/pages/student/CalendarPage'
 import { Certificates } from '@/pages/student/Certificates'
 import { ProfilePage } from '@/pages/student/ProfilePage'
 import { Workspace } from '@/pages/student/Workspace'
+import { Compare } from '@/pages/student/Compare'
 import { EventDetail } from '@/pages/student/EventDetail'
+import { Inbox } from '@/pages/student/Inbox'
+import { Journey } from '@/pages/student/Journey'
+import { NotificationSettings } from '@/pages/student/NotificationSettings'
+import { Saved } from '@/pages/student/Saved'
 import { Explore } from '@/pages/student/Explore'
 import { RepresentCollege } from '@/pages/student/RepresentCollege'
 import { StudentHome } from '@/pages/student/StudentHome'
@@ -60,6 +65,11 @@ export const router = createBrowserRouter([
           { path: '/home', element: <StudentHome /> },
           { path: '/events/:eventId/workspace', element: <Workspace /> },
           { path: '/calendar', element: <CalendarPage /> },
+          { path: '/saved', element: <Saved /> },
+          { path: '/compare', element: <Compare /> },
+          { path: '/journey', element: <Journey /> },
+          { path: '/inbox', element: <Inbox /> },
+          { path: '/settings/notifications', element: <NotificationSettings /> },
           { path: '/certificates', element: <Certificates /> },
           { path: '/profile', element: <ProfilePage /> },
           { path: '/people/:userId', element: <ProfilePage /> },

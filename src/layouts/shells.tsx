@@ -1,5 +1,8 @@
 import {
   Award,
+  Bookmark,
+  Inbox,
+  Route,
   Building2,
   CalendarDays,
   CalendarRange,
@@ -18,6 +21,7 @@ import {
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/auth/useAuth'
+import { useNotifications } from '@/features/notifications/api'
 import { supabase } from '@/lib/supabase'
 import { AppShell, type NavSection } from './AppShell'
 
@@ -26,7 +30,17 @@ const discoverNav: NavSection = {
     { to: '/home', label: 'Today', icon: Sun },
     { to: '/explore', label: 'Opportunity Radar', icon: Radar },
     { to: '/calendar', label: 'Calendar', icon: CalendarDays },
+    { to: '/saved', label: 'Saved', icon: Bookmark },
   ],
+}
+
+const myWorkNav: NavSection = {
+  title: 'My work',
+  items: [{ to: '/journey', label: 'My Journey', icon: Route }],
+}
+
+function communityNav(unread: number): NavSection {
+  return { title: 'Community', items: [{ to: '/inbox', label: 'Inbox', icon: Inbox, count: unread }] }
 }
 
 const growthNav: NavSection = {
@@ -99,12 +113,18 @@ function WorkspaceCard({ sub, color }: { sub: string; color: string }) {
 export function StudentShell() {
   const { profile } = useAuth()
   const canOrganize = profile?.role === 'organizer' || profile?.role === 'college_admin'
+  const unread = useNotifications().data?.filter((n) => !n.read_at).length ?? 0
+  const community = communityNav(unread)
   return (
     <AppShell
       shell="student"
       areaLabel={canOrganize ? 'Organizer' : 'Student'}
       workspace={canOrganize ? <WorkspaceCard sub="Organizer workspace" color="#1A1926" /> : undefined}
-      sections={canOrganize ? [discoverNav, organizerNav, growthNav] : [discoverNav, growthNav, getInvolvedNav]}
+      sections={
+        canOrganize
+          ? [discoverNav, organizerNav, myWorkNav, growthNav, community]
+          : [discoverNav, myWorkNav, growthNav, community, getInvolvedNav]
+      }
     />
   )
 }

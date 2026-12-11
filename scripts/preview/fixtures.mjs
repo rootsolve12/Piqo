@@ -25,15 +25,31 @@ const ev = (id, title, status, start, extra = {}) => ({
 export const TABLES = {
   colleges: [{ id: COLLEGE, name: 'Northfield Institute', slug: 'northfield', city: 'Pune', country: 'India', logo_url: null, status: 'active', created_at: iso(-100) }],
   events: [
-    ev('e1', 'HackNova 2027', 'in_progress', 3),
+    ev('e1', 'HackNova 2027', 'in_progress', -1),
     ev('e2', 'Build Night #42', 'published', 6),
     ev('e3', 'Robo Rumble', 'draft', 20),
     ev('e4', 'CodeRelay Qualifier', 'pending_approval', 12),
   ],
-  registrations: [],
-  notifications: [],
-  rounds: [],
-  watchlist: [],
+  registrations: [
+    { id: 'r1', event_id: 'e1', user_id: USER, team_id: null, status: 'approved', answers: {}, checked_in_at: null, created_at: iso(-9), updated_at: iso(-9) },
+    { id: 'r2', event_id: 'e2', user_id: USER, team_id: null, status: 'pending', answers: {}, checked_in_at: null, created_at: iso(-3), updated_at: iso(-3) },
+  ],
+  notifications: [
+    { id: 'n1', user_id: USER, type: 'registration_approved', title: 'HackNova 2027: you are in', body: 'Your registration was approved. Round 1 opens Friday.', link: '/events/e1', read_at: null, created_at: iso(-0.01) },
+    { id: 'n2', user_id: USER, type: 'deadline_24h', title: 'Build Night #42 closes in 24 hours', body: 'Submit your project before 23:59.', link: '/events/e2/workspace', read_at: null, created_at: iso(-0.2) },
+    { id: 'n3', user_id: USER, type: 'certificate_issued', title: 'Certificate issued', body: 'Your Design Sprint certificate is ready.', link: '/certificates', read_at: iso(-1), created_at: iso(-3) },
+  ],
+  rounds: [
+    { id: 'ro1', event_id: 'e1', name: 'Ideas', type: 'submission', starts_at: iso(-6), ends_at: iso(-2), instructions: null, cutoff: null, rubric: [], position: 1, created_at: iso(-20) },
+    { id: 'ro2', event_id: 'e1', name: 'Prototype review', type: 'submission', starts_at: iso(-1), ends_at: iso(2.6), instructions: null, cutoff: null, rubric: [], position: 2, created_at: iso(-20) },
+  ],
+  round_outcomes: [{ round_id: 'ro1', registration_id: 'r1', outcome: 'advanced', decided_by: null, decided_at: iso(-1) }],
+  saved_lists: [{ id: 'l1', user_id: USER, name: 'Summer goals', created_at: iso(-5) }],
+  saved_list_items: [],
+  watchlist: [
+    { user_id: USER, event_id: 'e2', created_at: iso(-2) },
+    { user_id: USER, event_id: 'e4', created_at: iso(-4) },
+  ],
   recently_viewed: [],
   organizer_requests: [],
   college_admin_requests: [],

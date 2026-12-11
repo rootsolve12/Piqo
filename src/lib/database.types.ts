@@ -125,6 +125,11 @@ export type Registration = {
   updated_at: string
 }
 
+export type SavedList = { id: string; user_id: string; name: string; created_at: string }
+export type SavedListItem = { list_id: string; event_id: string; created_at: string }
+export type NotificationCategory = 'registration' | 'round_opened' | 'deadline' | 'results' | 'certificates' | 'team'
+export type NotificationPreferences = { user_id: string; muted: NotificationCategory[]; updated_at: string }
+
 export type WatchlistItem = { user_id: string; event_id: string; created_at: string }
 export type RecentlyViewed = { user_id: string; event_id: string; viewed_at: string }
 
@@ -274,6 +279,9 @@ export type Database = {
       certificates: Table<Certificate, 'event_id' | 'user_id' | 'title'>
       scores: Table<Score, 'submission_id' | 'judge_id'>
       event_organizers: Table<EventOrganizer, 'event_id' | 'user_id'>
+      saved_lists: Table<SavedList, 'user_id' | 'name'>
+      saved_list_items: Table<SavedListItem, 'list_id' | 'event_id'>
+      notification_preferences: Table<NotificationPreferences, 'user_id'>
       event_flags: Table<EventFlag, 'event_id' | 'reporter_id' | 'reason'>
       audit_log: Table<AuditEntry>
     }

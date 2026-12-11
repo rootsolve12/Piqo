@@ -94,6 +94,13 @@ export function NotificationsDrawer() {
               </ul>
             )}
           </div>
+          <div className="border-t border-border p-3">
+            <Button asChild variant="secondary" className="w-full">
+              <Link to="/inbox" onClick={() => setOpen(false)}>
+                Open Inbox
+              </Link>
+            </Button>
+          </div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

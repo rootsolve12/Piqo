@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { usePageCrumb } from '@/layouts/crumbs'
 
 /** Shared page template part 1 and 2: header (title, badges, actions) then a stats bar. */
 export function PageHeader({
@@ -15,6 +16,7 @@ export function PageHeader({
   badges?: ReactNode
   actions?: ReactNode
 }) {
+  usePageCrumb(title)
   return (
     <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
       <div className="flex min-w-0 flex-col gap-1.5">
