@@ -33,6 +33,7 @@ import app.orin.data.CirclePostRow
 import app.orin.data.OpportunityRow
 import app.orin.data.MessageRow
 import app.orin.data.OrinApi
+import app.orin.data.ReplyRow
 import app.orin.data.TicketRow
 import kotlinx.coroutines.launch
 
@@ -94,8 +95,9 @@ private fun CircleDetail(api: OrinApi, circle: CircleRow, joined: Boolean, onBac
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
     var version by remember { mutableIntStateOf(0) }
+    var voted by remember { mutableStateOf<Set<String>>(emptySet()) }
     val scope = rememberCoroutineScope()
-    LaunchedEffect(version) { try { posts = api.circlePosts(circle.id) } catch (e: Exception) { error = err(e) } }
+    LaunchedEffect(version) { try { posts = api.circlePosts(circle.id); voted = api.myVotes() } catch (e: Exception) { error = err(e) } }
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         item {
             TextButton(onClick = onBack) { Text("← All circles") }
@@ -122,10 +124,52 @@ private fun CircleDetail(api: OrinApi, circle: CircleRow, joined: Boolean, onBac
         if (list == null) item { Text("Loading…") }
         else if (list.isEmpty()) item { Text("No posts yet.") }
         else items(list, key = { it.id }) { p ->
-            Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(14.dp)) {
-                    Text("${nice(p.kind)} · ${p.title}", style = MaterialTheme.typography.titleSmall)
-                    Text(p.body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+            PostCard(api, p, joined, p.id in voted, onChanged = { version++ }, onError = { error = it })
+        }
+    }
+}
+
+/** One post with its upvote toggle and an expandable reply thread. Members can vote and reply; everyone can read. */
+@Composable
+private fun PostCard(api: OrinApi, post: CirclePostRow, joined: Boolean, voted: Boolean, onChanged: () -> Unit, onError: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    var replies by remember { mutableStateOf<List<ReplyRow>?>(null) }
+    var draft by remember { mutableStateOf("") }
+    var reload by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(open, reload) {
+        if (open) try { replies = api.replies(post.id) } catch (e: Exception) { onError(err(e)) }
+    }
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp)) {
+            Text("${nice(post.kind)} · ${post.title}", style = MaterialTheme.typography.titleSmall)
+            Text(post.body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp))
+            Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    enabled = joined,
+                    onClick = { scope.launch { try { api.setVote(post.id, !voted); onChanged() } catch (e: Exception) { onError(err(e)) } } },
+                ) { Text(if (voted) "▲ ${post.voteCount} · Upvoted" else "△ ${post.voteCount}") }
+                TextButton(onClick = { open = !open }) { Text(if (open) "Hide replies" else "Replies (${post.replyCount})") }
+            }
+            if (open) {
+                val list = replies
+                if (list == null) Text("Loading…", style = MaterialTheme.typography.bodySmall)
+                else if (list.isEmpty()) Text("No replies yet.", style = MaterialTheme.typography.bodySmall)
+                else list.forEach { r ->
+                    Column(Modifier.padding(top = 8.dp)) {
+                        Text(r.profiles?.fullName?.ifBlank { null } ?: "Member", style = MaterialTheme.typography.labelMedium)
+                        Text(r.body, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                if (joined) {
+                    OutlinedTextField(value = draft, onValueChange = { draft = it }, label = { Text("Write a reply") }, minLines = 2, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+                    OutlinedButton(
+                        enabled = draft.isNotBlank(),
+                        onClick = { scope.launch { try { api.addReply(post.id, draft); draft = ""; reload++; onChanged() } catch (e: Exception) { onError(err(e)) } } },
+                        modifier = Modifier.padding(top = 8.dp),
+                    ) { Text("Reply") }
+                } else {
+                    Text("Join the circle to reply.", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 8.dp))
                 }
             }
         }

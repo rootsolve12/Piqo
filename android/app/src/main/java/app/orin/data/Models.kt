@@ -208,7 +208,36 @@ data class CircleRow(val id: String, val name: String, val description: String? 
 data class CircleMemberRow(@SerialName("circle_id") val circleId: String)
 
 @Serializable
-data class CirclePostRow(val id: String, val kind: String, val title: String, val body: String, @SerialName("created_at") val createdAt: String)
+data class CirclePostRow(
+    val id: String,
+    val kind: String,
+    val title: String,
+    val body: String,
+    @SerialName("created_at") val createdAt: String,
+    @SerialName("circle_votes") val votes: List<CountRow> = emptyList(),
+    @SerialName("circle_replies") val replies: List<CountRow> = emptyList(),
+) {
+    val voteCount: Int get() = votes.firstOrNull()?.count ?: 0
+    val replyCount: Int get() = replies.firstOrNull()?.count ?: 0
+}
+
+@Serializable
+data class CountRow(val count: Int = 0)
+
+@Serializable
+data class VoteRow(@SerialName("post_id") val postId: String)
+
+@Serializable
+data class NewVoteBody(@SerialName("post_id") val postId: String)
+
+@Serializable
+data class ReplyRow(val id: String, val body: String, @SerialName("created_at") val createdAt: String, val profiles: ReplyAuthor? = null)
+
+@Serializable
+data class ReplyAuthor(@SerialName("full_name") val fullName: String = "")
+
+@Serializable
+data class NewReplyBody(@SerialName("post_id") val postId: String, val body: String)
 
 @Serializable
 data class JoinCircleBody(@SerialName("circle_id") val circleId: String)
