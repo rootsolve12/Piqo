@@ -38,10 +38,11 @@ class OrinApi(context: Context) {
         }.apply()
     }
 
-    private fun request(url: String, body: String? = null, auth: Boolean = true, patch: Boolean = false): Request {
+    private fun request(url: String, body: String? = null, auth: Boolean = true, patch: Boolean = false, returning: Boolean = false): Request {
         val b = Request.Builder().url(url).header("apikey", BuildConfig.SUPABASE_KEY)
         val token = if (auth) session?.accessToken else null
         b.header("Authorization", "Bearer ${token ?: BuildConfig.SUPABASE_KEY}")
+        if (returning) b.header("Prefer", "return=representation")
         if (body != null && patch) b.patch(body.toRequestBody(jsonType)) else if (body != null) b.post(body.toRequestBody(jsonType)) else b.get()
         return b.build()
     }
@@ -302,5 +303,28 @@ class OrinApi(context: Context) {
 
     suspend fun apply(opportunityId: String) {
         call { request(rest("applications"), json.encodeToString(ApplyBody.serializer(), ApplyBody(opportunityId))) }
+    }
+
+    suspend fun tickets(): List<TicketRow> {
+        val uid = userId ?: return emptyList()
+        val text = call { request(rest("support_tickets", "select" to "id,subject,status,category", "user_id" to "eq.$uid", "order" to "updated_at.desc")) }
+        return json.decodeFromString(ListSerializer(TicketRow.serializer()), text)
+    }
+
+    suspend fun ticketMessages(ticketId: String): List<MessageRow> {
+        val text = call { request(rest("support_messages", "select" to "id,body,is_staff,created_at", "ticket_id" to "eq.$ticketId", "order" to "created_at.asc")) }
+        return json.decodeFromString(ListSerializer(MessageRow.serializer()), text)
+    }
+
+    suspend fun createTicket(subject: String, category: String, body: String) {
+        val text = call {
+            request(rest("support_tickets"), json.encodeToString(NewTicketBody.serializer(), NewTicketBody(subject.trim(), category)), returning = true)
+        }
+        val id = json.decodeFromString(ListSerializer(IdOnly.serializer()), text).first().id
+        replyTicket(id, body)
+    }
+
+    suspend fun replyTicket(ticketId: String, body: String) {
+        call { request(rest("support_messages"), json.encodeToString(NewMessageBody.serializer(), NewMessageBody(ticketId, body.trim()))) }
     }
 }

@@ -232,3 +232,18 @@ data class ApplicationRow(@SerialName("opportunity_id") val opportunityId: Strin
 
 @Serializable
 data class ApplyBody(@SerialName("opportunity_id") val opportunityId: String)
+
+@Serializable
+data class TicketRow(val id: String, val subject: String, val status: String, val category: String)
+
+@Serializable
+data class MessageRow(val id: String, val body: String, @SerialName("is_staff") val isStaff: Boolean, @SerialName("created_at") val createdAt: String)
+
+@Serializable
+data class NewTicketBody(val subject: String, val category: String)
+
+@Serializable
+data class NewMessageBody(@SerialName("ticket_id") val ticketId: String, val body: String)
+
+@Serializable
+data class IdOnly(val id: String)

@@ -31,7 +31,9 @@ import app.orin.data.ApiException
 import app.orin.data.CircleRow
 import app.orin.data.CirclePostRow
 import app.orin.data.OpportunityRow
+import app.orin.data.MessageRow
 import app.orin.data.OrinApi
+import app.orin.data.TicketRow
 import kotlinx.coroutines.launch
 
 private fun err(e: Throwable) = (e as? ApiException)?.message ?: "Something went wrong. Try again."
@@ -43,8 +45,13 @@ fun CommunityTab(api: OrinApi) {
     Row(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(selected = section == 0, onClick = { section = 0 }, label = { Text("Circles") })
         FilterChip(selected = section == 1, onClick = { section = 1 }, label = { Text("Careers") })
+        FilterChip(selected = section == 2, onClick = { section = 2 }, label = { Text("Help") })
     }
-    if (section == 0) CirclesSection(api) else CareersSection(api)
+    when (section) {
+        0 -> CirclesSection(api)
+        1 -> CareersSection(api)
+        else -> HelpSection(api)
+    }
 }
 
 @Composable
@@ -154,6 +161,89 @@ private fun CareersSection(api: OrinApi) {
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun HelpSection(api: OrinApi) {
+    var tickets by remember { mutableStateOf<List<TicketRow>?>(null) }
+    var open by remember { mutableStateOf<TicketRow?>(null) }
+    var composing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var version by remember { mutableIntStateOf(0) }
+    LaunchedEffect(version) { try { tickets = api.tickets() } catch (e: Exception) { error = err(e) } }
+
+    val current = open
+    if (current != null) { TicketThread(api, current) { open = null; version++ }; return }
+    if (composing) { NewTicket(api, onDone = { composing = false; version++ }, onCancel = { composing = false }); return }
+    val list = tickets
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        item { Button(onClick = { composing = true }) { Text("Contact support") } }
+        error?.let { e -> item { Text(e, color = MaterialTheme.colorScheme.error) } }
+        if (list == null) item { Text("Loading…") }
+        else if (list.isEmpty()) item { Text("No tickets yet.") }
+        else items(list, key = { it.id }) { t ->
+            Card(Modifier.fillMaxWidth().clickable { open = t }) {
+                Column(Modifier.padding(14.dp)) {
+                    Text(t.subject, style = MaterialTheme.typography.titleSmall)
+                    Text("${nice(t.category)} · ${nice(t.status)}", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun NewTicket(api: OrinApi, onDone: () -> Unit, onCancel: () -> Unit) {
+    var subject by remember { mutableStateOf("") }
+    var body by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    Column(Modifier.padding(16.dp)) {
+        TextButton(onClick = onCancel) { Text("← Back") }
+        OutlinedTextField(value = subject, onValueChange = { subject = it }, label = { Text("Subject") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = body, onValueChange = { body = it }, label = { Text("How can we help?") }, minLines = 4, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
+        Button(
+            enabled = !busy && subject.isNotBlank() && body.isNotBlank(),
+            onClick = { busy = true; error = null; scope.launch { try { api.createTicket(subject, "other", body); onDone() } catch (e: Exception) { error = err(e) }; busy = false } },
+            modifier = Modifier.padding(top = 12.dp),
+        ) { Text(if (busy) "Sending…" else "Send") }
+    }
+}
+
+@Composable
+private fun TicketThread(api: OrinApi, ticket: TicketRow, onBack: () -> Unit) {
+    var messages by remember { mutableStateOf<List<MessageRow>?>(null) }
+    var reply by remember { mutableStateOf("") }
+    var error by remember { mutableStateOf<String?>(null) }
+    var version by remember { mutableIntStateOf(0) }
+    val scope = rememberCoroutineScope()
+    LaunchedEffect(version) { try { messages = api.ticketMessages(ticket.id) } catch (e: Exception) { error = err(e) } }
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            TextButton(onClick = onBack) { Text("← Tickets") }
+            Text(ticket.subject, style = MaterialTheme.typography.titleMedium)
+            Text(nice(ticket.status), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        }
+        error?.let { e -> item { Text(e, color = MaterialTheme.colorScheme.error) } }
+        items(messages.orEmpty(), key = { it.id }) { m ->
+            Card(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(12.dp)) {
+                    Text(if (m.isStaff) "Orin support" else "You", style = MaterialTheme.typography.labelMedium)
+                    Text(m.body, style = MaterialTheme.typography.bodyMedium)
+                }
+            }
+        }
+        item {
+            OutlinedTextField(value = reply, onValueChange = { reply = it }, label = { Text("Reply") }, minLines = 2, modifier = Modifier.fillMaxWidth())
+            OutlinedButton(
+                enabled = reply.isNotBlank(),
+                onClick = { scope.launch { try { api.replyTicket(ticket.id, reply); reply = ""; version++ } catch (e: Exception) { error = err(e) } } },
+                modifier = Modifier.padding(top = 8.dp),
+            ) { Text("Send reply") }
         }
     }
 }
