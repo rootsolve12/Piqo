@@ -281,6 +281,8 @@ export type Database = {
       event_judges: Table<EventJudge, 'event_id' | 'user_id'>
       judge_conflicts: Table<JudgeConflict, 'submission_id' | 'reason'>
       score_drafts: Table<ScoreDraft, 'submission_id'>
+      support_tickets: Table<SupportTicket, 'subject'>
+      support_messages: Table<SupportMessage, 'ticket_id' | 'body'>
       circles: Table<Circle, 'name'>
       circle_members: Table<CircleMember, 'circle_id'>
       circle_posts: Table<CirclePost, 'circle_id' | 'title' | 'body'>
@@ -313,6 +315,10 @@ export type Database = {
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
       my_feedback: Fn<{ p_registration: string }, RoundFeedback[]>
+      college_students: Fn<Record<string, never>, CollegeStudent[]>
+      admin_users: Fn<{ p_search?: string | null; p_limit?: number }, AdminUser[]>
+      set_user_role: Fn<{ p_user: string; p_role: AppRole; p_reason: string }, undefined>
+      admin_platform_stats: Fn<Record<string, never>, PlatformStats>
       invite_judge: Fn<{ p_event: string; p_email: string }, undefined>
       respond_judge_invite: Fn<{ p_event: string; p_accept: boolean }, undefined>
       judge_queue: Fn<{ p_event: string }, JudgeQueueRow[]>
@@ -595,3 +601,20 @@ export type EventJudge = { event_id: string; user_id: string; status: JudgeStatu
 export type JudgeConflict = { submission_id: string; judge_id: string; reason: string; created_at: string }
 export type ScoreDraft = { submission_id: string; judge_id: string; criteria: Record<string, number>; comment: string | null; updated_at: string }
 export type JudgeQueueRow = { submission_id: string; round_id: string; round_name: string; label: string; submitted_at: string; status: 'todo' | 'draft' | 'done' | 'conflict'; my_total: number | null }
+
+export type CollegeStudent = { id: string; full_name: string; headline: string | null; skills: string[]; joined_events: number; attended_events: number; certificates: number; last_activity: string | null }
+export type AdminUser = { id: string; full_name: string; email: string; role: AppRole; college: string | null; created_at: string }
+export type TicketCategory = 'account' | 'event' | 'certificate' | 'bug' | 'other'
+export type TicketStatus = 'open' | 'waiting' | 'resolved'
+export type SupportTicket = { id: string; user_id: string; category: TicketCategory; subject: string; status: TicketStatus; created_at: string; updated_at: string }
+export type SupportMessage = { id: string; ticket_id: string; author_id: string; body: string; is_staff: boolean; created_at: string }
+export type PlatformStats = {
+  users_by_role: Partial<Record<AppRole, number>>
+  colleges_by_status: Record<string, number>
+  events_by_status: Record<string, number>
+  registrations: number
+  registrations_30d: number
+  certificates: number
+  open_tickets: number
+  open_flags: number
+}

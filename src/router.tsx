@@ -50,6 +50,11 @@ import { Results } from '@/pages/student/Results'
 import { EvaluatorDashboard } from '@/pages/evaluate/EvaluatorDashboard'
 import { ReviewQueue } from '@/pages/evaluate/ReviewQueue'
 import { ReviewSubmission } from '@/pages/evaluate/ReviewSubmission'
+import { SupportDesk } from '@/pages/support/SupportDesk'
+import { CollegeStudents } from '@/pages/college/CollegeStudents'
+import { CollegeSettings } from '@/pages/college/CollegeSettings'
+import { Users } from '@/pages/admin/Users'
+import { PlatformAnalytics } from '@/pages/admin/PlatformAnalytics'
 import { CareerBridge } from '@/pages/student/growth/CareerBridge'
 import { SkillPassport } from '@/pages/student/growth/SkillPassport'
 import { Quiz } from '@/pages/student/quiz/Quiz'
@@ -108,6 +113,7 @@ export const router = createBrowserRouter([
           { path: '/evaluate', element: <EvaluatorDashboard /> },
           { path: '/evaluate/:eventId', element: <ReviewQueue /> },
           { path: '/evaluate/:eventId/:submissionId', element: <ReviewSubmission /> },
+          { path: '/support', element: <SupportDesk /> },
           { path: '/skills', element: <SkillPassport /> },
           { path: '/careers', element: <CareerBridge /> },
           { path: '/live', element: <LiveArenaIndex /> },
@@ -176,6 +182,9 @@ export const router = createBrowserRouter([
           { path: '/college/requests', element: <OrganizerRequests /> },
           { path: '/college/organizers', element: <CollegeOrganizers /> },
           { path: '/college/events', element: <CollegeEvents /> },
+          { path: '/college/students', element: <CollegeStudents /> },
+          { path: '/college/settings', element: <CollegeSettings /> },
+          { path: '/college/support', element: <SupportDesk /> },
         ],
       },
     ],
@@ -191,6 +200,9 @@ export const router = createBrowserRouter([
           { path: '/admin/colleges', element: <Colleges /> },
           { path: '/admin/moderation', element: <Moderation /> },
           { path: '/admin/audit-log', element: <AuditLog /> },
+          { path: '/admin/users', element: <Users /> },
+          { path: '/admin/analytics', element: <PlatformAnalytics /> },
+          { path: '/admin/support', element: <SupportDesk staff /> },
         ],
       },
     ],

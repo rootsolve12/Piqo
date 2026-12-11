@@ -19,6 +19,10 @@ import {
   Sun,
   FolderKanban,
   MessagesSquare,
+  BarChart3,
+  LifeBuoy,
+  Settings,
+  GraduationCap,
   Briefcase,
   BadgeCheck,
   ClipboardCheck,
@@ -53,6 +57,7 @@ const myWorkNav: NavSection = {
 function communityNav(unread: number): NavSection {
   return { title: 'Community', items: [
       { to: '/circles', label: 'Campus Circles', icon: MessagesSquare },
+      { to: '/support', label: 'Help & support', icon: LifeBuoy },
       { to: '/inbox', label: 'Inbox', icon: Inbox, count: unread },
     ] }
 }
@@ -163,8 +168,11 @@ export function CollegeAdminShell() {
             { to: '/college/events', label: 'Approvals', icon: Stamp },
             { to: '/college/requests', label: 'Organizer requests', icon: ClipboardCheck },
             { to: '/college/organizers', label: 'Organizers', icon: Users },
+            { to: '/college/students', label: 'Students', icon: GraduationCap },
+            { to: '/verify', label: 'Verify a credential', icon: BadgeCheck },
           ],
         },
+        { title: 'Institution', items: [{ to: '/college/settings', label: 'Profile & settings', icon: Settings }, { to: '/college/support', label: 'Help & support', icon: LifeBuoy }] },
         { title: 'Organize', items: [{ to: '/organizer', label: 'Host an event', icon: CalendarRange }] },
       ]}
     />
@@ -196,6 +204,14 @@ export function SuperAdminShell() {
             { to: '/admin/colleges', label: 'Colleges', icon: School },
             { to: '/admin/moderation', label: 'Event Moderation', icon: Flag },
             { to: '/admin/audit-log', label: 'Audit Logs', icon: ScrollText },
+            { to: '/admin/users', label: 'Users & roles', icon: Users },
+          ],
+        },
+        {
+          title: 'Platform',
+          items: [
+            { to: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
+            { to: '/admin/support', label: 'Support', icon: LifeBuoy },
           ],
         },
       ]}

@@ -1,6 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import type { CollegeStatus } from '@/lib/database.types'
+import type { AppRole, CollegeStatus } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
 // Every query here relies on row-level security: only a super admin gets all rows back.
@@ -157,5 +157,42 @@ export function useReportEvent() {
     },
     onSuccess: () => toast.success('Thanks. The Orin team will review this event.'),
     onError: (e) => toast.error(e.message),
+  })
+}
+
+export function useAdminUsers(search: string) {
+  return useQuery({
+    queryKey: ['admin', 'users', search],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('admin_users', { p_search: search.trim() || null, p_limit: 100 })
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export function useSetUserRole() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: { user: string; role: AppRole; reason: string }) => {
+      const { error } = await supabase.rpc('set_user_role', { p_user: v.user, p_role: v.role, p_reason: v.reason })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      toast.success('Role updated and logged')
+      void qc.invalidateQueries({ queryKey: ['admin'] })
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+}
+
+export function usePlatformStats() {
+  return useQuery({
+    queryKey: ['admin', 'stats'],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('admin_platform_stats')
+      if (error) throw error
+      return data
+    },
   })
 }

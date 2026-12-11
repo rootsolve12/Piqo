@@ -153,3 +153,32 @@ export function usePeople(ids: string[] | undefined) {
     },
   })
 }
+
+export function useCollegeStudents() {
+  const collegeId = useCollegeId()
+  return useQuery({
+    queryKey: ['college', 'students', collegeId],
+    enabled: Boolean(collegeId),
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc('college_students')
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export function useUpdateCollege() {
+  const collegeId = useCollegeId()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: { name: string; city: string; logo_url: string }) => {
+      const { error } = await supabase.from('colleges').update({ name: v.name.trim(), city: v.city.trim() || null, logo_url: v.logo_url.trim() || null }).eq('id', collegeId!)
+      if (error) throw error
+    },
+    onSuccess: () => {
+      toast.success('Institution profile saved')
+      void qc.invalidateQueries({ queryKey: ['college', collegeId] })
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+}

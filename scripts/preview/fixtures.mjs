@@ -175,3 +175,17 @@ RPC.judge_queue = [
   { submission_id: 's3', round_id: 'ro2', round_name: 'Prototype review', label: 'Entry 90DE', submitted_at: iso(-0.3), status: 'conflict', my_total: null },
 ]
 TABLES.submissions = [{ id: 's1', round_id: 'ro2', registration_id: 'rx', content: 'Offline-first flood sensor network with a rolling-median alert.', links: [{ url: 'https://github.com/example/floodline', label: 'Repository' }], files: [{ name: 'architecture.pdf', path: 'p/architecture.pdf' }], submitted_at: iso(-0.5), updated_at: iso(-0.5) }]
+RPC.college_students = [
+  { id: 'p2', full_name: 'Aarav Shah', headline: 'Backend and data', skills: ['Python'], joined_events: 3, attended_events: 2, certificates: 2, last_activity: iso(-2) },
+  { id: 'p3', full_name: 'Kabir Menon', headline: null, skills: ['IoT', 'C++'], joined_events: 0, attended_events: 0, certificates: 0, last_activity: null },
+]
+RPC.admin_users = [
+  { id: 'p2', full_name: 'Aarav Shah', email: 'aarav@northfield.edu', role: 'organizer', college: 'Northfield Institute', created_at: iso(-60) },
+  { id: 'p3', full_name: 'Kabir Menon', email: 'kabir@northfield.edu', role: 'student', college: 'Northfield Institute', created_at: iso(-30) },
+]
+RPC.admin_platform_stats = { users_by_role: { student: 120, organizer: 9, college_admin: 3, super_admin: 1 }, colleges_by_status: { active: 4, pending: 1 }, events_by_status: { published: 6, in_progress: 2, completed: 11 }, registrations: 980, registrations_30d: 240, certificates: 610, open_tickets: 3, open_flags: 1 }
+TABLES.support_tickets = [{ id: 'tk1', user_id: USER, category: 'certificate', subject: 'Certificate missing for Data Dash', status: 'waiting', created_at: iso(-2), updated_at: iso(-1) }]
+TABLES.support_messages = [
+  { id: 'sm1', ticket_id: 'tk1', author_id: USER, body: 'I attended but see no certificate.', is_staff: false, created_at: iso(-2) },
+  { id: 'sm2', ticket_id: 'tk1', author_id: 'p2', body: 'We have asked the organizer to reissue it.', is_staff: true, created_at: iso(-1) },
+]
