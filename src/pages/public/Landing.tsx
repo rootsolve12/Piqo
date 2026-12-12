@@ -29,7 +29,7 @@ function Mark() {
 function CreateAccount({ size = 'lg' }: { size?: 'lg' | 'md' | 'sm' }) {
   return (
     <Link to="/sign-up" className={`btn btn-primary button-${size}`}>
-      Create your account <ArrowRight weight="bold" aria-hidden />
+      Create your account <ArrowRight weight="bold" aria-hidden className="m-arrow" />
     </Link>
   )
 }

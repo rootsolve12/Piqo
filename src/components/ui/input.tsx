@@ -23,7 +23,7 @@ export function Label({ className, ...props }: ComponentProps<'label'>) {
 export function FieldError({ message }: { message?: string }) {
   if (!message) return null
   return (
-    <p role="alert" className="text-xs text-danger">
+    <p role="alert" className="m-shake text-xs text-danger">
       {message}
     </p>
   )

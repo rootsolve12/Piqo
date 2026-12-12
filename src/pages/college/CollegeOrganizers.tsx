@@ -1,3 +1,4 @@
+import { ClearableSearch } from '@/components/motion/ClearableSearch'
 import { UserMinus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -5,7 +6,6 @@ import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { ResponsiveTable } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCollegeEvents, useCollegeOrganizers, useRevokeOrganizer } from '@/features/college/api'
 import { ReasonDialog } from '@/features/college/ReasonDialog'
@@ -28,14 +28,9 @@ export function CollegeOrganizers() {
   return (
     <>
       <PageHeader title="Organizers" description="Everyone allowed to host events under your college." />
-      <Input
-        type="search"
-        placeholder="Search by name"
-        aria-label="Search organizers"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        className="max-w-sm"
-      />
+      <div className="max-w-sm">
+        <ClearableSearch placeholder="Search by name" aria-label="Search organizers" value={query} onValueChange={setQuery} />
+      </div>
       <ResponsiveTable
         caption="Organizers"
         rows={rows}

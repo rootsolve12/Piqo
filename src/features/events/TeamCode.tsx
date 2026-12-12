@@ -1,5 +1,7 @@
-import { Copy } from 'lucide-react'
+import { Check, Copy } from 'lucide-react'
+import { useState } from 'react'
 import { toast } from 'sonner'
+import { IconSwap } from '@/components/motion/IconSwap'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useTeam } from './api'
@@ -7,6 +9,7 @@ import { useTeam } from './api'
 /** Team name, members, and the join code to share. */
 export function TeamCode({ teamId }: { teamId: string }) {
   const team = useTeam(teamId)
+  const [copied, setCopied] = useState(false)
   if (!team.data) return <Skeleton className="h-16 w-full" />
   const { team: t, members } = team.data
   return (
@@ -21,9 +24,11 @@ export function TeamCode({ teamId }: { teamId: string }) {
           onClick={() => {
             void navigator.clipboard.writeText(t.join_code)
             toast.success('Team code copied')
+            setCopied(true)
+            window.setTimeout(() => setCopied(false), 1600)
           }}
         >
-          <Copy /> Copy code
+          <IconSwap on={copied} from={<Copy />} to={<Check />} /> Copy code
         </Button>
       </div>
     </div>

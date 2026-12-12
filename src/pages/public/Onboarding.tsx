@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { useAuth } from '@/auth/useAuth'
 import { Button } from '@/components/ui/button'
 import { FieldError, Input, Label, Select } from '@/components/ui/input'
+import { ClearableSearch } from '@/components/motion/ClearableSearch'
 import { filterColleges } from '@/features/colleges/search'
 import { DetailsFields } from '@/features/profile/DetailsFields'
 import { EMPTY_DETAILS, hasAnyDetail, validateDetails, type DetailsForm } from '@/features/profile/details'
@@ -111,13 +112,12 @@ export function Onboarding() {
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="collegeId">College</Label>
-          <Input
-            type="search"
+          <ClearableSearch
             aria-label="Search colleges"
             placeholder="Type to search, for example Saveetha, SRM or IIT Madras"
             autoComplete="off"
             value={collegeQuery}
-            onChange={(e) => setCollegeQuery(e.target.value)}
+            onValueChange={setCollegeQuery}
           />
           <Select
             id="collegeId"

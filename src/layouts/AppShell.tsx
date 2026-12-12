@@ -180,7 +180,9 @@ export function AppShell({
           <PageIconContext.Provider value={current?.icon}>
             <CrumbContext.Provider value={setPageTitle}>
             <OfflineBanner />
-            <Outlet />
+            <div key={pathname.split('/')[1] ?? ''} className="m-reveal flex flex-col gap-6">
+              <Outlet />
+            </div>
             </CrumbContext.Provider>
           </PageIconContext.Provider>
         </div>

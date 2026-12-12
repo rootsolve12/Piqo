@@ -1,3 +1,4 @@
+import { confetti } from '@/components/motion/confetti'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { toast } from 'sonner'
@@ -293,6 +294,7 @@ export function useRegister(eventId: string) {
     },
     onSuccess: (reg) => {
       toast.success(reg.status === 'waitlisted' ? 'You’re on the waitlist' : 'You’re registered! Watch for approval.')
+      if (reg.status !== 'waitlisted') confetti()
       void queryClient.invalidateQueries({ queryKey: ['my-registration'] })
       void queryClient.invalidateQueries({ queryKey: ['my-registrations'] })
       void queryClient.invalidateQueries({ queryKey: ['events', 'counts'] })

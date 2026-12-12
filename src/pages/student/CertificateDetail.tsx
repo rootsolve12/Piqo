@@ -1,5 +1,7 @@
 import { BriefcaseBusiness, Download, Link2, Printer, SearchX } from 'lucide-react'
+import { useEffect } from 'react'
 import { Link, useParams } from 'react-router'
+import { confetti } from '@/components/motion/confetti'
 import { toast } from 'sonner'
 import { EmptyState } from '@/components/EmptyState'
 import { Button } from '@/components/ui/button'
@@ -32,6 +34,14 @@ export function CertificateDetail() {
   const mine = useMyCertificates()
   const c = cert.data
   usePageCrumb(c ? `${c.event_title} · ${c.title}` : 'Certificate')
+  const code2 = c?.verification_code
+  const kind = c?.kind
+  useEffect(() => {
+    // A winner or merit certificate earns one burst per browser session.
+    if (!code2 || (kind !== 'winner' && kind !== 'merit') || sessionStorage.getItem(`confetti:${code2}`)) return
+    sessionStorage.setItem(`confetti:${code2}`, '1')
+    confetti()
+  }, [code2, kind])
 
   if (cert.isPending) return <Skeleton className="h-[560px] w-full" />
   if (!c)
