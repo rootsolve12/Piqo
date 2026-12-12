@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useId } from 'react'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/useAuth'
 import type { TaskPriority, TaskStatus, TeamTask } from '@/lib/database.types'
@@ -40,10 +40,12 @@ export function useMyTeams() {
 function useTeamRealtime(teamId: string | undefined, table: 'team_messages' | 'team_tasks', key: unknown[]) {
   const queryClient = useQueryClient()
   const keyString = JSON.stringify(key)
+  // Several components can watch the same team at once and a topic cannot take new callbacks after it subscribes, so each hook gets its own channel.
+  const instance = useId()
   useEffect(() => {
     if (!teamId) return
     const channel = supabase
-      .channel(`${table}:${teamId}`)
+      .channel(`${table}:${teamId}:${instance}`)
       .on('postgres_changes', { event: '*', schema: 'public', table, filter: `team_id=eq.${teamId}` }, () =>
         void queryClient.invalidateQueries({ queryKey: JSON.parse(keyString) }),
       )
@@ -51,7 +53,7 @@ function useTeamRealtime(teamId: string | undefined, table: 'team_messages' | 't
     return () => {
       void supabase.removeChannel(channel)
     }
-  }, [teamId, table, keyString, queryClient])
+  }, [teamId, table, keyString, queryClient, instance])
 }
 
 // Channels and chat -------------------------------------------------------------
