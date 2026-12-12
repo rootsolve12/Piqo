@@ -1,6 +1,7 @@
-import { CheckCircle2, Circle, ExternalLink, Pencil, Settings, UserRound } from 'lucide-react'
+import { CheckCircle2, Circle, ExternalLink, Palette, Pencil, Settings, UserRound } from 'lucide-react'
 import { toast } from 'sonner'
-import { Link } from 'react-router'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
@@ -10,6 +11,8 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useDepartments, useMyDetails, usePublicPortfolio } from '@/features/profile/api'
 import { PortfolioView } from '@/features/profile/PortfolioView'
 import { yearLabel } from '@/features/profile/years'
+import { useSkillPassport } from '@/features/skills/api'
+import { SkillPassportPanel } from '@/features/skills/SkillPassportPanel'
 
 /** The signed-in member's own profile: how others see them, plus what to fill in next. */
 export function MyProfile() {
@@ -18,6 +21,12 @@ export function MyProfile() {
   const portfolio = usePublicPortfolio(me)
   const departments = useDepartments(profile?.college_id)
   const details = useMyDetails().data
+  const passport = useSkillPassport()
+  const { hash } = useLocation()
+  const ready = !portfolio.isPending
+  useEffect(() => {
+    if (ready && hash === '#skills') document.getElementById('skills')?.scrollIntoView()
+  }, [ready, hash])
 
   if (portfolio.isPending || !me || !profile) return <Skeleton className="h-96 w-full" />
   const p = portfolio.data
@@ -25,13 +34,14 @@ export function MyProfile() {
 
   const department = departments.data?.find((d) => d.id === profile.department_id)?.name
   const checklist = [
-    { label: 'Add a profile photo', done: Boolean(profile.avatar_url), to: '/settings/account' },
-    { label: 'Write a headline', done: Boolean(profile.headline?.trim()), to: '/settings/account' },
-    { label: 'Tell people about yourself', done: Boolean(profile.bio?.trim()), to: '/settings/account' },
-    { label: 'List your skills', done: profile.skills.length > 0, to: '/settings/account' },
-    { label: 'Pick your department', done: Boolean(profile.department_id), to: '/settings/account' },
-    { label: 'Add your year of study', done: Boolean(profile.year_of_study), to: '/settings/account' },
+    { label: 'Add a profile photo', done: Boolean(profile.avatar_url), to: '/profile/edit' },
+    { label: 'Write a headline', done: Boolean(profile.headline?.trim()), to: '/profile/edit' },
+    { label: 'Tell people about yourself', done: Boolean(profile.bio?.trim()), to: '/profile/edit' },
+    { label: 'List your skills', done: profile.skills.length > 0, to: '/profile/edit' },
+    { label: 'Pick your department', done: Boolean(profile.department_id), to: '/profile/edit' },
+    { label: 'Add your year of study', done: Boolean(profile.year_of_study), to: '/profile/edit' },
   ]
+  const verified = new Set((passport.data?.skills ?? []).filter((x) => x.evidence.length > 0).map((x) => x.skill.toLowerCase()))
   const doneCount = checklist.filter((c) => c.done).length
   const link = `${window.location.origin}/p/${me}`
 
@@ -53,12 +63,17 @@ export function MyProfile() {
               <ExternalLink /> Copy link
             </Button>
             <Button asChild variant="secondary">
+              <Link to="/portfolio/edit">
+                <Palette /> Customize portfolio
+              </Link>
+            </Button>
+            <Button asChild variant="secondary">
               <Link to="/settings/account">
                 <Settings /> Account settings
               </Link>
             </Button>
             <Button asChild>
-              <Link to="/portfolio/edit">
+              <Link to="/profile/edit">
                 <Pencil /> Edit profile
               </Link>
             </Button>
@@ -67,7 +82,10 @@ export function MyProfile() {
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="grid gap-6">
-          <PortfolioView data={p} />
+          <PortfolioView data={p} verified={verified} />
+          <Card id="skills" className="scroll-mt-20 p-5">
+            <SkillPassportPanel />
+          </Card>
           <Card>
             <CardHeader>
               <CardTitle>Your details</CardTitle>

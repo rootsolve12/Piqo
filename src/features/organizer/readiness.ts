@@ -12,7 +12,7 @@ export function readinessChecks(e: OrinEvent, rounds: Round[], quizQuestionCount
     { id: 'window', label: 'Registration window', ok: Boolean(e.registration_closes_at), hint: 'Set when registration closes.', fixTo: 'edit' },
     { id: 'venue', label: 'Venue', ok: e.mode === 'online' || Boolean(e.venue?.trim()), hint: 'In-person and hybrid events need a venue.', fixTo: 'edit' },
     { id: 'capacity', label: 'Capacity', ok: e.capacity !== null, hint: 'Without a cap everyone is approved automatically.', fixTo: 'edit' },
-    { id: 'skills', label: 'Skills it builds', ok: e.skills.length > 0, hint: 'Feeds participants’ Skill Passport.', fixTo: 'edit' },
+    { id: 'skills', label: 'Skills it builds', ok: e.skills.length > 0, hint: 'Verified on participants’ profiles.', fixTo: 'edit' },
     { id: 'rounds', label: 'At least one round', ok: rounds.length > 0, hint: 'Rounds define how people progress.', fixTo: 'edit' },
   ]
   for (const r of rounds) {

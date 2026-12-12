@@ -1,6 +1,6 @@
 import { ForgotPassword } from '@/pages/public/ForgotPassword'
 import { Contact, Cookies, Privacy, Refunds, Terms } from '@/pages/public/Legal'
-import { createBrowserRouter } from 'react-router'
+import { Navigate, createBrowserRouter } from 'react-router'
 import { LandingEntry, RedirectIfSignedIn, RequireOnboarding, RequireRole } from '@/auth/guards'
 import { BrowseShell } from '@/layouts/BrowseShell'
 import { CollegeAdminShell, OrganizerShell, StudentShell, SuperAdminShell } from '@/layouts/shells'
@@ -72,7 +72,7 @@ import { CollegeSettings } from '@/pages/college/CollegeSettings'
 import { Users } from '@/pages/admin/Users'
 import { PlatformAnalytics } from '@/pages/admin/PlatformAnalytics'
 import { CareerBridge } from '@/pages/student/growth/CareerBridge'
-import { SkillPassport } from '@/pages/student/growth/SkillPassport'
+import { ProfileEdit } from '@/pages/student/ProfileEdit'
 import { Quiz } from '@/pages/student/quiz/Quiz'
 import { LiveArena, LiveArenaIndex } from '@/pages/student/live/LiveArena'
 import { PlatformControls } from '@/pages/admin/PlatformControls'
@@ -143,7 +143,7 @@ export const router = createBrowserRouter([
           { path: '/evaluate/:eventId', element: <ReviewQueue /> },
           { path: '/evaluate/:eventId/:submissionId', element: <ReviewSubmission /> },
           { path: '/support', element: <SupportDesk /> },
-          { path: '/skills', element: <SkillPassport /> },
+          { path: '/skills', element: <Navigate to="/profile#skills" replace /> },
           { path: '/achievements', element: <Achievements /> },
           { path: '/careers', element: <FeatureGate flag="careers"><CareerBridge /></FeatureGate> },
           { path: '/live', element: <LiveArenaIndex /> },
@@ -184,6 +184,7 @@ export const router = createBrowserRouter([
           { path: '/certificates', element: <Certificates /> },
           { path: '/certificates/:code', element: <CertificateDetail /> },
           { path: '/profile', element: <MyProfile /> },
+          { path: '/profile/edit', element: <ProfileEdit /> },
           { path: '/settings/account', element: <ProfilePage /> },
           { path: '/people', element: <People /> },
           { path: '/mentors', element: <Mentors /> },
