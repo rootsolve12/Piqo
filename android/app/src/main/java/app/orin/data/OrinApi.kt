@@ -17,6 +17,8 @@ class ApiException(message: String, val code: Int = 0) : Exception(message)
 
 /** Talks to Supabase (GoTrue + PostgREST) over HTTPS. Every rule is enforced server-side by RLS. */
 class OrinApi(context: Context) {
+    companion object { const val REDIRECT = "app.orin://auth-callback" }
+
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
     private val http = OkHttpClient()
     private val prefs = context.getSharedPreferences("orin_session", Context.MODE_PRIVATE)
@@ -91,7 +93,7 @@ class OrinApi(context: Context) {
         store(json.decodeFromString(SessionTokens.serializer(), text))
     }
 
-    /** Emails a one-time sign-in code. Never creates an account: people sign up on the web first. */
+    /** Emails a one-time sign-in code to an existing account. Accounts are created through [signUp]. */
     suspend fun requestSignInCode(email: String) {
         withContext(Dispatchers.IO) {
             execute(request("$base/auth/v1/otp", json.encodeToString(OtpRequestBody.serializer(), OtpRequestBody(email.trim())), auth = false))
@@ -122,6 +124,80 @@ class OrinApi(context: Context) {
 
     suspend fun setNewPassword(password: String) {
         call { request("$base/auth/v1/user", json.encodeToString(NewPasswordBody.serializer(), NewPasswordBody(password)), put = true) }
+    }
+
+    /** Creates an account. Supabase emails a code; [verifySignupCode] finishes it. */
+    suspend fun signUp(fullName: String, email: String, password: String) {
+        val text = withContext(Dispatchers.IO) {
+            execute(request("$base/auth/v1/signup", json.encodeToString(SignUpBody.serializer(), SignUpBody(email.trim(), password, SignUpMeta(fullName.trim()))), auth = false))
+        }
+        // With email confirmation on there is no session yet. If the project auto-confirms, the reply is a session.
+        runCatching { json.decodeFromString(SessionTokens.serializer(), text) }.getOrNull()?.let { store(it) }
+    }
+
+    suspend fun verifySignupCode(email: String, code: String) {
+        val text = withContext(Dispatchers.IO) {
+            execute(request("$base/auth/v1/verify", json.encodeToString(OtpVerifyBody.serializer(), OtpVerifyBody(email.trim(), code.replace(" ", ""), "signup")), auth = false))
+        }
+        store(json.decodeFromString(SessionTokens.serializer(), text))
+    }
+
+    /**
+     * Google sign-in through Supabase in the phone's browser, using PKCE. The browser returns to
+     * app.orin://auth-callback?code=..., which MainActivity hands to [completeOAuth].
+     */
+    fun googleAuthUrl(): String {
+        val bytes = ByteArray(48).also { java.security.SecureRandom().nextBytes(it) }
+        val verifier = android.util.Base64.encodeToString(bytes, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP)
+        prefs.edit().putString("pkce_verifier", verifier).apply()
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII))
+        val challenge = android.util.Base64.encodeToString(digest, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP)
+        return "$base/auth/v1/authorize".toHttpUrl().newBuilder()
+            .addQueryParameter("provider", "google")
+            .addQueryParameter("redirect_to", REDIRECT)
+            .addQueryParameter("code_challenge", challenge)
+            .addQueryParameter("code_challenge_method", "s256")
+            .build().toString()
+    }
+
+    suspend fun completeOAuth(code: String) {
+        val verifier = prefs.getString("pkce_verifier", null) ?: throw ApiException("Google sign-in expired. Start again.")
+        val text = withContext(Dispatchers.IO) {
+            execute(request("$base/auth/v1/token?grant_type=pkce", json.encodeToString(PkceBody.serializer(), PkceBody(code, verifier)), auth = false))
+        }
+        prefs.edit().remove("pkce_verifier").apply()
+        store(json.decodeFromString(SessionTokens.serializer(), text))
+    }
+
+    /** True when the signed-in person still has to choose a name and college. */
+    suspend fun needsOnboarding(): Boolean {
+        val uid = userId ?: return false
+        val text = call { request(rest("profiles", "select" to "onboarded_at,full_name,college_id", "id" to "eq.$uid")) }
+        val row = json.decodeFromString(ListSerializer(ProfileGate.serializer()), text).firstOrNull()
+        return row != null && row.onboardedAt == null
+    }
+
+    suspend fun profileGate(): ProfileGate? {
+        val uid = userId ?: return null
+        val text = call { request(rest("profiles", "select" to "onboarded_at,full_name,college_id", "id" to "eq.$uid")) }
+        return json.decodeFromString(ListSerializer(ProfileGate.serializer()), text).firstOrNull()
+    }
+
+    suspend fun colleges(): List<CollegeRow> {
+        val text = call { request(rest("colleges", "select" to "id,name,city", "order" to "name")) }
+        return json.decodeFromString(ListSerializer(CollegeRow.serializer()), text)
+    }
+
+    suspend fun completeOnboarding(fullName: String, collegeId: String?) {
+        val uid = userId ?: throw ApiException("Sign in first.")
+        call { request("$base/rest/v1/rpc/accept_terms", "{}") }
+        call {
+            request(
+                rest("profiles", "id" to "eq.$uid"),
+                json.encodeToString(OnboardPatch.serializer(), OnboardPatch(fullName.trim(), collegeId, java.time.Instant.now().toString())),
+                patch = true,
+            )
+        }
     }
 
     fun signOut() = store(null)
