@@ -7,9 +7,9 @@ const query = () => window.matchMedia('(prefers-color-scheme: dark)')
 export function themePreference(): ThemePreference {
   try {
     const v = window.localStorage.getItem(KEY)
-    return v === 'light' || v === 'dark' ? v : 'system'
+    return v === 'dark' || v === 'system' ? v : 'light'
   } catch {
-    return 'system'
+    return 'light'
   }
 }
 
@@ -25,8 +25,7 @@ export function applyTheme(pref: ThemePreference = themePreference()) {
 
 export function setThemePreference(pref: ThemePreference) {
   try {
-    if (pref === 'system') window.localStorage.removeItem(KEY)
-    else window.localStorage.setItem(KEY, pref)
+    window.localStorage.setItem(KEY, pref)
   } catch {
     // Private mode: the choice lasts until the page is closed.
   }
