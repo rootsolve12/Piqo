@@ -1,5 +1,5 @@
 import { House as Home } from '@phosphor-icons/react'
-import { activeItem } from './nav'
+import { activeItem, sectionOpen } from './nav'
 
 describe('activeItem', () => {
   const sections = [
@@ -16,5 +16,17 @@ describe('activeItem', () => {
     expect(activeItem(sections, '/organizer/events/new')?.label).toBe('Create event')
     expect(activeItem(sections, '/organizer/events/123')).toBeUndefined()
     expect(activeItem(sections, '/explore/x')?.label).toBe('Radar')
+  })
+})
+
+describe('sectionOpen', () => {
+  const folded = { title: 'My work', collapsed: true, items: [{ to: '/teams', label: 'Teams', icon: {} as never }] }
+  it('keeps plain sections open', () => {
+    expect(sectionOpen({ items: folded.items }, '/home', false)).toBe(true)
+  })
+  it('folds a collapsed section until asked, or until the page is inside it', () => {
+    expect(sectionOpen(folded, '/home', false)).toBe(false)
+    expect(sectionOpen(folded, '/home', true)).toBe(true)
+    expect(sectionOpen(folded, '/teams/abc', false)).toBe(true)
   })
 })

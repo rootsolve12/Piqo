@@ -1,4 +1,4 @@
-import { Award, CalendarClock, CalendarDays, Clock, Compass, Eye, Inbox as InboxIcon, Radar, Route, Ticket } from 'lucide-react'
+import { Award, CalendarClock, CalendarDays, Clock, Compass, Eye, Inbox as InboxIcon, Radar, Ticket } from 'lucide-react'
 import { GooeyFab } from '@/components/motion/GooeyFab'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
@@ -329,18 +329,14 @@ export function StudentHome() {
               : `You have ${dueThisWeek} ${dueThisWeek === 1 ? 'deadline' : 'deadlines'} this week.`
         }
         actions={
-          <>
-            <Button asChild variant="secondary">
-              <Link to="/explore">
-                <Radar /> Find opportunities
-              </Link>
-            </Button>
+          // One action at a time: with nothing registered the way forward is to find an event; otherwise the Up next card below leads.
+          regs.data?.length === 0 ? (
             <Button asChild>
-              <Link to="/journey">
-                <Route /> My Journey
+              <Link to="/explore">
+                <Radar /> Find an event
               </Link>
             </Button>
-          </>
+          ) : undefined
         }
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
