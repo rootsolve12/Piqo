@@ -44,6 +44,7 @@ data class MyRegistration(
     val status: String,
     @SerialName("checked_in_at") val checkedInAt: String? = null,
     @SerialName("team_id") val teamId: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
     val events: EventRef? = null,
 )
 

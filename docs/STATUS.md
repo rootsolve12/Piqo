@@ -40,14 +40,15 @@ The work was built as a chain of 44 small pull requests, each based on the one b
 
 ## Not built
 
-- Mentor queue and the coding assessment (needs a backend design)
-- Campus network and trust centre with incidents (no design or backend yet)
-- Scheduled report exports. Saved reports exist, but nothing is sent automatically.
-- Verified achievements are not shown on the public portfolio yet
-- Maintenance mode and feature flags are enforced in the web app only. Android does not read them.
-- Google sign-in on Android (needs credentials)
+Updated 12 Dec 2026. Earlier entries that have since shipped (mentor queue, trust page, scheduled report exports, verified achievements on portfolios, feature flags and maintenance mode on Android, Google sign-in on Android) are removed.
+
+- The coding assessment (needs a backend design)
+- Paying a fee inside the Android app. Android shows the fee and the registration; payment happens on the web.
+- Razorpay is off until `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET` are set as Supabase secrets
 - Terms and Privacy text is placeholder and needs legal review
 - The six judging rubric factors are still the atlas defaults and need your confirmation
+- Android has not been run on a device or emulator; CI builds it, and the newest student screens (profile edit, change college, Home cards) exist on web only
+- The staff host (`VITE_STAFF_HOST`) stays off until the staff redirect URL is allowed in Supabase Auth
 
 ## Legal and privacy pass
 - Sign-up and first setup record consent to the Terms and Privacy policy and confirmation of age 16+. Migration 29.

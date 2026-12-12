@@ -245,7 +245,7 @@ class OrinApi(context: Context) {
             request(
                 rest(
                     "registrations",
-                    "select" to "id,event_id,status,checked_in_at,team_id,events(title,starts_at,venue)",
+                    "select" to "id,event_id,status,checked_in_at,team_id,created_at,events(title,starts_at,venue)",
                     "user_id" to "eq.$uid",
                     "status" to "neq.withdrawn",
                     "order" to "created_at.desc",
