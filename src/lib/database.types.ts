@@ -335,10 +335,15 @@ export type Database = {
       audit_log: Table<AuditEntry>
       portfolio_settings: Table<PortfolioSettings, 'user_id'>
       portfolio_views: Table<PortfolioViews, 'user_id'>
+      mentor_requests: Table<MentorRequest, 'college_id' | 'topic' | 'message'>
+      platform_incidents: Table<PlatformIncident, 'title'>
     }
     Views: Record<string, never>
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
+      mentor_claim: Fn<{ p_request: string }, undefined>
+      mentor_answer: Fn<{ p_request: string; p_answer: string }, undefined>
+      mentor_close: Fn<{ p_request: string }, undefined>
       search_people: Fn<{ p_query: string; p_limit?: number }, PersonResult[]>
       organizer_set_payment: Fn<{ p_registration: string; p_status: string; p_reference?: string | null }, Registration>
       accept_terms: Fn<Record<string, never>, undefined>
@@ -712,4 +717,32 @@ export type PlatformStats = {
   certificates: number
   open_tickets: number
   open_flags: number
+}
+
+export type MentorStatus = 'open' | 'claimed' | 'answered' | 'closed'
+export type MentorRequest = {
+  id: string
+  requester_id: string
+  college_id: string
+  event_id: string | null
+  topic: string
+  message: string
+  status: MentorStatus
+  mentor_id: string | null
+  answer: string | null
+  answered_at: string | null
+  created_at: string
+}
+export type IncidentSeverity = 'info' | 'minor' | 'major'
+export type IncidentStatus = 'investigating' | 'identified' | 'monitoring' | 'resolved'
+export type PlatformIncident = {
+  id: string
+  title: string
+  details: string | null
+  severity: IncidentSeverity
+  status: IncidentStatus
+  started_at: string
+  resolved_at: string | null
+  created_by: string | null
+  created_at: string
 }

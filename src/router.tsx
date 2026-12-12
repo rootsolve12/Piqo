@@ -26,6 +26,8 @@ import { Landing } from '@/pages/public/Landing'
 import { Onboarding } from '@/pages/public/Onboarding'
 import { SignIn } from '@/pages/public/SignIn'
 import { StaffSignIn } from '@/pages/staff/StaffSignIn'
+import { MentorQueue } from '@/pages/staff/MentorQueue'
+import { Mentors } from '@/pages/student/Mentors'
 import { SignUp } from '@/pages/public/SignUp'
 import { VerifyCertificate } from '@/pages/public/VerifyCertificate'
 import { BecomeOrganizer } from '@/pages/student/BecomeOrganizer'
@@ -182,6 +184,7 @@ export const router = createBrowserRouter([
           { path: '/profile', element: <MyProfile /> },
           { path: '/settings/account', element: <ProfilePage /> },
           { path: '/people', element: <People /> },
+          { path: '/mentors', element: <Mentors /> },
           { path: '/portfolio', element: <PortfolioPage /> },
           { path: '/portfolio/edit', element: <PortfolioEditor /> },
           { path: '/become-organizer', element: <BecomeOrganizer /> },
@@ -198,6 +201,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/organizer', element: <OrganizerOverview /> },
           { path: '/organizer/opportunities', element: <SponsorStudio /> },
+          { path: '/organizer/mentor-queue', element: <MentorQueue /> },
           { path: '/organizer/events/new', element: <EventWizard /> },
           { path: '/organizer/events/:eventId', element: <CommandCenter /> },
           { path: '/organizer/events/:eventId/edit', element: <EventWizard /> },
@@ -223,6 +227,7 @@ export const router = createBrowserRouter([
           { path: '/college/reports', element: <CollegeReports /> },
           { path: '/college/settings', element: <CollegeSettings /> },
           { path: '/college/support', element: <SupportDesk /> },
+          { path: '/college/mentor-queue', element: <MentorQueue /> },
         ],
       },
     ],
