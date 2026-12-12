@@ -46,6 +46,36 @@ data class MyRegistration(
 )
 
 @Serializable
+data class SignUpBody(val email: String, val password: String, val data: SignUpMeta)
+
+@Serializable
+data class SignUpMeta(
+    @SerialName("full_name") val fullName: String,
+    @SerialName("terms_accepted") val termsAccepted: String = "true",
+    @SerialName("age_confirmed") val ageConfirmed: String = "true",
+)
+
+@Serializable
+data class PkceBody(@SerialName("auth_code") val authCode: String, @SerialName("code_verifier") val codeVerifier: String)
+
+@Serializable
+data class ProfileGate(
+    @SerialName("onboarded_at") val onboardedAt: String? = null,
+    @SerialName("full_name") val fullName: String? = null,
+    @SerialName("college_id") val collegeId: String? = null,
+)
+
+@Serializable
+data class CollegeRow(val id: String, val name: String, val city: String? = null)
+
+@Serializable
+data class OnboardPatch(
+    @SerialName("full_name") val fullName: String,
+    @SerialName("college_id") val collegeId: String?,
+    @SerialName("onboarded_at") val onboardedAt: String,
+)
+
+@Serializable
 data class SignInBody(val email: String, val password: String)
 
 @Serializable
