@@ -1,5 +1,4 @@
-import { CheckCircle2, Circle, ExternalLink, Palette, Pencil, Settings, UserRound } from 'lucide-react'
-import { toast } from 'sonner'
+import { CheckCircle2, Circle, Palette, Pencil, UserRound } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
@@ -43,7 +42,6 @@ export function MyProfile() {
   ]
   const verified = new Set((passport.data?.skills ?? []).filter((x) => x.evidence.length > 0).map((x) => x.skill.toLowerCase()))
   const doneCount = checklist.filter((c) => c.done).length
-  const link = `${window.location.origin}/p/${me}`
 
   return (
     <>
@@ -53,23 +51,9 @@ export function MyProfile() {
         description={[yearLabel(profile.year_of_study), department].filter(Boolean).join(' · ') || 'This is how other members see you.'}
         actions={
           <>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                void navigator.clipboard?.writeText(link)
-                toast.success('Profile link copied')
-              }}
-            >
-              <ExternalLink /> Copy link
-            </Button>
             <Button asChild variant="secondary">
               <Link to="/portfolio/edit">
                 <Palette /> Customize portfolio
-              </Link>
-            </Button>
-            <Button asChild variant="secondary">
-              <Link to="/settings/account">
-                <Settings /> Account settings
               </Link>
             </Button>
             <Button asChild>

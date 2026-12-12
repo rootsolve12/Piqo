@@ -73,7 +73,7 @@ export function PortfolioView({ data, compact = false, action, verified }: Props
           <Avatar
             name={data.full_name}
             url={data.avatar_url}
-            className={cn('-mt-14 border-4 border-surface shadow-[var(--shadow-2)]', compact ? 'size-[88px] text-3xl' : 'size-[128px] text-5xl')}
+            className={cn('relative -mt-14 border-4 border-surface shadow-[var(--shadow-2)]', compact ? 'size-[88px] text-3xl' : 'size-[128px] text-5xl')}
           />
           <div className="min-w-0 flex-1 pt-3">
             <h1 className={cn('font-semibold tracking-[-0.02em]', compact ? 'text-xl' : 'text-[32px] leading-tight')}>{data.full_name || 'Orin member'}</h1>

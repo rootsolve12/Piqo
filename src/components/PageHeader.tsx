@@ -42,7 +42,7 @@ export function PageHeader({
           {description && <p className="text-[13px] text-muted-foreground">{description}</p>}
         </div>
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap gap-2">{actions}</div>}
+      {actions && <div className="flex min-w-0 flex-wrap gap-2 sm:justify-end">{actions}</div>}
     </header>
   )
 }
