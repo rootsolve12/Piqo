@@ -344,6 +344,7 @@ export type Database = {
       mentor_claim: Fn<{ p_request: string }, undefined>
       mentor_answer: Fn<{ p_request: string; p_answer: string }, undefined>
       mentor_close: Fn<{ p_request: string }, undefined>
+      set_report_schedule: Fn<{ p_report: string; p_schedule: ReportSchedule }, SavedReport>
       search_people: Fn<{ p_query: string; p_limit?: number }, PersonResult[]>
       organizer_set_payment: Fn<{ p_registration: string; p_status: string; p_reference?: string | null }, Registration>
       accept_terms: Fn<Record<string, never>, undefined>
@@ -696,8 +697,12 @@ export type SavedReport = {
   search: string
   date_from: string | null
   date_to: string | null
+  schedule: ReportSchedule
+  next_run_at: string | null
+  last_notified_at: string | null
   created_at: string
 }
+export type ReportSchedule = 'off' | 'weekly' | 'monthly'
 export type PlatformFlag = 'circles' | 'careers'
 export type PlatformStatus = { maintenance: boolean; maintenance_message: string; flags: Record<PlatformFlag, boolean> }
 export type Department = { id: string; college_id: string; name: string; created_at: string }
