@@ -15,7 +15,7 @@ import { ROLE_LABEL, homePathFor } from '@/lib/roles'
 import { cn } from '@/lib/utils'
 import { CommandMenu } from './CommandMenu'
 import { CrumbContext, PageIconContext } from './crumbs'
-import { activeItem, type NavSection } from './nav'
+import { activeItem, sectionOpen, type NavSection } from './nav'
 
 export type { NavItem, NavSection } from './nav'
 
@@ -48,21 +48,36 @@ export function AppShell({
   useIdleSignOut(shell === 'admin' ? 20 : shell === 'college' || shell === 'organizer' ? 30 : null)
   const current = activeItem(sections, pathname)
   const [pageTitle, setPageTitle] = useState<string | null>(null)
+  const [opened, setOpened] = useState<Record<string, boolean>>({})
   const exact = current && current.to === pathname
   const crumb = (exact ? current.label : (pageTitle ?? current?.label)) ?? areaLabel
 
   const nav = (
     <nav aria-label={areaLabel} className="flex flex-1 flex-col overflow-y-auto">
-      {sections.map((section, i) => (
+      {sections.map((section, i) => {
+        const shown = sectionOpen(section, pathname, Boolean(opened[section.title ?? '']))
+        const badge = section.items.reduce((n, it) => n + (it.count ?? 0), 0)
+        return (
         <div key={section.title ?? i} className="flex flex-col gap-px">
-          {section.title ? (
+          {section.title && section.collapsed ? (
+            <button
+              type="button"
+              aria-expanded={shown}
+              onClick={() => setOpened((o) => ({ ...o, [section.title!]: !shown }))}
+              className="mt-3 flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left text-[11px] leading-[14px] font-semibold tracking-[.07em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+            >
+              <ChevronRight className={cn('size-3 transition-transform', shown && 'rotate-90')} aria-hidden />
+              {section.title}
+              {!shown && badge > 0 && <span className="ml-auto size-1.5 rounded-full bg-primary" aria-label="Has updates" />}
+            </button>
+          ) : section.title ? (
             <p className="px-2.5 pt-4 pb-1.5 text-[11px] leading-[14px] font-semibold tracking-[.07em] text-muted-foreground uppercase">
               {section.title}
             </p>
           ) : (
             i > 0 && <div className="h-1.5" />
           )}
-          {section.items.map((item) => (
+          {shown && section.items.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -95,7 +110,8 @@ export function AppShell({
             </NavLink>
           ))}
         </div>
-      ))}
+        )
+      })}
     </nav>
   )
 

@@ -43,20 +43,24 @@ import { useNotifications } from '@/features/notifications/api'
 import { supabase } from '@/lib/supabase'
 import { AppShell, type NavSection } from './AppShell'
 
-const discoverNav: NavSection = {
-  items: [
-    { to: '/home', label: 'Today', icon: SunHorizon },
-    { to: '/explore', label: 'Opportunity Radar', icon: Compass },
-    { to: '/calendar', label: 'Calendar', icon: CalendarBlank },
-    { to: '/saved', label: 'Saved', icon: BookmarkSimple },
-    { to: '/people', label: 'People', icon: UsersThree },
-  ],
+/** Four always-visible places. Everything else is one click away under a folded heading (fewer choices, faster decisions). */
+function discoverNav(unread: number): NavSection {
+  return {
+    items: [
+      { to: '/home', label: 'Today', icon: SunHorizon },
+      { to: '/explore', label: 'Opportunity Radar', icon: Compass },
+      { to: '/journey', label: 'My Journey', icon: Path },
+      { to: '/inbox', label: 'Inbox', icon: Tray, count: unread },
+    ],
+  }
 }
 
 const myWorkNav: NavSection = {
   title: 'My work',
+  collapsed: true,
   items: [
-    { to: '/journey', label: 'My Journey', icon: Path },
+    { to: '/calendar', label: 'Calendar', icon: CalendarBlank },
+    { to: '/saved', label: 'Saved', icon: BookmarkSimple },
     { to: '/teams', label: 'Teams', icon: Users },
     { to: '/projects', label: 'Project Studio', icon: FolderSimple },
     { to: '/live', label: 'Live Arena', icon: Broadcast },
@@ -64,24 +68,29 @@ const myWorkNav: NavSection = {
   ],
 }
 
-function communityNav(unread: number, circles: boolean): NavSection {
-  return { title: 'Community', items: [
+function communityNav(circles: boolean): NavSection {
+  return {
+    title: 'Community',
+    collapsed: true,
+    items: [
+      { to: '/people', label: 'People', icon: UsersThree },
       ...(circles ? [{ to: '/circles', label: 'Campus Circles', icon: ChatsCircle }] : []),
       { to: '/support', label: 'Help & support', icon: Lifebuoy },
-      { to: '/inbox', label: 'Inbox', icon: Tray, count: unread },
-    ] }
+    ],
+  }
 }
 
 function growthNav(careers: boolean): NavSection {
   return {
-  title: 'Growth',
-  items: [
-    { to: '/certificates', label: 'Certificates', icon: Medal },
-    { to: '/achievements', label: 'Achievements', icon: Trophy },
-    { to: '/profile', label: 'My profile', icon: SealCheck },
-    { to: '/portfolio', label: 'Portfolio', icon: IdentificationCard },
-    ...(careers ? [{ to: '/careers', label: 'Career Bridge', icon: Briefcase }] : []),
-  ],
+    title: 'Growth',
+    collapsed: true,
+    items: [
+      { to: '/profile', label: 'My profile', icon: SealCheck },
+      { to: '/certificates', label: 'Certificates', icon: Medal },
+      { to: '/achievements', label: 'Achievements', icon: Trophy },
+      { to: '/portfolio', label: 'Portfolio', icon: IdentificationCard },
+      ...(careers ? [{ to: '/careers', label: 'Career Bridge', icon: Briefcase }] : []),
+    ],
   }
 }
 
@@ -92,6 +101,7 @@ const organizerLinkNav: NavSection = {
 
 const getInvolvedNav: NavSection = {
   title: 'Get involved',
+  collapsed: true,
   items: [
     { to: '/become-organizer', label: 'Become an organizer', icon: Megaphone },
     { to: '/represent-college', label: 'Represent your college', icon: Buildings },
@@ -145,7 +155,7 @@ export function StudentShell() {
   const { profile } = useAuth()
   const canOrganize = profile?.role === 'organizer' || profile?.role === 'college_admin'
   const unread = useNotifications().data?.filter((n) => !n.read_at).length ?? 0
-  const community = communityNav(unread, useFeature('circles'))
+  const community = communityNav(useFeature('circles'))
   const growth = growthNav(useFeature('careers'))
   const judging = useMyJudging().data
   const evaluateNav: NavSection[] = judging?.length
@@ -157,8 +167,8 @@ export function StudentShell() {
       areaLabel="Student"
       sections={
         canOrganize
-          ? [discoverNav, organizerLinkNav, ...evaluateNav, myWorkNav, growth, community]
-          : [discoverNav, ...evaluateNav, myWorkNav, growth, community, getInvolvedNav]
+          ? [discoverNav(unread), organizerLinkNav, ...evaluateNav, myWorkNav, growth, community]
+          : [discoverNav(unread), ...evaluateNav, myWorkNav, growth, community, getInvolvedNav]
       }
     />
   )

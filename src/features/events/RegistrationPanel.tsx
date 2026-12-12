@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, Clock, Hourglass, LogIn, XCircle } from 'lucide-react'
+import { CheckCircle2, Clock, Hourglass, LogIn, XCircle } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { ConfirmButton } from '@/components/ConfirmButton'
@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/dates'
 import type { OrinEvent, RegistrationStatus } from '@/lib/database.types'
 import { useMyRegistration, useWithdraw } from './api'
+import { NextStepCard } from './NextStepCard'
 import { TeamCode } from './TeamCode'
 import { closingNote, registrationWindow } from './registration'
 
@@ -46,13 +47,9 @@ export function RegistrationPanel({ event }: { event: OrinEvent }) {
           <s.icon className="mt-0.5 size-4 shrink-0" aria-hidden /> {s.text}
         </p>
         {reg.team_id && <TeamCode teamId={reg.team_id} />}
-        {reg.status === 'approved' && (
-          <Button asChild className="w-full">
-            <Link to={`/events/${event.id}/workspace`}>
-              <ArrowRight /> Open event workspace
-            </Link>
-          </Button>
-        )}
+        {reg.status === 'approved' || reg.status === 'pending' ? (
+          <NextStepCard event={event} reg={reg} />
+        ) : null}
         {(reg.status === 'pending' || reg.status === 'approved' || reg.status === 'waitlisted') && window.open && (
           <ConfirmButton
             className="self-start text-danger"
