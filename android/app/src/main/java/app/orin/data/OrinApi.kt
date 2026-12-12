@@ -17,7 +17,6 @@ class ApiException(message: String, val code: Int = 0) : Exception(message)
 
 /** Talks to Supabase (GoTrue + PostgREST) over HTTPS. Every rule is enforced server-side by RLS. */
 class OrinApi(context: Context) {
-    companion object { const val REDIRECT = "app.orin://auth-callback" }
 
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
     private val http = OkHttpClient()
@@ -541,5 +540,8 @@ class OrinApi(context: Context) {
         }
     }
 
-    companion object { const val MAX_UPLOAD_BYTES = 25 * 1024 * 1024 }
+    companion object {
+        const val MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+        const val REDIRECT = "app.orin://auth-callback"
+    }
 }
