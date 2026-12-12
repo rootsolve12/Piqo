@@ -56,7 +56,7 @@ export function OrganizerProfile() {
   return (
     <div className="grid gap-8">
       <header className="flex flex-wrap items-start gap-5">
-        <div className="grid size-[88px] shrink-0 place-items-center rounded-2xl bg-foreground text-[32px] font-semibold text-background">
+        <div className="grid size-[88px] shrink-0 place-items-center rounded-2xl bg-primary text-[32px] font-semibold text-primary-foreground">
           {initials(p.club_name)}
         </div>
         <div className="min-w-0 flex-1">

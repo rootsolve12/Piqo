@@ -27,9 +27,9 @@
 
 /* Device set to dark: the dark version of the same tokens the app uses. */
 [data-theme='dark'] .landing {
-  --bg: #0d0c14;
-  --surface: #15141d;
-  --surface-2: #1b1a25;
+  --bg: #1c1f26;
+  --surface: #252932;
+  --surface-2: #2d323d;
   --surface-3: #252330;
   --line: #272533;
   --text: #edecf3;

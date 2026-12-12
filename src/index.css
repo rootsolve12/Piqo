@@ -91,27 +91,27 @@
 [data-theme='dark'] [data-shell='student'],
 [data-theme='dark'] [data-shell='college'],
 [data-theme='dark'] [data-shell='organizer'] {
-  --background: #17133a;
-  --surface: #211b52;
-  --surface-muted: #2a2363;
-  --surface-3: #342c78;
-  --sunken: #130f30;
-  --border: #3a3283;
-  --border-strong: #4e44a3;
-  --divider: #2e2769;
+  --background: #1c1f26;
+  --surface: #252932;
+  --surface-muted: #2d323d;
+  --surface-3: #373d4a;
+  --sunken: #171a20;
+  --border: #363c49;
+  --border-strong: #4a5163;
+  --divider: #2f3441;
   --foreground: #edecf3;
-  --text-2: #cfc9ef;
-  --muted-foreground: #a9a2d6;
+  --text-2: #c9ced9;
+  --muted-foreground: #9aa1b2;
   --primary: #a58bff;
   --primary-hover: #a595ff;
-  --primary-soft: #1f1a40;
-  --primary-soft-2: #2b2458;
+  --primary-soft: #2a2748;
+  --primary-soft-2: #36315e;
   --primary-text: #b5a7ff;
   --primary-foreground: #0f0b25;
   --accent: #ff7aa5;
   --accent-soft: #3d1a37;
   --accent-text: #ff9dbd;
-  --sidebar: #1c1746;
+  --sidebar: #20242c;
   --sidebar-foreground: #b3b0c2;
   --ring: rgba(143, 123, 255, 0.4);
   --success: #4ade80;
@@ -156,17 +156,17 @@
 }
 
 [data-theme='dark'] [data-shell='admin'] {
-  --background: #0c0b11;
-  --surface: #14131b;
-  --surface-muted: #1a1922;
-  --surface-3: #23212d;
-  --sunken: #101016;
-  --border: #262431;
-  --border-strong: #36334a;
-  --divider: #1f1d29;
+  --background: #1c1f26;
+  --surface: #252932;
+  --surface-muted: #2d323d;
+  --surface-3: #373d4a;
+  --sunken: #171a20;
+  --border: #363c49;
+  --border-strong: #4a5163;
+  --divider: #2f3441;
   --foreground: #edecf3;
-  --text-2: #b3b0c2;
-  --muted-foreground: #86829a;
+  --text-2: #c9ced9;
+  --muted-foreground: #9aa1b2;
   --primary: #2fc2ae;
   --primary-hover: #5fd8c6;
   --primary-soft: #0e2b28;
@@ -176,8 +176,8 @@
   --accent: #2fc2ae;
   --accent-soft: #0e2b28;
   --accent-text: #5fd8c6;
-  --sidebar: #14131b;
-  --sidebar-foreground: #b3b0c2;
+  --sidebar: #252932;
+  --sidebar-foreground: #c9ced9;
   --ring: rgba(47, 194, 174, 0.4);
   --success: #4ade80;
   --success-soft: #11291b;
@@ -298,13 +298,13 @@
     background-size: 14px 14px;
     mask-image: linear-gradient(90deg, transparent 0%, #000 70%);
   }
-  .bn-hack { background: radial-gradient(120% 140% at 100% 0%, #8b74ff 0%, #4a31bd 38%, #1a1340 80%); }
-  .bn-spec { background: radial-gradient(100% 120% at 0% 100%, #f0b654 0%, #d9487a 45%, #5a1f5e 100%); }
+  .bn-hack { background: radial-gradient(120% 140% at 100% 0%, #8b74ff 0%, #4a31bd 38%, #6b52e8 85%); }
+  .bn-spec { background: radial-gradient(100% 120% at 0% 100%, #f0b654 0%, #d9487a 55%, #8f3a8f 100%); }
   .bn-data { background: linear-gradient(135deg, #0a6e63 0%, #12a594 55%, #8fe3d3 100%); }
-  .bn-robo { background: linear-gradient(160deg, #2a2838 0%, #3d3a4e 50%, #e8a33b 140%); }
-  .bn-startup { background: radial-gradient(120% 120% at 80% 20%, #3e8bea 0%, #1d3e8a 55%, #0f1a3d 100%); }
+  .bn-robo { background: linear-gradient(160deg, #6f7a9a 0%, #a3abc4 50%, #f2c25b 120%); }
+  .bn-startup { background: radial-gradient(120% 120% at 80% 20%, #6aa7f5 0%, #3e7bd9 60%, #2d5bb0 100%); }
   .bn-design { background: linear-gradient(120deg, #f2efff 0%, #cbc0ff 50%, #8b74ff 100%); }
-  .bn-quant { background: radial-gradient(120% 120% at 20% 20%, #2fc2ae 0%, #164e63 55%, #0b1e2b 100%); }
+  .bn-quant { background: radial-gradient(120% 120% at 20% 20%, #5fd8c6 0%, #2a97a3 60%, #1d6e82 100%); }
   .bn-relay { background: linear-gradient(135deg, #d9487a 0%, #5a3fe0 100%); }
 }
 

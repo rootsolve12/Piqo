@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 private val Ink = Color(0xFF14102E)
-private val Violet = Color(0xFF5A3FE0)
+private val Violet = Color(0xFF6A3DF5)
 private val Amber = Color(0xFFF2B33D)
 
 private class Page(val headline: String, val body: String)
@@ -56,7 +56,7 @@ fun WelcomeScreen(onDone: () -> Unit) {
     val scope = rememberCoroutineScope()
     val last = state.currentPage == pages.lastIndex
     Box(
-        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Ink, Color(0xFF2A1B7A), Violet))),
+        Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF8B6CFF), Color(0xFF6A3DF5), Color(0xFFFF5D8F)))),
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(24.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
