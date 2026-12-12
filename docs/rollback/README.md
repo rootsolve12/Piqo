@@ -61,3 +61,6 @@ delete from public.colleges c
    and not exists (select 1 from public.college_admin_requests r where r.college_id = c.id);
 ```
 Review the list before running it: it also matches any India college a platform admin added by hand.
+
+## 37 more Indian colleges
+Same approach as 36: removes only seeded colleges that nobody uses yet. Run the migration 36 statement; it covers these rows too.
