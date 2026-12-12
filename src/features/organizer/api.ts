@@ -1,3 +1,4 @@
+import { confetti } from '@/components/motion/confetti'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/useAuth'
@@ -99,7 +100,10 @@ export function useTransition(eventId: string) {
       if (error) throw error
       return data
     },
-    onSuccess: invalidate,
+    onSuccess: (_data, v) => {
+      invalidate()
+      if (v.to === 'published') confetti()
+    },
     onError: (e) => toast.error(e.message),
   })
 }

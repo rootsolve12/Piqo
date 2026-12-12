@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/useAuth'
-import type { EventStatus, SavedReport } from '@/lib/database.types'
+import type { EventStatus, ReportSchedule, SavedReport } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
 
 /** The college the signed-in college admin manages. Row-level security limits every query below to it. */
@@ -243,6 +243,22 @@ export function useSavedReports() {
 }
 
 export type NewSavedReport = Pick<SavedReport, 'name' | 'dataset' | 'hidden_columns' | 'search' | 'date_from' | 'date_to'>
+
+/** Weekly or monthly in-app reminder that opens the saved report with current numbers. */
+export function useSetReportSchedule() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (input: { id: string; schedule: ReportSchedule }) => {
+      const { error } = await supabase.rpc('set_report_schedule', { p_report: input.id, p_schedule: input.schedule })
+      if (error) throw error
+    },
+    onSuccess: (_d, input) => {
+      toast.success(input.schedule === 'off' ? 'Schedule turned off' : `You will get a ${input.schedule} notification for this report`)
+      void queryClient.invalidateQueries({ queryKey: ['college', 'saved-reports'] })
+    },
+    onError: (e) => toast.error(e.message),
+  })
+}
 
 export function useSaveReport() {
   const collegeId = useCollegeId()

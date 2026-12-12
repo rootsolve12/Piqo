@@ -1,12 +1,20 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
+import { useState } from 'react'
+import { useForm, useWatch } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
 import { z } from 'zod'
 import { useAuth } from '@/auth/useAuth'
 import { Button } from '@/components/ui/button'
 import { FieldError, Input, Label, Select } from '@/components/ui/input'
+import { ClearableSearch } from '@/components/motion/ClearableSearch'
+import { filterColleges } from '@/features/colleges/search'
+import { DetailsFields } from '@/features/profile/DetailsFields'
+import { EMPTY_DETAILS, hasAnyDetail, validateDetails, type DetailsForm } from '@/features/profile/details'
+import { saveMyDetails, useDepartments } from '@/features/profile/api'
+import { YEAR_OPTIONS } from '@/features/profile/years'
+import type { YearOfStudy } from '@/lib/database.types'
 import { homePathFor } from '@/lib/roles'
 import { supabase } from '@/lib/supabase'
 import { AuthLayout } from './AuthLayout'
@@ -33,9 +41,15 @@ export function Onboarding() {
     },
   })
 
+  const [collegeQuery, setCollegeQuery] = useState('')
+  const [details, setDetails] = useState<DetailsForm>(EMPTY_DETAILS)
+  const [departmentId, setDepartmentId] = useState('')
+  const [year, setYear] = useState('')
+  const [showDetailErrors, setShowDetailErrors] = useState(false)
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(schema),
@@ -46,7 +60,15 @@ export function Onboarding() {
     },
   })
 
+  const pickedCollege = useWatch({ control, name: 'collegeId' })
+  const departments = useDepartments(pickedCollege && pickedCollege !== NOT_LISTED ? pickedCollege : undefined)
+
   const onSubmit = async ({ fullName, collegeId }: Values) => {
+    if (Object.keys(validateDetails(details)).length > 0) {
+      setShowDetailErrors(true)
+      toast.error('Check the highlighted details, or clear them to skip.')
+      return
+    }
     const consented = await supabase.rpc('accept_terms')
     if (consented.error) {
       toast.error(consented.error.message)
@@ -57,6 +79,8 @@ export function Onboarding() {
       .update({
         full_name: fullName,
         college_id: collegeId === NOT_LISTED ? null : collegeId,
+        department_id: collegeId === NOT_LISTED ? null : departmentId || null,
+        year_of_study: (year || null) as YearOfStudy | null,
         onboarded_at: new Date().toISOString(),
       })
       .eq('id', session!.user.id)
@@ -65,6 +89,13 @@ export function Onboarding() {
     if (error) {
       toast.error(error.message)
       return
+    }
+    if (hasAnyDetail(details)) {
+      try {
+        await saveMyDetails(session!.user.id, details)
+      } catch {
+        toast.error('Your profile was saved, but the extra details were not. Add them again from Account settings.')
+      }
     }
     await refreshProfile()
     toast.success('Welcome to Orin!')
@@ -81,6 +112,13 @@ export function Onboarding() {
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="collegeId">College</Label>
+          <ClearableSearch
+            aria-label="Search colleges"
+            placeholder="Type to search, for example Saveetha, SRM or IIT Madras"
+            autoComplete="off"
+            value={collegeQuery}
+            onValueChange={setCollegeQuery}
+          />
           <Select
             id="collegeId"
             aria-invalid={!!errors.collegeId}
@@ -88,7 +126,7 @@ export function Onboarding() {
             {...register('collegeId')}
           >
             <option value="">{colleges.isPending ? 'Loading colleges…' : 'Choose your college'}</option>
-            {colleges.data?.map((c) => (
+            {filterColleges(colleges.data ?? [], collegeQuery, pickedCollege).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.city ? `${c.name}, ${c.city}` : c.name}
               </option>
@@ -99,6 +137,41 @@ export function Onboarding() {
           <p className="text-xs text-muted-foreground">
             You can only set this once. If your college isn’t on Orin yet, you can ask to represent it later.
           </p>
+        </div>
+        <div className="flex flex-col gap-4 border-t border-border pt-4">
+          <div>
+            <p className="text-sm font-semibold">About your studies</p>
+            <p className="text-xs text-muted-foreground">
+              Optional. Shown on your own profile page. Only you and your college admins can see your phone, roll number and course.
+            </p>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {departments.data && departments.data.length > 0 && (
+              <div className="flex flex-col gap-1.5">
+                <Label htmlFor="department">Department</Label>
+                <Select id="department" value={departmentId} onChange={(e) => setDepartmentId(e.target.value)}>
+                  <option value="">Not set</option>
+                  {departments.data.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="year">Year of study</Label>
+              <Select id="year" value={year} onChange={(e) => setYear(e.target.value)}>
+                <option value="">Not set</option>
+                {YEAR_OPTIONS.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+          </div>
+          <DetailsFields value={details} onChange={setDetails} showErrors={showDetailErrors} />
         </div>
         {!(profile?.terms_accepted_at && profile?.age_confirmed_at) && (
           <div className="flex flex-col gap-1.5 text-sm">

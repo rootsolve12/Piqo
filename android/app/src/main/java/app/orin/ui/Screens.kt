@@ -59,6 +59,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import app.orin.data.MentorRequestRow
+import app.orin.data.OpportunityRow
+import app.orin.data.countLastWeek
+import app.orin.data.matchingOpportunities
+import app.orin.data.recentMentorAnswers
 import app.orin.data.AccountRow
 import app.orin.data.ApiException
 import app.orin.data.PlatformStatus
@@ -83,7 +88,15 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-private fun friendly(e: Throwable) = (e as? ApiException)?.message ?: "Something went wrong. Try again."
+internal fun friendly(e: Throwable) = (e as? ApiException)?.message ?: "Something went wrong. Try again."
+
+internal fun feeText(e: EventSummary): String {
+    val fee = e.feeAmount ?: 0.0
+    if (fee <= 0.0) return "Free"
+    val symbol = if ((e.feeCurrency ?: "INR") == "INR") "₹" else (e.feeCurrency ?: "") + " "
+    val shown = if (fee % 1.0 == 0.0) fee.toLong().toString() else String.format(java.util.Locale.US, "%.2f", fee)
+    return symbol + shown
+}
 
 internal fun whenText(iso: String?): String = iso?.let {
     runCatching {
@@ -94,142 +107,10 @@ internal fun whenText(iso: String?): String = iso?.let {
 
 private fun label(s: String) = s.replace('_', ' ').replaceFirstChar { it.uppercase() }
 
-@Composable
-fun SignInScreen(api: OrinApi, onDone: () -> Unit) {
-    var email by remember { mutableStateOf("") }
-    var password by remember { mutableStateOf("") }
-    var busy by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var codeSent by remember { mutableStateOf(false) }
-    var code by remember { mutableStateOf("") }
-    // Forgot password: null = off, then "email", "code", "password".
-    var reset by remember { mutableStateOf<String?>(null) }
-    var newPassword by remember { mutableStateOf("") }
-    val scope = rememberCoroutineScope()
-
-    Column(
-        Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text("orin", style = MaterialTheme.typography.displaySmall, color = MaterialTheme.colorScheme.primary)
-        Text("Sign in to your events", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(top = 4.dp, bottom = 24.dp))
-        OutlinedTextField(
-            value = email, onValueChange = { email = it }, label = { Text("Email") }, singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email), modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = password, onValueChange = { password = it }, label = { Text("Password") }, singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-            modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-        )
-        if (codeSent) {
-            OutlinedTextField(
-                value = code, onValueChange = { code = it.filter { c -> c.isDigit() }.take(8) }, label = { Text("Code from your email") }, singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-            )
-        }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp)) }
-        if (reset != null) {
-            when (reset) {
-                "email" -> Button(
-                    enabled = !busy && email.isNotBlank(),
-                    onClick = {
-                        busy = true; error = null
-                        scope.launch {
-                            try { api.requestPasswordCode(email); reset = "code" } catch (e: Exception) { error = friendly(e) }
-                            busy = false
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
-                ) { Text(if (busy) "Sending…" else "Email me a reset code") }
-                "code" -> {
-                    OutlinedTextField(
-                        value = code, onValueChange = { code = it.filter { c -> c.isDigit() }.take(8) }, label = { Text("Code from your email") }, singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    )
-                    Button(
-                        enabled = !busy && code.length >= 6,
-                        onClick = {
-                            busy = true; error = null
-                            scope.launch {
-                                try { api.verifyPasswordCode(email, code); reset = "password" } catch (e: Exception) { error = friendly(e) }
-                                busy = false
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
-                    ) { Text(if (busy) "Checking…" else "Verify code") }
-                }
-                else -> {
-                    OutlinedTextField(
-                        value = newPassword, onValueChange = { newPassword = it }, label = { Text("New password (8+ characters)") }, singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password), modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                    )
-                    Button(
-                        enabled = !busy && newPassword.length >= 8,
-                        onClick = {
-                            busy = true; error = null
-                            scope.launch {
-                                try { api.setNewPassword(newPassword); onDone() } catch (e: Exception) { error = friendly(e) }
-                                busy = false
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
-                    ) { Text(if (busy) "Saving…" else "Save password") }
-                }
-            }
-            if (reset != "password") TextButton(onClick = { reset = null; code = ""; error = null }) { Text("Back to sign in") }
-            return@Column
-        }
-        if (codeSent) {
-            Button(
-                enabled = !busy && code.length >= 6,
-                onClick = {
-                    busy = true; error = null
-                    scope.launch {
-                        try { api.signInWithCode(email, code); onDone() } catch (e: Exception) { error = friendly(e) }
-                        busy = false
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
-            ) { Text(if (busy) "Checking…" else "Verify code") }
-            TextButton(onClick = { codeSent = false; code = ""; error = null }) { Text("Use my password instead") }
-            return@Column
-        }
-        Button(
-            enabled = !busy && email.isNotBlank() && password.isNotEmpty(),
-            onClick = {
-                busy = true; error = null
-                scope.launch {
-                    try { api.signIn(email, password); onDone() } catch (e: Exception) { error = friendly(e) }
-                    busy = false
-                }
-            },
-            modifier = Modifier.fillMaxWidth().padding(top = 20.dp),
-        ) { Text(if (busy) "Signing in…" else "Sign in") }
-        TextButton(
-            enabled = !busy && email.isNotBlank(),
-            onClick = {
-                busy = true; error = null
-                scope.launch {
-                    try { api.requestSignInCode(email); codeSent = true } catch (e: Exception) { error = friendly(e) }
-                    busy = false
-                }
-            },
-        ) { Text("Email me a code instead") }
-        TextButton(onClick = { reset = "email"; error = null }) { Text("Forgot password?") }
-        Text(
-            "New to Orin? Create your account on the web first, then sign in here.",
-            style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 16.dp),
-        )
-    }
-}
-
 private data class Dest(val id: Int, val label: String, val icon: ImageVector)
 
 @Composable
-fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onJudge: (String, String) -> Unit, onSignOut: () -> Unit) {
+fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onJudge: (String, String) -> Unit, onProfile: () -> Unit, onSignOut: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
     var organizer by remember { mutableStateOf(false) }
     var judge by remember { mutableStateOf(false) }
@@ -292,7 +173,7 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
         Column(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
                 0 -> ExploreTab(api, onEvent)
-                1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onTeam, onSignOut)
+                1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onTeam, onProfile, status.flags.careers, onSignOut)
                 2 -> AlertsTab(api)
                 3 -> WalletTab(api)
                 4 -> ScanTab(api)
@@ -360,16 +241,30 @@ private fun ExploreTab(api: OrinApi, onEvent: (String) -> Unit) {
 }
 
 @Composable
-private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onSignOut: () -> Unit) {
+private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onProfile: () -> Unit, careers: Boolean, onSignOut: () -> Unit) {
     var regs by remember { mutableStateOf<List<MyRegistration>?>(null) }
+    var certCount by remember { mutableStateOf(0) }
+    var openings by remember { mutableStateOf<List<Pair<OpportunityRow, List<String>>>>(emptyList()) }
+    var mentorAnswers by remember { mutableStateOf<List<MentorRequestRow>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { try { regs = api.myRegistrations() } catch (e: Exception) { error = friendly(e) } }
+    LaunchedEffect(Unit) {
+        try { regs = api.myRegistrations() } catch (e: Exception) { error = friendly(e) }
+        // The recap is a bonus: if certificates fail to load, the list still shows.
+        try { certCount = countLastWeek(api.certificates().map { it.issuedAt }, java.time.Instant.now()) } catch (e: Exception) { }
+        try { mentorAnswers = recentMentorAnswers(api.mentorRequests(), java.time.Instant.now()) } catch (e: Exception) { }
+        if (careers) {
+            try { openings = matchingOpportunities(api.opportunities(), api.mySkills(), api.myApplications().keys) } catch (e: Exception) { }
+        }
+    }
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
             Text("My events", style = MaterialTheme.typography.headlineSmall)
             api.email?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
-        TextButton(onClick = onSignOut) { Text("Sign out") }
+        Row {
+            TextButton(onClick = onProfile) { Text("Profile") }
+            TextButton(onClick = onSignOut) { Text("Sign out") }
+        }
     }
     val list = regs
     when {
@@ -377,6 +272,47 @@ private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (Stri
         list == null -> Loading()
         list.isEmpty() -> Message("You haven’t registered for anything yet. Find an event in Explore.")
         else -> LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val joined = countLastWeek(list.map { it.createdAt }, java.time.Instant.now())
+            if (joined > 0 || certCount > 0) {
+                item(key = "week") {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Your week", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Events joined: $joined · Certificates earned: $certCount",
+                                style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                    }
+                }
+            }
+            if (mentorAnswers.isNotEmpty()) {
+                item(key = "mentor") {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Your mentor replied", style = MaterialTheme.typography.titleMedium)
+                            mentorAnswers.take(2).forEach { m ->
+                                Text(m.topic, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                                Text(m.answer.orEmpty(), style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                            }
+                            Text("Open Community, then Mentors, to read the full answer.", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 8.dp))
+                        }
+                    }
+                }
+            }
+            if (openings.isNotEmpty()) {
+                item(key = "openings") {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Openings that match your skills", style = MaterialTheme.typography.titleMedium)
+                            openings.forEach { (o, shared) ->
+                                Text(o.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                                Text("${o.company} · matches ${shared.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            }
             items(list, key = { it.id }) { r ->
                 Card(Modifier.fillMaxWidth().clickable { onEvent(r.eventId) }) {
                     Column(Modifier.padding(16.dp)) {
@@ -429,6 +365,7 @@ fun EventDetailScreen(api: OrinApi, id: String, onBack: () -> Unit) {
                     Text(e.title, style = MaterialTheme.typography.headlineSmall)
                     Text(whenText(e.startsAt), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp))
                     Text(listOfNotNull(e.category, label(e.mode), e.venue).joinToString(" · "), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
+                    Text(feeText(e), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
                     (e.about ?: e.summary)?.let { Text(it, modifier = Modifier.padding(top = 16.dp)) }
                     if (rounds.isNotEmpty()) {
                         Text("Rounds", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp))
@@ -442,7 +379,12 @@ fun EventDetailScreen(api: OrinApi, id: String, onBack: () -> Unit) {
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp)) }
                     status?.let { Text(it, modifier = Modifier.padding(top = 12.dp)) }
                     when {
-                        registered -> Text("You’re registered for this event. Find it under My events.", modifier = Modifier.padding(top = 20.dp), style = MaterialTheme.typography.titleSmall)
+                        registered -> Column(Modifier.padding(top = 20.dp)) {
+                            Text("You’re registered for this event. Find it under My events.", style = MaterialTheme.typography.titleSmall)
+                            if ((e.feeAmount ?: 0.0) > 0.0) {
+                                Text("Entry fee ${feeText(e)}. Pay it on the Orin website under My events; payment in the app is not available yet.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+                            }
+                        }
                         e.status != "published" -> Text("Registration is closed.", modifier = Modifier.padding(top = 20.dp))
                         e.teamMax > 1 -> TeamRegistration(
                             busy = busy,

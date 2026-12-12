@@ -3,7 +3,11 @@ package app.orin
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,7 +21,11 @@ import app.orin.data.OrinApi
 import app.orin.ui.EventDetailScreen
 import app.orin.ui.HomeScreen
 import app.orin.ui.OrinTheme
-import app.orin.ui.SignInScreen
+import app.orin.ui.AuthScreen
+import app.orin.ui.GateScreen
+import app.orin.ui.OnboardingScreen
+import app.orin.ui.ProfileEditScreen
+import app.orin.ui.WelcomeScreen
 import app.orin.ui.QuizScreen
 import app.orin.ui.ReviewQueueScreen
 import app.orin.ui.ReviewScreen
@@ -25,24 +33,89 @@ import app.orin.ui.TicketScreen
 import app.orin.ui.TeamSpaceScreen
 import app.orin.ui.WorkspaceScreen
 
+/** What the browser sent back after Google sign-in: a code to exchange, or an error to show. */
+data class OAuthResult(val code: String?, val error: String?)
+
 class MainActivity : ComponentActivity() {
+    private var oauth by mutableStateOf<OAuthResult?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val api = OrinApi(applicationContext)
-        setContent { OrinTheme { OrinApp(api) } }
+        readCallback(intent)
+        setContent { OrinTheme { OrinApp(api, oauth) { oauth = null } } }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        readCallback(intent)
+    }
+
+    private fun readCallback(intent: Intent?) {
+        val data = intent?.data ?: return
+        if (data.scheme != "app.orin" || data.host != "auth-callback") return
+        val code = data.getQueryParameter("code")
+        val error = data.getQueryParameter("error_description") ?: data.getQueryParameter("error")
+        oauth = OAuthResult(code, error)
     }
 }
 
 @Composable
-fun OrinApp(api: OrinApi) {
+fun OrinApp(api: OrinApi, oauth: OAuthResult? = null, onOAuthHandled: () -> Unit = {}) {
     val nav = rememberNavController()
     var signedIn by remember { mutableStateOf(api.signedIn) }
-    NavHost(navController = nav, startDestination = if (signedIn) "home" else "sign-in") {
-        composable("sign-in") {
-            SignInScreen(api) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val ui = remember { context.getSharedPreferences("orin_ui", android.content.Context.MODE_PRIVATE) }
+    val start = when {
+        signedIn -> "gate"
+        ui.getBoolean("welcome_seen", false) -> "sign-in"
+        else -> "welcome"
+    }
+    LaunchedEffect(oauth) {
+        val result = oauth ?: return@LaunchedEffect
+        onOAuthHandled()
+        if (result.code != null) {
+            try {
+                api.completeOAuth(result.code)
                 signedIn = true
-                nav.navigate("home") { popUpTo("sign-in") { inclusive = true } }
+                nav.navigate("gate") { popUpTo(0) { inclusive = true } }
+            } catch (e: Exception) {
+                Toast.makeText(context, e.message ?: "Google sign-in failed. Try again.", Toast.LENGTH_LONG).show()
             }
+        } else {
+            Toast.makeText(context, result.error ?: "Google sign-in was cancelled.", Toast.LENGTH_LONG).show()
+        }
+    }
+    NavHost(navController = nav, startDestination = start) {
+        composable("welcome") {
+            WelcomeScreen {
+                ui.edit().putBoolean("welcome_seen", true).apply()
+                nav.navigate("sign-in") { popUpTo("welcome") { inclusive = true } }
+            }
+        }
+        composable("sign-in") {
+            AuthScreen(
+                api,
+                onGoogle = {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(api.googleAuthUrl()))) }
+                        .onFailure { Toast.makeText(context, "No browser found to open Google sign-in.", Toast.LENGTH_LONG).show() }
+                },
+                onDone = {
+                    signedIn = true
+                    nav.navigate("gate") { popUpTo("sign-in") { inclusive = true } }
+                },
+            )
+        }
+        composable("gate") {
+            GateScreen(
+                api,
+                onOnboard = { nav.navigate("onboarding") { popUpTo("gate") { inclusive = true } } },
+                onHome = { nav.navigate("home") { popUpTo("gate") { inclusive = true } } },
+            )
+        }
+        composable("onboarding") {
+            OnboardingScreen(api) { nav.navigate("home") { popUpTo("onboarding") { inclusive = true } } }
         }
         composable("home") {
             HomeScreen(
@@ -52,6 +125,7 @@ fun OrinApp(api: OrinApi) {
                 onWorkspace = { e, r, t -> nav.navigate("workspace/$e/$r/${android.net.Uri.encode(t)}") },
                 onTeam = { id, t -> nav.navigate("team/$id/${android.net.Uri.encode(t)}") },
                 onJudge = { e, t -> nav.navigate("judge/$e/${android.net.Uri.encode(t)}") },
+                onProfile = { nav.navigate("profile") },
                 onSignOut = {
                     api.signOut()
                     signedIn = false
@@ -59,6 +133,7 @@ fun OrinApp(api: OrinApi) {
                 },
             )
         }
+        composable("profile") { ProfileEditScreen(api, onBack = { nav.popBackStack() }) }
         composable("event/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) {
             EventDetailScreen(api, it.arguments!!.getString("id")!!, onBack = { nav.popBackStack() })
         }

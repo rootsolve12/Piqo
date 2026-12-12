@@ -335,10 +335,17 @@ export type Database = {
       audit_log: Table<AuditEntry>
       portfolio_settings: Table<PortfolioSettings, 'user_id'>
       portfolio_views: Table<PortfolioViews, 'user_id'>
+      mentor_requests: Table<MentorRequest, 'college_id' | 'topic' | 'message'>
+      platform_incidents: Table<PlatformIncident, 'title'>
+      profile_details: Table<ProfileDetails>
     }
     Views: Record<string, never>
     Functions: {
       track_event_view: Fn<{ p_event: string }, undefined>
+      mentor_claim: Fn<{ p_request: string }, undefined>
+      mentor_answer: Fn<{ p_request: string; p_answer: string }, undefined>
+      mentor_close: Fn<{ p_request: string }, undefined>
+      set_report_schedule: Fn<{ p_report: string; p_schedule: ReportSchedule }, SavedReport>
       search_people: Fn<{ p_query: string; p_limit?: number }, PersonResult[]>
       organizer_set_payment: Fn<{ p_registration: string; p_status: string; p_reference?: string | null }, Registration>
       accept_terms: Fn<Record<string, never>, undefined>
@@ -371,6 +378,7 @@ export type Database = {
       submit_project: Fn<{ p_project: string; p_round: string }, ProjectVersion>
       public_portfolio: Fn<{ p_user: string }, PublicPortfolio | null>
       record_portfolio_view: Fn<{ p_user: string }, undefined>
+      change_my_college: Fn<{ p_college: string }, undefined>
       organizer_profile: Fn<{ p_user: string }, OrganizerProfile | null>
       event_registration_counts: Fn<{ p_events: string[] }, { event_id: string; registrations: number }[]>
       register_solo: Fn<{ p_event: string; p_answers?: Record<string, unknown> }, Registration>
@@ -691,8 +699,12 @@ export type SavedReport = {
   search: string
   date_from: string | null
   date_to: string | null
+  schedule: ReportSchedule
+  next_run_at: string | null
+  last_notified_at: string | null
   created_at: string
 }
+export type ReportSchedule = 'off' | 'weekly' | 'monthly'
 export type PlatformFlag = 'circles' | 'careers'
 export type PlatformStatus = { maintenance: boolean; maintenance_message: string; flags: Record<PlatformFlag, boolean> }
 export type Department = { id: string; college_id: string; name: string; created_at: string }
@@ -712,4 +724,45 @@ export type PlatformStats = {
   certificates: number
   open_tickets: number
   open_flags: number
+}
+
+export type MentorStatus = 'open' | 'claimed' | 'answered' | 'closed'
+export type MentorRequest = {
+  id: string
+  requester_id: string
+  college_id: string
+  event_id: string | null
+  topic: string
+  message: string
+  status: MentorStatus
+  mentor_id: string | null
+  answer: string | null
+  answered_at: string | null
+  created_at: string
+}
+export type IncidentSeverity = 'info' | 'minor' | 'major'
+export type IncidentStatus = 'investigating' | 'identified' | 'monitoring' | 'resolved'
+export type ProfileDetails = {
+  user_id: string
+  phone: string | null
+  roll_number: string | null
+  course: string | null
+  graduation_year: number | null
+  city: string | null
+  github_url: string | null
+  linkedin_url: string | null
+  interests: string[]
+  updated_at: string
+}
+
+export type PlatformIncident = {
+  id: string
+  title: string
+  details: string | null
+  severity: IncidentSeverity
+  status: IncidentStatus
+  started_at: string
+  resolved_at: string | null
+  created_by: string | null
+  created_at: string
 }

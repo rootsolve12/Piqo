@@ -8,8 +8,10 @@ import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { FieldError, Input, Label, Select } from '@/components/ui/input'
-import { useColleges } from '@/features/events/api'
-import { uploadAvatar, useDepartments, useUpdateProfile } from '@/features/profile/api'
+import { CollegeChanger } from '@/features/colleges/CollegeChanger'
+import { uploadAvatar, useDepartments, useMyDetails, useSaveMyDetails, useUpdateProfile } from '@/features/profile/api'
+import { DetailsFields } from '@/features/profile/DetailsFields'
+import { formFromDetails, validateDetails, type DetailsForm } from '@/features/profile/details'
 import { Avatar } from '@/features/profile/Avatar'
 import { YEAR_OPTIONS } from '@/features/profile/years'
 import type { YearOfStudy } from '@/lib/database.types'
@@ -20,14 +22,17 @@ import { SettingsNav } from './SettingsNav'
 export function ProfilePage() {
   const { profile, session } = useAuth()
   const update = useUpdateProfile()
-  const colleges = useColleges()
   const departments = useDepartments(profile?.college_id)
+  const myDetails = useMyDetails()
+  const saveDetails = useSaveMyDetails()
+  const [draft, setDraft] = useState<DetailsForm | null>(null)
+  const detailsForm = draft ?? formFromDetails(myDetails.data)
+  const detailsInvalid = Object.keys(validateDetails(detailsForm)).length > 0
   const [name, setName] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const value = name ?? profile?.full_name ?? ''
   const error = value.trim().length < 2 ? 'Enter your name' : undefined
-  const college = profile?.college_id ? colleges.data?.get(profile.college_id)?.name : undefined
 
   async function onAvatar(file: File | undefined) {
     if (!file || !session) return
@@ -78,10 +83,6 @@ export function ProfilePage() {
               <dt className="text-text-2">Role</dt>
               <dd>{profile ? ROLE_LABEL[profile.role] : ''}</dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="text-text-2">College</dt>
-              <dd>{college ?? 'Not set'}</dd>
-            </div>
             {departments.data && departments.data.length > 0 && (
               <div className="flex items-center justify-between gap-4">
                 <dt className="text-text-2">
@@ -129,9 +130,30 @@ export function ProfilePage() {
               <dd>{session?.user.email}</dd>
             </div>
           </dl>
+          <div className="border-t border-border pt-4">
+            <CollegeChanger />
+          </div>
+        </Card>
+        <Card className="grid gap-4 p-6">
+          <div>
+            <h2 className="text-base font-semibold">Study and contact details</h2>
+            <p className="text-sm text-text-2">
+              Shown on your profile page, to you. Your phone, roll number and course are visible only to you and your college admins.
+            </p>
+          </div>
+          <DetailsFields value={detailsForm} onChange={setDraft} showErrors />
+          <div>
+            <Button
+              type="button"
+              disabled={draft === null || detailsInvalid || saveDetails.isPending}
+              onClick={() => saveDetails.mutate(detailsForm, { onSuccess: () => setDraft(null) })}
+            >
+              {saveDetails.isPending ? 'Saving…' : 'Save details'}
+            </Button>
+          </div>
         </Card>
         <p className="text-sm text-text-2">
-          Want to change your headline, about or skills? <Link to="/portfolio/edit" className="font-medium text-primary-text hover:underline">Edit your profile</Link>.
+          Want to change your headline, about or skills? <Link to="/profile/edit" className="font-medium text-primary-text hover:underline">Edit your profile</Link>.
         </p>
       </div>
     </div>

@@ -2,21 +2,24 @@ import { ChevronRight, LogOut, Menu, Search, Settings, UserRound, X } from 'luci
 import { DropdownMenu } from 'radix-ui'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { useIdleSignOut } from '@/auth/useIdleSignOut'
 import { useAuth } from '@/auth/useAuth'
 import { Logo } from '@/components/Logo'
 import { OfflineBanner } from '@/components/OfflineBanner'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { useNotificationsRealtime } from '@/features/notifications/api'
 import { NotificationsDrawer } from '@/features/notifications/NotificationsDrawer'
 import { Avatar } from '@/features/profile/Avatar'
 import { ROLE_LABEL, homePathFor } from '@/lib/roles'
 import { cn } from '@/lib/utils'
+import { CommandMenu } from './CommandMenu'
 import { CrumbContext, PageIconContext } from './crumbs'
-import { activeItem, type NavSection } from './nav'
+import { activeItem, sectionOpen, type NavSection } from './nav'
 
 export type { NavItem, NavSection } from './nav'
 
-export type Shell = 'student' | 'college' | 'admin'
+export type Shell = 'student' | 'college' | 'organizer' | 'admin'
 
 /**
  * The atlas web shell used by every role area: a 248px sidebar (wordmark, workspace card, grouped
@@ -37,30 +40,49 @@ export function AppShell({
   searchPlaceholder?: string
 }) {
   const [open, setOpen] = useState(false)
+  const [palette, setPalette] = useState(false)
+  const swipeStart = useRef<number | null>(null)
   const { profile } = useAuth()
   const { pathname } = useLocation()
   useNotificationsRealtime()
+  useIdleSignOut(shell === 'admin' ? 20 : shell === 'college' || shell === 'organizer' ? 30 : null)
   const current = activeItem(sections, pathname)
   const [pageTitle, setPageTitle] = useState<string | null>(null)
+  const [opened, setOpened] = useState<Record<string, boolean>>({})
   const exact = current && current.to === pathname
   const crumb = (exact ? current.label : (pageTitle ?? current?.label)) ?? areaLabel
 
   const nav = (
     <nav aria-label={areaLabel} className="flex flex-1 flex-col overflow-y-auto">
-      {sections.map((section, i) => (
+      {sections.map((section, i) => {
+        const shown = sectionOpen(section, pathname, Boolean(opened[section.title ?? '']))
+        const badge = section.items.reduce((n, it) => n + (it.count ?? 0), 0)
+        return (
         <div key={section.title ?? i} className="flex flex-col gap-px">
-          {section.title ? (
+          {section.title && section.collapsed ? (
+            <button
+              type="button"
+              aria-expanded={shown}
+              onClick={() => setOpened((o) => ({ ...o, [section.title!]: !shown }))}
+              className="mt-3 flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-left text-[11px] leading-[14px] font-semibold tracking-[.07em] text-muted-foreground uppercase outline-none hover:text-foreground focus-visible:shadow-[0_0_0_3px_var(--ring)]"
+            >
+              <ChevronRight className={cn('size-3 transition-transform', shown && 'rotate-90')} aria-hidden />
+              {section.title}
+              {!shown && badge > 0 && <span className="ml-auto size-1.5 rounded-full bg-primary" aria-label="Has updates" />}
+            </button>
+          ) : section.title ? (
             <p className="px-2.5 pt-4 pb-1.5 text-[11px] leading-[14px] font-semibold tracking-[.07em] text-muted-foreground uppercase">
               {section.title}
             </p>
           ) : (
             i > 0 && <div className="h-1.5" />
           )}
-          {section.items.map((item) => (
+          {shown && section.items.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.end}
+              viewTransition
               onClick={() => setOpen(false)}
               className={({ isActive }) =>
                 cn(
@@ -88,7 +110,8 @@ export function AppShell({
             </NavLink>
           ))}
         </div>
-      ))}
+        )
+      })}
     </nav>
   )
 
@@ -117,7 +140,7 @@ export function AppShell({
         <AccountMenu />
       </aside>
 
-      <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-surface px-4 lg:ml-[248px] lg:px-6">
+      <header className="sticky top-0 z-20 flex min-h-14 items-center gap-3 border-b border-border bg-surface px-4 pt-[env(safe-area-inset-top)] lg:ml-[248px] lg:px-6">
         <Button
           variant="ghost"
           size="icon"
@@ -145,24 +168,37 @@ export function AppShell({
           <span className="truncate text-foreground">{crumb}</span>
         </div>
         <span className="flex-1" />
-        <TopSearch placeholder={searchPlaceholder} />
+        <TopSearch placeholder={searchPlaceholder} onPalette={() => setPalette(true)} />
+        <ThemeToggle />
         <NotificationsDrawer />
       </header>
 
       {open && (
-        <div className="fixed inset-x-0 top-14 bottom-0 z-20 flex flex-col bg-sidebar px-3 py-3 lg:hidden">
+        <div
+          className="fixed inset-x-0 top-14 bottom-0 z-20 flex flex-col bg-sidebar px-3 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden"
+          onTouchStart={(e) => (swipeStart.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            // A left swipe closes the menu, like dismissing a sheet.
+            if (swipeStart.current !== null && swipeStart.current - e.changedTouches[0].clientX > 70) setOpen(false)
+            swipeStart.current = null
+          }}
+        >
           {workspace}
           {nav}
           <AccountMenu />
         </div>
       )}
 
+      <CommandMenu open={palette} onOpenChange={setPalette} sections={sections} />
+
       <main id="main" tabIndex={-1} className="outline-none lg:pl-[248px]">
         <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
           <PageIconContext.Provider value={current?.icon}>
             <CrumbContext.Provider value={setPageTitle}>
             <OfflineBanner />
-            <Outlet />
+            <div key={pathname.split('/')[1] ?? ''} className="m-reveal flex flex-col gap-6">
+              <Outlet />
+            </div>
             </CrumbContext.Provider>
           </PageIconContext.Provider>
         </div>
@@ -172,7 +208,7 @@ export function AppShell({
 }
 
 /** Top bar search. Enter opens Explore with the query; ⌘K or Ctrl+K focuses it from anywhere. */
-function TopSearch({ placeholder }: { placeholder: string }) {
+function TopSearch({ placeholder, onPalette }: { placeholder: string; onPalette: () => void }) {
   const navigate = useNavigate()
   const ref = useRef<HTMLInputElement>(null)
   const [q, setQ] = useState('')
@@ -180,12 +216,12 @@ function TopSearch({ placeholder }: { placeholder: string }) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        ref.current?.focus()
+        onPalette()
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [onPalette])
   return (
     <form
       role="search"
@@ -205,9 +241,15 @@ function TopSearch({ placeholder }: { placeholder: string }) {
         aria-label="Search"
         className="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground focus-visible:shadow-none"
       />
-      <kbd className="rounded border border-border bg-surface px-[5px] py-[3px] font-mono text-[11px] leading-none text-muted-foreground">
+      <button
+        type="button"
+        onClick={onPalette}
+        aria-label="Open command menu"
+        title="Command menu (Ctrl+K or ⌘K)"
+        className="rounded border border-border bg-surface px-[5px] py-[3px] font-mono text-[11px] leading-none text-muted-foreground hover:text-foreground"
+      >
         ⌘K
-      </kbd>
+      </button>
     </form>
   )
 }

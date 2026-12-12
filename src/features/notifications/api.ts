@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useId } from 'react'
 import { useAuth } from '@/auth/useAuth'
 import { supabase } from '@/lib/supabase'
 
@@ -8,10 +8,11 @@ export function useNotificationsRealtime() {
   const { session } = useAuth()
   const userId = session?.user.id
   const queryClient = useQueryClient()
+  const instance = useId()
   useEffect(() => {
     if (!userId) return
     const channel = supabase
-      .channel(`notifications:${userId}`)
+      .channel(`notifications:${userId}:${instance}`)
       .on(
         'postgres_changes',
         { event: 'INSERT', schema: 'public', table: 'notifications', filter: `user_id=eq.${userId}` },
@@ -21,7 +22,7 @@ export function useNotificationsRealtime() {
     return () => {
       void supabase.removeChannel(channel)
     }
-  }, [userId, queryClient])
+  }, [userId, queryClient, instance])
 }
 
 export function useNotifications() {

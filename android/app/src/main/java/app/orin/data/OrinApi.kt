@@ -17,6 +17,7 @@ class ApiException(message: String, val code: Int = 0) : Exception(message)
 
 /** Talks to Supabase (GoTrue + PostgREST) over HTTPS. Every rule is enforced server-side by RLS. */
 class OrinApi(context: Context) {
+
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false; encodeDefaults = true }
     private val http = OkHttpClient()
     private val prefs = context.getSharedPreferences("orin_session", Context.MODE_PRIVATE)
@@ -91,7 +92,7 @@ class OrinApi(context: Context) {
         store(json.decodeFromString(SessionTokens.serializer(), text))
     }
 
-    /** Emails a one-time sign-in code. Never creates an account: people sign up on the web first. */
+    /** Emails a one-time sign-in code to an existing account. Accounts are created through [signUp]. */
     suspend fun requestSignInCode(email: String) {
         withContext(Dispatchers.IO) {
             execute(request("$base/auth/v1/otp", json.encodeToString(OtpRequestBody.serializer(), OtpRequestBody(email.trim())), auth = false))
@@ -124,6 +125,110 @@ class OrinApi(context: Context) {
         call { request("$base/auth/v1/user", json.encodeToString(NewPasswordBody.serializer(), NewPasswordBody(password)), put = true) }
     }
 
+    /** Creates an account. Supabase emails a code; [verifySignupCode] finishes it. */
+    suspend fun signUp(fullName: String, email: String, password: String) {
+        val text = withContext(Dispatchers.IO) {
+            execute(request("$base/auth/v1/signup", json.encodeToString(SignUpBody.serializer(), SignUpBody(email.trim(), password, SignUpMeta(fullName.trim()))), auth = false))
+        }
+        // With email confirmation on there is no session yet. If the project auto-confirms, the reply is a session.
+        runCatching { json.decodeFromString(SessionTokens.serializer(), text) }.getOrNull()?.let { store(it) }
+    }
+
+    suspend fun verifySignupCode(email: String, code: String) {
+        val text = withContext(Dispatchers.IO) {
+            execute(request("$base/auth/v1/verify", json.encodeToString(OtpVerifyBody.serializer(), OtpVerifyBody(email.trim(), code.replace(" ", ""), "signup")), auth = false))
+        }
+        store(json.decodeFromString(SessionTokens.serializer(), text))
+    }
+
+    /**
+     * Google sign-in through Supabase in the phone's browser, using PKCE. The browser returns to
+     * app.orin://auth-callback?code=..., which MainActivity hands to [completeOAuth].
+     */
+    fun googleAuthUrl(): String {
+        val bytes = ByteArray(48).also { java.security.SecureRandom().nextBytes(it) }
+        val verifier = android.util.Base64.encodeToString(bytes, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP)
+        prefs.edit().putString("pkce_verifier", verifier).apply()
+        val digest = java.security.MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray(Charsets.US_ASCII))
+        val challenge = android.util.Base64.encodeToString(digest, android.util.Base64.URL_SAFE or android.util.Base64.NO_PADDING or android.util.Base64.NO_WRAP)
+        return "$base/auth/v1/authorize".toHttpUrl().newBuilder()
+            .addQueryParameter("provider", "google")
+            .addQueryParameter("redirect_to", REDIRECT)
+            .addQueryParameter("code_challenge", challenge)
+            .addQueryParameter("code_challenge_method", "s256")
+            .build().toString()
+    }
+
+    suspend fun completeOAuth(code: String) {
+        val verifier = prefs.getString("pkce_verifier", null) ?: throw ApiException("Google sign-in expired. Start again.")
+        val text = withContext(Dispatchers.IO) {
+            execute(request("$base/auth/v1/token?grant_type=pkce", json.encodeToString(PkceBody.serializer(), PkceBody(code, verifier)), auth = false))
+        }
+        prefs.edit().remove("pkce_verifier").apply()
+        store(json.decodeFromString(SessionTokens.serializer(), text))
+    }
+
+    /** True when the signed-in person still has to choose a name and college. */
+    suspend fun needsOnboarding(): Boolean {
+        val uid = userId ?: return false
+        val text = call { request(rest("profiles", "select" to "onboarded_at,full_name,college_id", "id" to "eq.$uid")) }
+        val row = json.decodeFromString(ListSerializer(ProfileGate.serializer()), text).firstOrNull()
+        return row != null && row.onboardedAt == null
+    }
+
+    suspend fun profileGate(): ProfileGate? {
+        val uid = userId ?: return null
+        val text = call { request(rest("profiles", "select" to "onboarded_at,full_name,college_id", "id" to "eq.$uid")) }
+        return json.decodeFromString(ListSerializer(ProfileGate.serializer()), text).firstOrNull()
+    }
+
+    suspend fun mentorRequests(): List<MentorRequestRow> {
+        val text = call { request(rest("mentor_requests", "select" to "id,topic,message,status,answer,answered_at,created_at", "order" to "created_at.desc")) }
+        return json.decodeFromString(ListSerializer(MentorRequestRow.serializer()), text)
+    }
+
+    suspend fun askMentor(topic: String, message: String) {
+        val college = profileGate()?.collegeId ?: throw ApiException("Add your college to your profile first.")
+        call { request("$base/rest/v1/mentor_requests", json.encodeToString(NewMentorRequest.serializer(), NewMentorRequest(college, topic.trim(), message.trim()))) }
+    }
+
+    suspend fun closeMentorRequest(id: String) {
+        call { request("$base/rest/v1/rpc/mentor_close", "{\"p_request\":\"$id\"}") }
+    }
+
+    suspend fun colleges(): List<CollegeRow> {
+        val text = call { request(rest("colleges", "select" to "id,name,city", "order" to "name")) }
+        return json.decodeFromString(ListSerializer(CollegeRow.serializer()), text)
+    }
+
+    suspend fun completeOnboarding(fullName: String, collegeId: String?) {
+        val uid = userId ?: throw ApiException("Sign in first.")
+        call { request("$base/rest/v1/rpc/accept_terms", "{}") }
+        call {
+            request(
+                rest("profiles", "id" to "eq.$uid"),
+                json.encodeToString(OnboardPatch.serializer(), OnboardPatch(fullName.trim(), collegeId, java.time.Instant.now().toString())),
+                patch = true,
+            )
+        }
+    }
+
+    suspend fun profileEdit(): ProfileEditRow? {
+        val uid = userId ?: return null
+        val text = call { request(rest("profiles", "select" to "full_name,headline,bio,college_id", "id" to "eq.$uid")) }
+        return json.decodeFromString(ListSerializer(ProfileEditRow.serializer()), text).firstOrNull()
+    }
+
+    suspend fun saveProfileText(headline: String, bio: String) {
+        val uid = userId ?: throw ApiException("Sign in first.")
+        call { request(rest("profiles", "id" to "eq.$uid"), json.encodeToString(ProfileTextPatch.serializer(), ProfileTextPatch(headline.trim(), bio.trim())), patch = true) }
+    }
+
+    /** Students only; the database checks the role and that the college is active. */
+    suspend fun changeCollege(collegeId: String) {
+        call { request("$base/rest/v1/rpc/change_my_college", json.encodeToString(ChangeCollegeBody.serializer(), ChangeCollegeBody(collegeId))) }
+    }
+
     fun signOut() = store(null)
 
     private fun rest(path: String, vararg query: Pair<String, String>): String {
@@ -133,7 +238,7 @@ class OrinApi(context: Context) {
 
     suspend fun events(search: String): List<EventSummary> {
         val q = mutableListOf(
-            "select" to "id,title,summary,category,mode,venue,starts_at,ends_at,status,team_max",
+            "select" to "id,title,summary,category,mode,venue,starts_at,ends_at,status,team_max,fee_amount,fee_currency",
             "status" to "in.(published,registration_closed,in_progress)",
             "order" to "starts_at.asc.nullslast",
             "limit" to "60",
@@ -145,7 +250,7 @@ class OrinApi(context: Context) {
 
     suspend fun event(id: String): EventSummary? {
         val text = call {
-            request(rest("events", "select" to "id,title,summary,category,mode,venue,starts_at,ends_at,status,team_max,about_text", "id" to "eq.$id"))
+            request(rest("events", "select" to "id,title,summary,category,mode,venue,starts_at,ends_at,status,team_max,about_text,fee_amount,fee_currency", "id" to "eq.$id"))
         }
         return json.decodeFromString(ListSerializer(EventSummary.serializer()), text).firstOrNull()
     }
@@ -156,7 +261,7 @@ class OrinApi(context: Context) {
             request(
                 rest(
                     "registrations",
-                    "select" to "id,event_id,status,checked_in_at,team_id,events(title,starts_at,venue)",
+                    "select" to "id,event_id,status,checked_in_at,team_id,created_at,events(title,starts_at,venue)",
                     "user_id" to "eq.$uid",
                     "status" to "neq.withdrawn",
                     "order" to "created_at.desc",
@@ -358,8 +463,14 @@ class OrinApi(context: Context) {
     }
 
     suspend fun opportunities(): List<OpportunityRow> {
-        val text = call { request(rest("opportunities", "select" to "id,title,company,location,kind,duration,compensation", "is_open" to "eq.true", "order" to "created_at.desc")) }
+        val text = call { request(rest("opportunities", "select" to "id,title,company,location,kind,duration,compensation,skills", "is_open" to "eq.true", "order" to "created_at.desc")) }
         return json.decodeFromString(ListSerializer(OpportunityRow.serializer()), text)
+    }
+
+    suspend fun mySkills(): List<String> {
+        val uid = userId ?: return emptyList()
+        val text = call { request(rest("profiles", "select" to "skills", "id" to "eq.$uid")) }
+        return json.decodeFromString(ListSerializer(ProfileSkills.serializer()), text).firstOrNull()?.skills.orEmpty()
     }
 
     suspend fun myApplications(): Map<String, String> {
@@ -465,5 +576,8 @@ class OrinApi(context: Context) {
         }
     }
 
-    companion object { const val MAX_UPLOAD_BYTES = 25 * 1024 * 1024 }
+    companion object {
+        const val MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+        const val REDIRECT = "app.orin://auth-callback"
+    }
 }

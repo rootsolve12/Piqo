@@ -1,23 +1,18 @@
-import { X } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { Button } from '@/components/ui/button'
-import { Input, Label, Textarea } from '@/components/ui/input'
 import { Segmented } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Switch } from '@/components/ui/switch'
 import { PortfolioView } from '@/features/profile/PortfolioView'
-import { usePublicPortfolio, useSavePortfolioSettings, useUpdateProfile } from '@/features/profile/api'
+import { usePublicPortfolio, useSavePortfolioSettings } from '@/features/profile/api'
 import { THEMES, VISIBILITY_LABEL } from '@/features/profile/portfolio'
 import { usePageCrumb } from '@/layouts/crumbs'
 import type { PortfolioTheme, PortfolioVisibility, PublicPortfolio } from '@/lib/database.types'
 import { cn } from '@/lib/utils'
 
 type Draft = {
-  headline: string
-  bio: string
-  skills: string[]
   theme: PortfolioTheme
   visibility: PortfolioVisibility
   show_events: boolean
@@ -25,11 +20,7 @@ type Draft = {
   show_certificates: boolean
 }
 
-const fromPortfolio = (p: PublicPortfolio, profileSkills: string[]): Draft => ({
-  headline: p.headline ?? '',
-  bio: p.bio ?? '',
-  // The portfolio hides skills when that section is off, so start from the profile itself.
-  skills: profileSkills,
+const fromPortfolio = (p: PublicPortfolio): Draft => ({
   theme: p.settings.theme,
   visibility: p.settings.visibility,
   show_events: p.settings.show_events,
@@ -43,53 +34,38 @@ const SECTIONS = [
   { key: 'show_certificates', label: 'Certificates' },
 ] as const
 
-/** Portfolio editor with live preview (atlas STU-51W). */
+/** Portfolio look and sections, with a live preview. Name, headline, about and skills are edited in Edit profile. */
 export function PortfolioEditor() {
-  usePageCrumb('Edit')
+  usePageCrumb('Customize')
   const { session, profile } = useAuth()
   const portfolio = usePublicPortfolio(session?.user.id)
   if (portfolio.isPending || !profile) return <Skeleton className="h-[640px] w-full" />
   if (!portfolio.data) return null
-  return <Editor initial={fromPortfolio(portfolio.data, profile.skills)} data={portfolio.data} />
+  return <Editor initial={fromPortfolio(portfolio.data)} data={portfolio.data} />
 }
 
 function Editor({ initial, data }: { initial: Draft; data: PublicPortfolio }) {
   const navigate = useNavigate()
   const [draft, setDraft] = useState(initial)
-  const [skill, setSkill] = useState('')
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
-  const updateProfile = useUpdateProfile()
   const saveSettings = useSavePortfolioSettings()
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial)
-  const saving = updateProfile.isPending || saveSettings.isPending
+  const saving = saveSettings.isPending
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setDraft((d) => ({ ...d, [k]: v }))
 
-  const addSkill = () => {
-    const s = skill.trim()
-    if (s && !draft.skills.includes(s) && draft.skills.length < 20) set('skills', [...draft.skills, s])
-    setSkill('')
-  }
-
   const save = async () => {
-    await Promise.all([
-      updateProfile.mutateAsync({ headline: draft.headline.trim() || null, bio: draft.bio.trim() || null, skills: draft.skills }),
-      saveSettings.mutateAsync({
-        theme: draft.theme,
-        visibility: draft.visibility,
-        show_events: draft.show_events,
-        show_skills: draft.show_skills,
-        show_certificates: draft.show_certificates,
-      }),
-    ])
-    navigate('/portfolio')
+    await saveSettings.mutateAsync({
+      theme: draft.theme,
+      visibility: draft.visibility,
+      show_events: draft.show_events,
+      show_skills: draft.show_skills,
+      show_certificates: draft.show_certificates,
+    })
+    navigate('/profile')
   }
 
   const preview: PublicPortfolio = {
     ...data,
-    headline: draft.headline || null,
-    bio: draft.bio || null,
-    skills: draft.show_skills ? draft.skills : [],
-    stats: { ...data.stats, skills: draft.skills.length },
     settings: { ...data.settings, ...draft },
   }
 
@@ -103,50 +79,13 @@ function Editor({ initial, data }: { initial: Draft; data: PublicPortfolio }) {
         }}
       >
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-semibold">Edit profile</h1>
+          <h1 className="text-xl font-semibold">Customize portfolio</h1>
           <span className="text-[13px] text-text-2">{dirty ? 'Unsaved changes' : 'Saved'}</span>
         </div>
 
-        <div className="grid gap-1.5">
-          <Label htmlFor="headline">Headline</Label>
-          <Input id="headline" maxLength={160} value={draft.headline} onChange={(e) => set('headline', e.target.value)} placeholder="e.g. ML engineer building climate tools" />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="bio">About</Label>
-          <Textarea id="bio" rows={4} maxLength={2000} value={draft.bio} onChange={(e) => set('bio', e.target.value)} />
-        </div>
-        <div className="grid gap-2">
-          <Label htmlFor="skill">Skills</Label>
-          {draft.skills.length > 0 && (
-            <div className="flex flex-wrap gap-1.5">
-              {draft.skills.map((s) => (
-                <span key={s} className="flex items-center gap-1 rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary-text">
-                  {s}
-                  <button type="button" aria-label={`Remove ${s}`} onClick={() => set('skills', draft.skills.filter((x) => x !== s))}>
-                    <X className="size-3" />
-                  </button>
-                </span>
-              ))}
-            </div>
-          )}
-          <div className="flex gap-2">
-            <Input
-              id="skill"
-              value={skill}
-              placeholder="Add a skill and press Enter"
-              onChange={(e) => setSkill(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault()
-                  addSkill()
-                }
-              }}
-            />
-            <Button type="button" variant="secondary" onClick={addSkill}>
-              Add
-            </Button>
-          </div>
-        </div>
+        <p className="rounded-lg bg-sunken px-3.5 py-3 text-sm text-text-2">
+          Name, headline, about and skills live in <Link to="/profile/edit" className="font-medium text-primary-text hover:underline">Edit profile</Link>.
+        </p>
 
         <fieldset className="grid gap-2">
           <legend className="mb-2 text-sm font-medium">Sections</legend>
@@ -190,7 +129,7 @@ function Editor({ initial, data }: { initial: Draft; data: PublicPortfolio }) {
           <Button type="submit" disabled={!dirty || saving}>
             {saving ? 'Saving…' : 'Save changes'}
           </Button>
-          <Button type="button" variant="ghost" onClick={() => navigate('/portfolio')}>
+          <Button type="button" variant="ghost" onClick={() => navigate('/profile')}>
             Cancel
           </Button>
         </div>

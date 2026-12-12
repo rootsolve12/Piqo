@@ -1,10 +1,11 @@
+import { ClearableSearch } from '@/components/motion/ClearableSearch'
 import { Building2, Pause, Play } from 'lucide-react'
 import { useState } from 'react'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { ResponsiveTable } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
-import { Input, Select } from '@/components/ui/input'
+import { Select } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAllColleges, usePlatformEvents, useSetCollegeStatus } from '@/features/admin/api'
 import { bucketOf } from '@/features/college/queue'
@@ -39,14 +40,9 @@ export function Colleges() {
     <>
       <PageHeader title="Colleges" description="Every college on Orin. Suspending one hides its events and stops new ones going live." />
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Input
-          type="search"
-          placeholder="Search by name or city"
-          aria-label="Search colleges"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="sm:max-w-sm"
-        />
+        <div className="sm:w-full sm:max-w-sm">
+          <ClearableSearch placeholder="Search by name or city" aria-label="Search colleges" value={query} onValueChange={setQuery} />
+        </div>
         <Select
           aria-label="Filter by status"
           value={statusFilter}

@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSystemHealth } from '@/features/platform/api'
 import { relative } from '@/lib/dates'
+import { IncidentAdmin } from '@/pages/admin/IncidentAdmin'
 
 /** Live numbers from the database: queues that need people, notification volume, and the reminder job. */
 export function SystemHealth() {
@@ -13,7 +14,7 @@ export function SystemHealth() {
 
   return (
     <div className="grid max-w-4xl gap-5">
-      <PageHeader overline="Platform" title="System health" description="Real numbers from the database. This page refreshes itself every 30 seconds." />
+      <PageHeader overline="Platform" title="System health" description="Counts straight from the database. Refreshes every 30 seconds." />
       {!h ? (
         <Skeleton className="h-64 w-full" />
       ) : (
@@ -59,6 +60,7 @@ export function SystemHealth() {
           <StatsBar stats={[{ label: 'Database size', value: `${h.database_mb} MB` }]} />
         </>
       )}
+      <IncidentAdmin />
     </div>
   )
 }

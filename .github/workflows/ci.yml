@@ -20,6 +20,20 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  e2e:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e -- --trace off
+        env:
+          CI: 'true'
+
   database:
     runs-on: ubuntu-latest
     services:
@@ -52,3 +66,8 @@ jobs:
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
       - run: ./gradlew --no-daemon testDebugUnitTest assembleDebug lintDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: orin-android-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14

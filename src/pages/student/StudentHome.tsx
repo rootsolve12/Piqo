@@ -1,4 +1,6 @@
-import { Award, CalendarClock, Clock, Eye, Radar, Route, Ticket } from 'lucide-react'
+import { Award, CalendarClock, CalendarDays, Clock, Compass, Eye, Inbox as InboxIcon, Radar, Ticket } from 'lucide-react'
+import { GooeyFab } from '@/components/motion/GooeyFab'
+import { PopNumber } from '@/components/motion/PopNumber'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
@@ -21,6 +23,12 @@ import {
 import { EventCard } from '@/features/events/EventCard'
 import { EventGrid } from '@/features/events/EventGrid'
 import { useMyCertificates } from '@/features/profile/api'
+import { useMyApplications, useOpportunities } from '@/features/careers/api'
+import { useMentorRequests } from '@/features/mentors/api'
+import { useFeature } from '@/features/platform/api'
+import { matchingOpportunities, recentMentorAnswers } from '@/features/student/matches'
+import { weeklyDigest } from '@/features/student/digest'
+import { profileCompleteness } from '@/features/student/completeness'
 import { countdown, greeting, thisWeek } from '@/features/student/today'
 import { ROUND_TYPE_LABEL } from '@/features/events/rounds'
 import { format } from 'date-fns'
@@ -245,7 +253,31 @@ function ThisWeek() {
   )
 }
 
+function ProfileRing({ percent }: { percent: number }) {
+  const r = 22
+  const c = 2 * Math.PI * r
+  return (
+    <svg viewBox="0 0 56 56" className="size-14 shrink-0 -rotate-90" role="img" aria-label={`Profile ${percent}% complete`}>
+      <circle cx="28" cy="28" r={r} fill="none" strokeWidth="5" className="stroke-border" />
+      <circle
+        cx="28"
+        cy="28"
+        r={r}
+        fill="none"
+        strokeWidth="5"
+        strokeLinecap="round"
+        className="stroke-primary transition-[stroke-dashoffset] duration-700"
+        strokeDasharray={c}
+        strokeDashoffset={c * (1 - percent / 100)}
+      />
+    </svg>
+  )
+}
+
 function Progress() {
+  const { profile } = useAuth()
+  const done = profileCompleteness(profile)
+  const todo = done.items.filter((i) => !i.done)
   const regs = useMyRegistrations()
   const certs = useMyCertificates()
   const stats = [
@@ -269,11 +301,125 @@ function Progress() {
           </div>
         ))}
       </dl>
+      <div className="flex items-center gap-4 border-t border-divider p-4">
+        <div className="relative">
+          <ProfileRing percent={done.percent} />
+          <span className="absolute inset-0 grid place-items-center text-xs font-semibold tabular-nums">{done.percent}%</span>
+        </div>
+        <div className="min-w-0 text-sm">
+          <p className="font-medium">{todo.length === 0 ? 'Your profile is complete' : `Profile ${done.done} of ${done.total} done`}</p>
+          {todo.length > 0 && (
+            <Link to="/profile/edit" className="text-[13px] text-primary-text hover:underline">
+              Next: {todo[0].label.toLowerCase()}
+            </Link>
+          )}
+        </div>
+      </div>
       <div className="border-t border-divider px-4 py-3">
         <Link to="/certificates" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary-text hover:underline">
           <Award className="size-4" /> View certificates
         </Link>
       </div>
+    </Card>
+  )
+}
+
+function WeekRecap() {
+  const now = useNow()
+  const regs = useMyRegistrations()
+  const certs = useMyCertificates()
+  const rounds = useMyRounds()
+  if (!regs.data || !certs.data || !rounds.data) return null
+  const r = weeklyDigest(
+    {
+      joined: regs.data.map((x) => ({ at: x.created_at })),
+      certificates: certs.data.map((x) => ({ at: x.issued_at })),
+      deadlines: rounds.data.map((x) => ({ at: x.ends_at })),
+    },
+    now,
+  )
+  if (r.quiet) return null
+  const cells = [
+    { label: 'Events joined this week', value: r.joined },
+    { label: 'Certificates earned this week', value: r.certificates },
+    { label: 'Deadlines in the next 7 days', value: r.deadlines },
+  ]
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Your week</CardTitle>
+      </CardHeader>
+      <dl className="grid grid-cols-3 divide-x divide-divider">
+        {cells.map((c) => (
+          <div key={c.label} className="flex flex-col gap-1 p-4">
+            <dt className="text-xs text-muted-foreground">{c.label}</dt>
+            <dd className="text-[26px] leading-8 font-semibold tabular-nums">
+              <PopNumber value={c.value} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  )
+}
+
+function OpeningsForYou() {
+  const { profile } = useAuth()
+  const on = useFeature('careers')
+  const opps = useOpportunities()
+  const apps = useMyApplications()
+  if (!on || !opps.data || !apps.data) return null
+  const matches = matchingOpportunities(opps.data, profile?.skills ?? [], apps.data.map((a) => a.opportunity_id))
+  if (matches.length === 0) return null
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Openings that match your skills</CardTitle>
+        <Link to="/careers" className="text-[13px] font-medium text-primary-text hover:underline">
+          Career Bridge
+        </Link>
+      </CardHeader>
+      <ul className="divide-y divide-divider">
+        {matches.map(({ opp, shared }) => (
+          <li key={opp.id}>
+            <Link to="/careers" className="flex flex-col gap-0.5 px-4 py-3 hover:bg-surface-muted">
+              <span className="truncate text-[13.5px] font-medium">{opp.title}</span>
+              <span className="truncate text-xs text-muted-foreground">
+                {opp.company} · matches {shared.join(', ')}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+function MentorReplies() {
+  const now = useNow()
+  const reqs = useMentorRequests()
+  const { session } = useAuth()
+  const mine = reqs.data?.filter((r) => r.requester_id === session?.user.id)
+  const answered = mine ? recentMentorAnswers(mine, now) : []
+  if (answered.length === 0) return null
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Your mentor replied</CardTitle>
+        <Link to="/mentors" className="text-[13px] font-medium text-primary-text hover:underline">
+          Mentors
+        </Link>
+      </CardHeader>
+      <ul className="divide-y divide-divider">
+        {answered.slice(0, 2).map((r) => (
+          <li key={r.id}>
+            <Link to="/mentors" className="flex flex-col gap-0.5 px-4 py-3 hover:bg-surface-muted">
+              <span className="truncate text-[13.5px] font-medium">{r.topic}</span>
+              <span className="line-clamp-2 text-xs text-muted-foreground">{r.answer}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </Card>
   )
 }
@@ -328,18 +474,14 @@ export function StudentHome() {
               : `You have ${dueThisWeek} ${dueThisWeek === 1 ? 'deadline' : 'deadlines'} this week.`
         }
         actions={
-          <>
-            <Button asChild variant="secondary">
-              <Link to="/explore">
-                <Radar /> Find opportunities
-              </Link>
-            </Button>
+          // One action at a time: with nothing registered the way forward is to find an event; otherwise the Up next card below leads.
+          regs.data?.length === 0 ? (
             <Button asChild>
-              <Link to="/journey">
-                <Route /> My Journey
+              <Link to="/explore">
+                <Radar /> Find an event
               </Link>
             </Button>
-          </>
+          ) : undefined
         }
       />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
@@ -377,7 +519,19 @@ export function StudentHome() {
         </Card>
         <Progress />
       </div>
+      <WeekRecap />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <OpeningsForYou />
+        <MentorReplies />
+      </div>
       <PickedForYou />
+      <GooeyFab
+        items={[
+          { to: '/explore', label: 'Explore events', icon: <Compass className="size-5" /> },
+          { to: '/calendar', label: 'Calendar', icon: <CalendarDays className="size-5" /> },
+          { to: '/inbox', label: 'Inbox', icon: <InboxIcon className="size-5" /> },
+        ]}
+      />
     </>
   )
 }

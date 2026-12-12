@@ -1,5 +1,6 @@
 import { Download, FileBarChart } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
@@ -7,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useCollegeEvents, useCollegeStudents, useDeleteSavedReport, useDepartmentRollup, useSavedReports, useSaveReport } from '@/features/college/api'
+import { useCollegeEvents, useCollegeStudents, useDeleteSavedReport, useDepartmentRollup, useSavedReports, useSaveReport, useSetReportSchedule } from '@/features/college/api'
 import {
   buildReport,
   DEPARTMENT_COLUMNS,
@@ -19,7 +20,8 @@ import {
 import { useRegistrationStats } from '@/features/organizer/api'
 import { useDepartments } from '@/features/profile/api'
 import { downloadCsv, toCsv } from '@/lib/csv'
-import type { CollegeStudent, DepartmentRollup, SavedReport } from '@/lib/database.types'
+import type { CollegeStudent, DepartmentRollup, ReportSchedule, SavedReport } from '@/lib/database.types'
+import { formatDateTime } from '@/lib/dates'
 
 type Dataset = 'events' | 'students' | 'departments'
 
@@ -47,6 +49,9 @@ export function CollegeReports() {
   const saved = useSavedReports()
   const saveReport = useSaveReport()
   const deleteReport = useDeleteSavedReport()
+  const setSchedule = useSetReportSchedule()
+  const [params] = useSearchParams()
+  const [opened, setOpened] = useState<string | null>(null)
 
   function load(r: SavedReport) {
     setDataset(r.dataset)
@@ -54,6 +59,14 @@ export function CollegeReports() {
     setSearch(r.search)
     setFrom(r.date_from ?? '')
     setTo(r.date_to ?? '')
+  }
+
+  // A scheduled-report notification links here with ?report=<id>: open that report once.
+  const wanted = params.get('report')
+  if (wanted && wanted !== opened && saved.data) {
+    setOpened(wanted)
+    const r = saved.data.find((x) => x.id === wanted)
+    if (r) load(r)
   }
 
   const eventRows = useMemo<EventRow[]>(() => {
@@ -167,8 +180,22 @@ export function CollegeReports() {
               <li key={r.id} className="flex items-center justify-between gap-3 py-2">
                 <span>
                   <span className="font-medium">{r.name}</span> <span className="text-muted-foreground">· {r.dataset}</span>
+                  {r.schedule !== 'off' && r.next_run_at && (
+                    <span className="block text-xs text-muted-foreground">Next reminder {formatDateTime(r.next_run_at)}</span>
+                  )}
                 </span>
-                <span className="flex gap-2">
+                <span className="flex items-center gap-2">
+                  <select
+                    aria-label={`Repeat ${r.name}`}
+                    className="h-[30px] rounded-md border border-border bg-background px-2 text-xs"
+                    value={r.schedule}
+                    disabled={setSchedule.isPending}
+                    onChange={(e) => setSchedule.mutate({ id: r.id, schedule: e.target.value as ReportSchedule })}
+                  >
+                    <option value="off">No repeat</option>
+                    <option value="weekly">Weekly, Monday 9 AM</option>
+                    <option value="monthly">Monthly, 1st 9 AM</option>
+                  </select>
                   <Button size="sm" variant="secondary" onClick={() => load(r)}>
                     Load
                   </Button>

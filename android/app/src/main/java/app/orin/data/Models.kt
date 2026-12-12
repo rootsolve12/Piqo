@@ -26,6 +26,8 @@ data class EventSummary(
     val status: String = "published",
     @SerialName("team_max") val teamMax: Int = 1,
     @SerialName("about_text") val about: String? = null,
+    @SerialName("fee_amount") val feeAmount: Double? = null,
+    @SerialName("fee_currency") val feeCurrency: String? = null,
 )
 
 @Serializable
@@ -42,7 +44,38 @@ data class MyRegistration(
     val status: String,
     @SerialName("checked_in_at") val checkedInAt: String? = null,
     @SerialName("team_id") val teamId: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
     val events: EventRef? = null,
+)
+
+@Serializable
+data class SignUpBody(val email: String, val password: String, val data: SignUpMeta)
+
+@Serializable
+data class SignUpMeta(
+    @SerialName("full_name") val fullName: String,
+    @SerialName("terms_accepted") val termsAccepted: String = "true",
+    @SerialName("age_confirmed") val ageConfirmed: String = "true",
+)
+
+@Serializable
+data class PkceBody(@SerialName("auth_code") val authCode: String, @SerialName("code_verifier") val codeVerifier: String)
+
+@Serializable
+data class ProfileGate(
+    @SerialName("onboarded_at") val onboardedAt: String? = null,
+    @SerialName("full_name") val fullName: String? = null,
+    @SerialName("college_id") val collegeId: String? = null,
+)
+
+@Serializable
+data class CollegeRow(val id: String, val name: String, val city: String? = null)
+
+@Serializable
+data class OnboardPatch(
+    @SerialName("full_name") val fullName: String,
+    @SerialName("college_id") val collegeId: String?,
+    @SerialName("onboarded_at") val onboardedAt: String,
 )
 
 @Serializable
@@ -299,6 +332,7 @@ data class OpportunityRow(
     val kind: String,
     val duration: String? = null,
     val compensation: String? = null,
+    val skills: List<String> = emptyList(),
 )
 
 @Serializable
@@ -371,3 +405,35 @@ data class TeamMessageRow(val id: String, val body: String, @SerialName("created
 
 @Serializable
 data class NewTeamMessageBody(@SerialName("team_id") val teamId: String, @SerialName("channel_id") val channelId: String, val body: String)
+
+@Serializable
+data class MentorRequestRow(
+    val id: String,
+    val topic: String,
+    val message: String,
+    val status: String,
+    val answer: String? = null,
+    @SerialName("answered_at") val answeredAt: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+)
+
+@Serializable
+data class NewMentorRequest(
+    @SerialName("college_id") val collegeId: String,
+    val topic: String,
+    val message: String,
+)
+
+@Serializable
+data class ProfileEditRow(
+    @SerialName("full_name") val fullName: String = "",
+    val headline: String? = null,
+    val bio: String? = null,
+    @SerialName("college_id") val collegeId: String? = null,
+)
+
+@Serializable
+data class ProfileTextPatch(val headline: String, val bio: String)
+
+@Serializable
+data class ChangeCollegeBody(@SerialName("p_college") val college: String)

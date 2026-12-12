@@ -7,15 +7,20 @@ import androidx.compose.ui.graphics.Color
 
 // Colors ported from the Orin atlas student shell (src/index.css on the web).
 private val Scheme = lightColorScheme(
-    primary = Color(0xFF5A3FE0),
+    primary = Color(0xFF7A5AF0),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFF2EFFF),
-    onPrimaryContainer = Color(0xFF4A31BD),
-    background = Color(0xFFFAFAFC),
-    onBackground = Color(0xFF14131F),
-    surface = Color.White,
-    onSurface = Color(0xFF14131F),
-    outline = Color(0xFFE2E0EA),
+    primaryContainer = Color(0xFFEFE8FF),
+    onPrimaryContainer = Color(0xFF5628DC),
+    background = Color(0xFFFBF4EA),
+    onBackground = Color(0xFF2D241D),
+    surface = Color(0xFFFFFCF7),
+    onSurface = Color(0xFF2D241D),
+    outline = Color(0xFFEADCC8),
+    secondary = Color(0xFFFF7A59),
+    onSecondary = Color.White,
+    secondaryContainer = Color(0xFFFFE8DF),
+    onSecondaryContainer = Color(0xFFB0431F),
+    tertiary = Color(0xFFFFB020),
     error = Color(0xFFC62828),
 )
 

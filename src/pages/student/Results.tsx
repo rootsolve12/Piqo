@@ -1,4 +1,5 @@
-import { Trophy } from 'lucide-react'
+import { Share2, Trophy } from 'lucide-react'
+import { toast } from 'sonner'
 import { Link, useParams } from 'react-router'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEvent, useRounds } from '@/features/events/api'
 import { useLeaderboard } from '@/features/projects/api'
+import { winnerCardBlob } from '@/features/projects/winnerCard'
 
 /** Final results and leaderboard for a completed event (atlas STU-46W). */
 export function Results() {
@@ -43,6 +45,25 @@ export function Results() {
                 <Stat label="Final score" value={mine.total.toFixed(1)} />
                 <Stat label="Entrant" value={mine.label} />
               </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                className="mt-4"
+                onClick={async () => {
+                  const blob = await winnerCardBlob({ event: event.data?.title ?? 'Event results', rank: mine.rank, of: rows.length, score: mine.total })
+                  if (!blob) return toast.error('Could not make the card.')
+                  const file = new File([blob], 'orin-result.png', { type: 'image/png' })
+                  if (navigator.canShare?.({ files: [file] })) {
+                    await navigator.share({ files: [file], text: `I finished #${mine.rank} of ${rows.length} at ${event.data?.title ?? 'an event'} on Orin.` }).catch(() => {})
+                    return
+                  }
+                  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'orin-result.png' })
+                  a.click()
+                  URL.revokeObjectURL(a.href)
+                }}
+              >
+                <Share2 aria-hidden /> Share result card
+              </Button>
             </section>
           )}
           <div className="overflow-x-auto rounded-lg border bg-card">

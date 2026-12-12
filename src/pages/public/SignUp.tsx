@@ -55,7 +55,7 @@ export function SignUp() {
   }
 
   return (
-    <AuthLayout title="Create your account" subtitle="Discover events, register and track every round.">
+    <AuthLayout title="Create your account" subtitle="Find events, register, and follow each round.">
       <Button variant="secondary" className="w-full" onClick={() => void signInWithGoogle()}>
         <GoogleIcon /> Continue with Google
       </Button>

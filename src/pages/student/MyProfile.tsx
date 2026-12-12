@@ -1,15 +1,17 @@
-import { CheckCircle2, Circle, ExternalLink, Pencil, Settings, UserRound } from 'lucide-react'
-import { toast } from 'sonner'
-import { Link } from 'react-router'
+import { CheckCircle2, Circle, Palette, Pencil, UserRound } from 'lucide-react'
+import { useEffect } from 'react'
+import { Link, useLocation } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useDepartments, usePublicPortfolio } from '@/features/profile/api'
+import { useDepartments, useMyDetails, usePublicPortfolio } from '@/features/profile/api'
 import { PortfolioView } from '@/features/profile/PortfolioView'
 import { yearLabel } from '@/features/profile/years'
+import { useSkillPassport } from '@/features/skills/api'
+import { SkillPassportPanel } from '@/features/skills/SkillPassportPanel'
 
 /** The signed-in member's own profile: how others see them, plus what to fill in next. */
 export function MyProfile() {
@@ -17,6 +19,13 @@ export function MyProfile() {
   const me = session?.user.id
   const portfolio = usePublicPortfolio(me)
   const departments = useDepartments(profile?.college_id)
+  const details = useMyDetails().data
+  const passport = useSkillPassport()
+  const { hash } = useLocation()
+  const ready = !portfolio.isPending
+  useEffect(() => {
+    if (ready && hash === '#skills') document.getElementById('skills')?.scrollIntoView()
+  }, [ready, hash])
 
   if (portfolio.isPending || !me || !profile) return <Skeleton className="h-96 w-full" />
   const p = portfolio.data
@@ -24,15 +33,15 @@ export function MyProfile() {
 
   const department = departments.data?.find((d) => d.id === profile.department_id)?.name
   const checklist = [
-    { label: 'Add a profile photo', done: Boolean(profile.avatar_url), to: '/settings/account' },
-    { label: 'Write a headline', done: Boolean(profile.headline?.trim()), to: '/settings/account' },
-    { label: 'Tell people about yourself', done: Boolean(profile.bio?.trim()), to: '/settings/account' },
-    { label: 'List your skills', done: profile.skills.length > 0, to: '/settings/account' },
-    { label: 'Pick your department', done: Boolean(profile.department_id), to: '/settings/account' },
-    { label: 'Add your year of study', done: Boolean(profile.year_of_study), to: '/settings/account' },
+    { label: 'Add a profile photo', done: Boolean(profile.avatar_url), to: '/profile/edit' },
+    { label: 'Write a headline', done: Boolean(profile.headline?.trim()), to: '/profile/edit' },
+    { label: 'Tell people about yourself', done: Boolean(profile.bio?.trim()), to: '/profile/edit' },
+    { label: 'List your skills', done: profile.skills.length > 0, to: '/profile/edit' },
+    { label: 'Pick your department', done: Boolean(profile.department_id), to: '/profile/edit' },
+    { label: 'Add your year of study', done: Boolean(profile.year_of_study), to: '/profile/edit' },
   ]
+  const verified = new Set((passport.data?.skills ?? []).filter((x) => x.evidence.length > 0).map((x) => x.skill.toLowerCase()))
   const doneCount = checklist.filter((c) => c.done).length
-  const link = `${window.location.origin}/p/${me}`
 
   return (
     <>
@@ -42,22 +51,13 @@ export function MyProfile() {
         description={[yearLabel(profile.year_of_study), department].filter(Boolean).join(' · ') || 'This is how other members see you.'}
         actions={
           <>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                void navigator.clipboard?.writeText(link)
-                toast.success('Profile link copied')
-              }}
-            >
-              <ExternalLink /> Copy link
-            </Button>
             <Button asChild variant="secondary">
-              <Link to="/settings/account">
-                <Settings /> Account settings
+              <Link to="/portfolio/edit">
+                <Palette /> Customize portfolio
               </Link>
             </Button>
             <Button asChild>
-              <Link to="/portfolio/edit">
+              <Link to="/profile/edit">
                 <Pencil /> Edit profile
               </Link>
             </Button>
@@ -65,7 +65,48 @@ export function MyProfile() {
         }
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <PortfolioView data={p} />
+        <div className="grid gap-6">
+          <PortfolioView data={p} verified={verified} />
+          <Card id="skills" className="scroll-mt-20 p-5">
+            <SkillPassportPanel />
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle>Your details</CardTitle>
+            </CardHeader>
+            <div className="grid gap-3 px-5 pb-5 text-sm">
+              <p className="text-xs text-muted-foreground">Private. Visible to you and your college admins, not on your public profile.</p>
+              {details ? (
+                <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                  {(
+                    [
+                      ['Course', details.course],
+                      ['Graduation year', details.graduation_year],
+                      ['Roll or registration number', details.roll_number],
+                      ['Phone', details.phone],
+                      ['City', details.city],
+                      ['Interests', details.interests.join(', ')],
+                      ['GitHub', details.github_url],
+                      ['LinkedIn', details.linkedin_url],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <div key={label} className="min-w-0">
+                      <dt className="text-xs text-muted-foreground">{label}</dt>
+                      <dd className="truncate">{value || 'Not added'}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="text-text-2">You haven’t added any details yet.</p>
+              )}
+              <Button asChild variant="secondary" size="sm" className="justify-self-start">
+                <Link to="/settings/account">
+                  <Pencil /> {details ? 'Edit details' : 'Add details'}
+                </Link>
+              </Button>
+            </div>
+          </Card>
+        </div>
         <Card>
           <CardHeader>
             <CardTitle>

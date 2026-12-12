@@ -76,17 +76,17 @@ export function LiveArena() {
 
   return (
     <div className="grid gap-5">
-      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#14121f] p-6 text-white">
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-primary-soft p-6 text-foreground">
         <div>
-          <p className="t-over text-[#ff7a7a]">● Live{e.venue ? ` · ${e.venue}` : ''}</p>
+          <p className="t-over text-danger">● Live{e.venue ? ` · ${e.venue}` : ''}</p>
           <h1 className="mt-1 text-2xl font-semibold tracking-tight">{e.title}</h1>
         </div>
         {parts && (
           <div className="flex gap-2" aria-label="Time left">
             {(['hrs', 'min', 'sec'] as const).map((u, i) => (
-              <div key={u} className="w-[64px] rounded-lg bg-white/10 py-2 text-center">
+              <div key={u} className="w-[64px] rounded-lg bg-surface py-2 text-center">
                 <p className="font-mono text-2xl font-semibold tabular-nums">{String(parts[i]).padStart(2, '0')}</p>
-                <p className="text-[11px] text-white/60">{u}</p>
+                <p className="text-[11px] text-muted-foreground">{u}</p>
               </div>
             ))}
           </div>

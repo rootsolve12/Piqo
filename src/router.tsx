@@ -1,10 +1,11 @@
 import { ForgotPassword } from '@/pages/public/ForgotPassword'
 import { Contact, Cookies, Privacy, Refunds, Terms } from '@/pages/public/Legal'
-import { createBrowserRouter } from 'react-router'
-import { RedirectIfSignedIn, RequireOnboarding, RequireRole } from '@/auth/guards'
+import { Navigate, createBrowserRouter } from 'react-router'
+import { LandingEntry, RedirectIfSignedIn, RequireOnboarding, RequireRole } from '@/auth/guards'
 import { BrowseShell } from '@/layouts/BrowseShell'
-import { CollegeAdminShell, StudentShell, SuperAdminShell } from '@/layouts/shells'
+import { CollegeAdminShell, OrganizerShell, StudentShell, SuperAdminShell } from '@/layouts/shells'
 import { AREA_ROLES } from '@/lib/roles'
+import { HostRules } from '@/layouts/HostRules'
 import { AdminDashboard } from '@/pages/admin/AdminDashboard'
 import { AuditLog } from '@/pages/admin/AuditLog'
 import { CollegeRequests } from '@/pages/admin/CollegeRequests'
@@ -24,7 +25,11 @@ import { OrganizerOverview } from '@/pages/organizer/OrganizerOverview'
 import { Landing } from '@/pages/public/Landing'
 import { Onboarding } from '@/pages/public/Onboarding'
 import { SignIn } from '@/pages/public/SignIn'
+import { StaffSignIn } from '@/pages/staff/StaffSignIn'
+import { MentorQueue } from '@/pages/staff/MentorQueue'
+import { Mentors } from '@/pages/student/Mentors'
 import { SignUp } from '@/pages/public/SignUp'
+import { Trust } from '@/pages/public/Trust'
 import { VerifyCertificate } from '@/pages/public/VerifyCertificate'
 import { BecomeOrganizer } from '@/pages/student/BecomeOrganizer'
 import { CalendarPage } from '@/pages/student/CalendarPage'
@@ -67,7 +72,7 @@ import { CollegeSettings } from '@/pages/college/CollegeSettings'
 import { Users } from '@/pages/admin/Users'
 import { PlatformAnalytics } from '@/pages/admin/PlatformAnalytics'
 import { CareerBridge } from '@/pages/student/growth/CareerBridge'
-import { SkillPassport } from '@/pages/student/growth/SkillPassport'
+import { ProfileEdit } from '@/pages/student/ProfileEdit'
 import { Quiz } from '@/pages/student/quiz/Quiz'
 import { LiveArena, LiveArenaIndex } from '@/pages/student/live/LiveArena'
 import { PlatformControls } from '@/pages/admin/PlatformControls'
@@ -89,13 +94,18 @@ import { StudentHome } from '@/pages/student/StudentHome'
 
 
 export const router = createBrowserRouter([
-  { path: '/', element: <Landing /> },
+  {
+    element: <HostRules />,
+    children: [
+  { path: '/', element: <LandingEntry><Landing /></LandingEntry> },
   { path: '/terms', element: <Terms /> },
   { path: '/privacy', element: <Privacy /> },
   { path: '/cookies', element: <Cookies /> },
   { path: '/refunds', element: <Refunds /> },
   { path: '/contact', element: <Contact /> },
+  { path: '/trust', element: <Trust /> },
   { path: '/forgot-password', element: <ForgotPassword /> },
+  { path: '/staff', element: <StaffSignIn /> },
   {
     element: <RedirectIfSignedIn />,
     children: [
@@ -133,7 +143,7 @@ export const router = createBrowserRouter([
           { path: '/evaluate/:eventId', element: <ReviewQueue /> },
           { path: '/evaluate/:eventId/:submissionId', element: <ReviewSubmission /> },
           { path: '/support', element: <SupportDesk /> },
-          { path: '/skills', element: <SkillPassport /> },
+          { path: '/skills', element: <Navigate to="/profile#skills" replace /> },
           { path: '/achievements', element: <Achievements /> },
           { path: '/careers', element: <FeatureGate flag="careers"><CareerBridge /></FeatureGate> },
           { path: '/live', element: <LiveArenaIndex /> },
@@ -174,24 +184,32 @@ export const router = createBrowserRouter([
           { path: '/certificates', element: <Certificates /> },
           { path: '/certificates/:code', element: <CertificateDetail /> },
           { path: '/profile', element: <MyProfile /> },
+          { path: '/profile/edit', element: <ProfileEdit /> },
           { path: '/settings/account', element: <ProfilePage /> },
           { path: '/people', element: <People /> },
+          { path: '/mentors', element: <Mentors /> },
           { path: '/portfolio', element: <PortfolioPage /> },
           { path: '/portfolio/edit', element: <PortfolioEditor /> },
           { path: '/become-organizer', element: <BecomeOrganizer /> },
           { path: '/represent-college', element: <RepresentCollege /> },
-          {
-            element: <RequireRole roles={AREA_ROLES.organizer} />,
-            children: [
-              { path: '/organizer', element: <OrganizerOverview /> },
-              { path: '/organizer/opportunities', element: <SponsorStudio /> },
-              { path: '/organizer/events/new', element: <EventWizard /> },
-              { path: '/organizer/events/:eventId', element: <CommandCenter /> },
-              { path: '/organizer/events/:eventId/edit', element: <EventWizard /> },
-              { path: '/organizer/events/:eventId/report', element: <ImpactReport /> },
-              { path: '/organizer/events/:eventId/check-in', element: <CheckInScanner /> },
-            ],
-          },
+        ],
+      },
+    ],
+  },
+  {
+    element: <RequireRole roles={AREA_ROLES.organizer} />,
+    children: [
+      {
+        element: <OrganizerShell />,
+        children: [
+          { path: '/organizer', element: <OrganizerOverview /> },
+          { path: '/organizer/opportunities', element: <SponsorStudio /> },
+          { path: '/organizer/mentor-queue', element: <MentorQueue /> },
+          { path: '/organizer/events/new', element: <EventWizard /> },
+          { path: '/organizer/events/:eventId', element: <CommandCenter /> },
+          { path: '/organizer/events/:eventId/edit', element: <EventWizard /> },
+          { path: '/organizer/events/:eventId/report', element: <ImpactReport /> },
+          { path: '/organizer/events/:eventId/check-in', element: <CheckInScanner /> },
         ],
       },
     ],
@@ -212,6 +230,7 @@ export const router = createBrowserRouter([
           { path: '/college/reports', element: <CollegeReports /> },
           { path: '/college/settings', element: <CollegeSettings /> },
           { path: '/college/support', element: <SupportDesk /> },
+          { path: '/college/mentor-queue', element: <MentorQueue /> },
         ],
       },
     ],
@@ -231,10 +250,12 @@ export const router = createBrowserRouter([
           { path: '/admin/health', element: <SystemHealth /> },
           { path: '/admin/platform', element: <PlatformControls /> },
           { path: '/admin/analytics', element: <PlatformAnalytics /> },
-          { path: '/admin/support', element: <SupportDesk staff /> },
+          { path: '/admin/support', element: <SupportDesk /> },
         ],
       },
     ],
   },
   { path: '*', element: <NotFound /> },
+    ],
+  },
 ])

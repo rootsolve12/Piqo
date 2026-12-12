@@ -1,3 +1,4 @@
+import { PopNumber } from '@/components/motion/PopNumber'
 import { cn } from '@/lib/utils'
 
 /** Small rounded count used in tabs and navigation. */
@@ -10,7 +11,7 @@ export function Count({ value, active, className }: { value: number; active?: bo
         className,
       )}
     >
-      {value}
+      <PopNumber value={value} />
     </span>
   )
 }

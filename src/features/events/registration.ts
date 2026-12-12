@@ -31,3 +31,27 @@ export const MODE_LABEL = { online: 'Online', offline: 'In person', hybrid: 'Hyb
 
 /** Statuses a student can browse in Explore. */
 export const DISCOVERABLE = ['published', 'registration_closed', 'in_progress', 'completed'] as const
+
+const DAY = 24 * 60 * 60 * 1000
+
+/** A true, short note on how soon registration closes. Only shown in the last three days; never invented. */
+export function closingNote(
+  event: Pick<OrinEvent, 'status' | 'registration_closes_at'>,
+  now: Date = new Date(),
+): string | null {
+  if (event.status !== 'published' || !event.registration_closes_at) return null
+  const left = new Date(event.registration_closes_at).getTime() - now.getTime()
+  if (left <= 0 || left > 3 * DAY) return null
+  if (left < DAY) return 'Closes today'
+  const days = Math.ceil(left / DAY)
+  return `Closes in ${days} days`
+}
+
+/** Seats left, from the real capacity and the real count. Only shown when few remain. */
+export function seatsNote(capacity: number | null, registered: number | undefined): string | null {
+  if (!capacity || registered === undefined) return null
+  const left = capacity - registered
+  if (left <= 0) return 'Full'
+  if (left <= 10 || left / capacity <= 0.2) return `${left} ${left === 1 ? 'seat' : 'seats'} left`
+  return null
+}

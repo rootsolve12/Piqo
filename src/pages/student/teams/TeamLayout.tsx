@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEvent, useRounds, useTeam } from '@/features/events/api'
 import { roundState } from '@/features/events/rounds'
-import { Avatar } from '@/features/profile/Avatar'
+import { AvatarGroup } from '@/components/motion/AvatarGroup'
 import { useFiles, useTasks } from '@/features/teams/api'
 import type { TeamContext } from '@/features/teams/context'
 import { usePageCrumb } from '@/layouts/crumbs'
@@ -61,11 +61,7 @@ export function TeamLayout() {
             {[event.data?.category, `${members.length} ${members.length === 1 ? 'member' : 'members'}`].filter(Boolean).join(' · ')}
           </p>
         </div>
-        <div className="flex -space-x-2">
-          {members.slice(0, 5).map((m) => (
-            <Avatar key={m.id} name={m.full_name} url={m.avatar_url} className="size-9 border-2 border-background text-xs" />
-          ))}
-        </div>
+        <AvatarGroup people={members.map((m) => ({ id: m.id, name: m.full_name, url: m.avatar_url }))} max={5} />
         <Dialog>
           <DialogTrigger asChild>
             <Button>

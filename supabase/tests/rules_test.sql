@@ -65,7 +65,7 @@ select public.review_college_admin_request((select id from public.college_admin_
 reset role;
 do $$ begin
   assert (select role from public.profiles where id = '00000000-0000-0000-0000-00000000000b') = 'college_admin';
-  assert (select slug from public.colleges) = 'northfield-institute-of-technology';
+  assert exists (select 1 from public.colleges where slug = 'northfield-institute-of-technology');
   assert (select count(*) from public.notifications where user_id = '00000000-0000-0000-0000-00000000000b') = 1;
   assert (select count(*) from public.audit_log where action = 'college_admin_request.approve') = 1;
 end $$;

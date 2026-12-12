@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { formatFee } from '@/features/payments/money'
 import { BadgeCheck, Bookmark, BookmarkCheck, CalendarDays, Eye, Mail, MapPin, Megaphone, Phone, SearchX, Trophy, Users } from 'lucide-react'
 import { useParams, Link } from 'react-router'
@@ -61,6 +62,7 @@ export function EventDetail() {
   const { eventId } = useParams()
   const event = useEvent(eventId)
   const rounds = useRounds(eventId)
+  const [now] = useState(() => Date.now())
   const colleges = useColleges()
   const organizer = useOrganizerProfile(event.data?.created_by)
   const counts = useRegistrationCounts(eventId ? [eventId] : undefined)
@@ -118,15 +120,41 @@ export function EventDetail() {
             </Link>
             {college && ` · ${college.name}`}
           </p>
+          <dl className="flex flex-wrap gap-x-6 gap-y-2 text-[13.5px]">
+            <div>
+              <dt className="inline text-white/70">Registration closes </dt>
+              <dd className="inline font-semibold">{e.registration_closes_at ? formatDateTime(e.registration_closes_at) : 'No deadline set'}</dd>
+            </div>
+            <div>
+              <dt className="inline text-white/70">Team size </dt>
+              <dd className="inline font-semibold">{teamLabel(e)}</dd>
+            </div>
+            <div>
+              <dt className="inline text-white/70">Entry </dt>
+              <dd className="inline font-semibold">{e.fee_amount ? formatFee(e.fee_amount) : 'Free'}</dd>
+            </div>
+          </dl>
+          <div>
+            <a
+              href="#register"
+              className="inline-flex h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-[#14131f] shadow-[var(--shadow-2)] hover:bg-white/90"
+            >
+              {e.registration_closes_at && new Date(e.registration_closes_at).getTime() < now ? 'Registration closed' : 'Register for this event'}
+            </a>
+          </div>
         </div>
       </EventBanner>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
           <Tabs defaultValue="rounds">
-            <TabsList>
+            <TabsList className="sticky top-2 z-10 h-auto w-fit max-w-full gap-1 rounded-full border border-border bg-surface/95 p-1 shadow-[var(--shadow-2)] backdrop-blur">
               {tabs.map((t) => (
-                <TabsTrigger key={t.value} value={t.value}>
+                <TabsTrigger
+                  key={t.value}
+                  value={t.value}
+                  className="mb-0 h-9 rounded-full border-b-0 px-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                >
                   {t.label}
                 </TabsTrigger>
               ))}
@@ -271,7 +299,7 @@ export function EventDetail() {
         </div>
 
         <aside className="flex flex-col gap-4 lg:sticky lg:top-6 lg:self-start">
-          <Card className="flex flex-col gap-3 p-4">
+          <Card id="register" className="flex scroll-mt-24 flex-col gap-3 p-4">
             <h2 className="text-[13px] text-muted-foreground">Your registration</h2>
             <RegistrationPanel event={e} />
           </Card>
