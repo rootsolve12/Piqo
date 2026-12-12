@@ -9,26 +9,26 @@
  */
 :root,
 [data-shell='student'] {
-  --background: #fafafc;
+  --background: #f8f5ff;
   --surface: #ffffff;
-  --surface-muted: #f4f3f8;
-  --surface-3: #eceaf2;
-  --sunken: #f1f0f5;
+  --surface-muted: #f1ecff;
+  --surface-3: #e7dfff;
+  --sunken: #efe9ff;
   --border: #e2e0ea;
   --border-strong: #c9c6d6;
   --divider: #eceaf2;
   --foreground: #14131f;
   --text-2: #4d4960;
   --muted-foreground: #6a667f;
-  --primary: #5a3fe0;
-  --primary-hover: #4a31bd;
-  --primary-soft: #f2efff;
-  --primary-soft-2: #e4deff;
+  --primary: #6a3df5;
+  --primary-hover: #5628dc;
+  --primary-soft: #efe9ff;
+  --primary-soft-2: #dccfff;
   --primary-text: #4a31bd;
   --primary-foreground: #ffffff;
-  --accent: #12a594;
-  --accent-soft: #e5f7f3;
-  --accent-text: #0a6e63;
+  --accent: #ff5d8f;
+  --accent-soft: #ffe6ef;
+  --accent-text: #b8174f;
   --sidebar: #ffffff;
   --sidebar-foreground: #4d4960;
   --ring: rgba(90, 63, 224, 0.28);
@@ -60,7 +60,7 @@
   --shadow-2: 0 4px 16px -4px rgba(20, 19, 31, 0.12), 0 0 0 1px rgba(20, 19, 31, 0.05);
   --shadow-3: 0 24px 48px -12px rgba(20, 19, 31, 0.28), 0 0 0 1px rgba(20, 19, 31, 0.06);
   --scrim: rgba(15, 14, 23, 0.48);
-  --brand-dot: #12a594;
+  --brand-dot: #ff5d8f;
 }
 
 [data-shell='college'],
@@ -91,27 +91,27 @@
 [data-theme='dark'] [data-shell='student'],
 [data-theme='dark'] [data-shell='college'],
 [data-theme='dark'] [data-shell='organizer'] {
-  --background: #0d0c14;
-  --surface: #15141d;
-  --surface-muted: #1b1a25;
-  --surface-3: #252330;
-  --sunken: #100f17;
-  --border: #272533;
-  --border-strong: #38354b;
-  --divider: #201e2a;
+  --background: #17133a;
+  --surface: #211b52;
+  --surface-muted: #2a2363;
+  --surface-3: #342c78;
+  --sunken: #130f30;
+  --border: #3a3283;
+  --border-strong: #4e44a3;
+  --divider: #2e2769;
   --foreground: #edecf3;
-  --text-2: #b3b0c2;
-  --muted-foreground: #8e8aa3;
-  --primary: #8f7bff;
+  --text-2: #cfc9ef;
+  --muted-foreground: #a9a2d6;
+  --primary: #a58bff;
   --primary-hover: #a595ff;
   --primary-soft: #1f1a40;
   --primary-soft-2: #2b2458;
   --primary-text: #b5a7ff;
   --primary-foreground: #0f0b25;
-  --accent: #2fc2ae;
-  --accent-soft: #0e2b28;
-  --accent-text: #5fd8c6;
-  --sidebar: #15141d;
+  --accent: #ff7aa5;
+  --accent-soft: #3d1a37;
+  --accent-text: #ff9dbd;
+  --sidebar: #1c1746;
   --sidebar-foreground: #b3b0c2;
   --ring: rgba(143, 123, 255, 0.4);
   --success: #4ade80;
