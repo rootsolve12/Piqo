@@ -213,6 +213,22 @@ class OrinApi(context: Context) {
         }
     }
 
+    suspend fun profileEdit(): ProfileEditRow? {
+        val uid = userId ?: return null
+        val text = call { request(rest("profiles", "select" to "full_name,headline,bio,college_id", "id" to "eq.$uid")) }
+        return json.decodeFromString(ListSerializer(ProfileEditRow.serializer()), text).firstOrNull()
+    }
+
+    suspend fun saveProfileText(headline: String, bio: String) {
+        val uid = userId ?: throw ApiException("Sign in first.")
+        call { request(rest("profiles", "id" to "eq.$uid"), json.encodeToString(ProfileTextPatch.serializer(), ProfileTextPatch(headline.trim(), bio.trim())), patch = true) }
+    }
+
+    /** Students only; the database checks the role and that the college is active. */
+    suspend fun changeCollege(collegeId: String) {
+        call { request("$base/rest/v1/rpc/change_my_college", json.encodeToString(ChangeCollegeBody.serializer(), ChangeCollegeBody(collegeId))) }
+    }
+
     fun signOut() = store(null)
 
     private fun rest(path: String, vararg query: Pair<String, String>): String {

@@ -24,6 +24,7 @@ import app.orin.ui.OrinTheme
 import app.orin.ui.AuthScreen
 import app.orin.ui.GateScreen
 import app.orin.ui.OnboardingScreen
+import app.orin.ui.ProfileEditScreen
 import app.orin.ui.WelcomeScreen
 import app.orin.ui.QuizScreen
 import app.orin.ui.ReviewQueueScreen
@@ -124,6 +125,7 @@ fun OrinApp(api: OrinApi, oauth: OAuthResult? = null, onOAuthHandled: () -> Unit
                 onWorkspace = { e, r, t -> nav.navigate("workspace/$e/$r/${android.net.Uri.encode(t)}") },
                 onTeam = { id, t -> nav.navigate("team/$id/${android.net.Uri.encode(t)}") },
                 onJudge = { e, t -> nav.navigate("judge/$e/${android.net.Uri.encode(t)}") },
+                onProfile = { nav.navigate("profile") },
                 onSignOut = {
                     api.signOut()
                     signedIn = false
@@ -131,6 +133,7 @@ fun OrinApp(api: OrinApi, oauth: OAuthResult? = null, onOAuthHandled: () -> Unit
                 },
             )
         }
+        composable("profile") { ProfileEditScreen(api, onBack = { nav.popBackStack() }) }
         composable("event/{id}", arguments = listOf(navArgument("id") { type = NavType.StringType })) {
             EventDetailScreen(api, it.arguments!!.getString("id")!!, onBack = { nav.popBackStack() })
         }
