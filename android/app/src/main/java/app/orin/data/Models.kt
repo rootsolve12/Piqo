@@ -26,6 +26,8 @@ data class EventSummary(
     val status: String = "published",
     @SerialName("team_max") val teamMax: Int = 1,
     @SerialName("about_text") val about: String? = null,
+    @SerialName("fee_amount") val feeAmount: Double? = null,
+    @SerialName("fee_currency") val feeCurrency: String? = null,
 )
 
 @Serializable
@@ -401,3 +403,20 @@ data class TeamMessageRow(val id: String, val body: String, @SerialName("created
 
 @Serializable
 data class NewTeamMessageBody(@SerialName("team_id") val teamId: String, @SerialName("channel_id") val channelId: String, val body: String)
+
+@Serializable
+data class MentorRequestRow(
+    val id: String,
+    val topic: String,
+    val message: String,
+    val status: String,
+    val answer: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+)
+
+@Serializable
+data class NewMentorRequest(
+    @SerialName("college_id") val collegeId: String,
+    val topic: String,
+    val message: String,
+)

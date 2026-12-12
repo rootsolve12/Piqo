@@ -85,6 +85,14 @@ import java.util.Locale
 
 internal fun friendly(e: Throwable) = (e as? ApiException)?.message ?: "Something went wrong. Try again."
 
+internal fun feeText(e: EventSummary): String {
+    val fee = e.feeAmount ?: 0.0
+    if (fee <= 0.0) return "Free"
+    val symbol = if ((e.feeCurrency ?: "INR") == "INR") "₹" else (e.feeCurrency ?: "") + " "
+    val shown = if (fee % 1.0 == 0.0) fee.toLong().toString() else String.format(java.util.Locale.US, "%.2f", fee)
+    return symbol + shown
+}
+
 internal fun whenText(iso: String?): String = iso?.let {
     runCatching {
         OffsetDateTime.parse(it).atZoneSameInstant(java.time.ZoneId.systemDefault())
@@ -297,6 +305,7 @@ fun EventDetailScreen(api: OrinApi, id: String, onBack: () -> Unit) {
                     Text(e.title, style = MaterialTheme.typography.headlineSmall)
                     Text(whenText(e.startsAt), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(top = 6.dp))
                     Text(listOfNotNull(e.category, label(e.mode), e.venue).joinToString(" · "), style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 4.dp))
+                    Text(feeText(e), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
                     (e.about ?: e.summary)?.let { Text(it, modifier = Modifier.padding(top = 16.dp)) }
                     if (rounds.isNotEmpty()) {
                         Text("Rounds", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 20.dp))
@@ -310,7 +319,12 @@ fun EventDetailScreen(api: OrinApi, id: String, onBack: () -> Unit) {
                     error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp)) }
                     status?.let { Text(it, modifier = Modifier.padding(top = 12.dp)) }
                     when {
-                        registered -> Text("You’re registered for this event. Find it under My events.", modifier = Modifier.padding(top = 20.dp), style = MaterialTheme.typography.titleSmall)
+                        registered -> Column(Modifier.padding(top = 20.dp)) {
+                            Text("You’re registered for this event. Find it under My events.", style = MaterialTheme.typography.titleSmall)
+                            if ((e.feeAmount ?: 0.0) > 0.0) {
+                                Text("Entry fee ${feeText(e)}. Pay it on the Orin website under My events; payment in the app is not available yet.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+                            }
+                        }
                         e.status != "published" -> Text("Registration is closed.", modifier = Modifier.padding(top = 20.dp))
                         e.teamMax > 1 -> TeamRegistration(
                             busy = busy,
