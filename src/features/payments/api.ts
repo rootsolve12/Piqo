@@ -31,6 +31,18 @@ function loadCheckout(): Promise<void> {
   })
 }
 
+/** The function's own message (for example "Payments are not set up yet."), not the generic non-2xx text. */
+async function paymentErrorMessage(error: unknown): Promise<string> {
+  const context = (error as { context?: unknown } | null)?.context
+  if (context instanceof Response) {
+    const body = (await context.clone().json().catch(() => null)) as { error?: string; message?: string } | null
+    const text = body?.error ?? body?.message
+    if (text) return text
+    return `The payment service answered with status ${context.status}.`
+  }
+  return error instanceof Error ? error.message : 'Could not start the payment'
+}
+
 /**
  * Opens the payment window for a registration. The server creates the order and later confirms the
  * payment itself; the browser never decides that a payment worked.
@@ -51,7 +63,7 @@ export function useStartPayment(eventId: string) {
         name: string
         description: string
       }>('create-payment', { body: { registration_id: registrationId } })
-      if (error || !data) throw new Error(error?.message ?? 'Could not start the payment')
+      if (error || !data) throw new Error(await paymentErrorMessage(error))
       await loadCheckout()
       await new Promise<void>((resolve) => {
         const rz = new window.Razorpay!({
