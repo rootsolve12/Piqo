@@ -1,5 +1,6 @@
 import { Award, CalendarClock, CalendarDays, Clock, Compass, Eye, Inbox as InboxIcon, Radar, Ticket } from 'lucide-react'
 import { GooeyFab } from '@/components/motion/GooeyFab'
+import { PopNumber } from '@/components/motion/PopNumber'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
@@ -22,6 +23,7 @@ import {
 import { EventCard } from '@/features/events/EventCard'
 import { EventGrid } from '@/features/events/EventGrid'
 import { useMyCertificates } from '@/features/profile/api'
+import { weeklyDigest } from '@/features/student/digest'
 import { profileCompleteness } from '@/features/student/completeness'
 import { countdown, greeting, thisWeek } from '@/features/student/today'
 import { ROUND_TYPE_LABEL } from '@/features/events/rounds'
@@ -318,6 +320,45 @@ function Progress() {
   )
 }
 
+function WeekRecap() {
+  const now = useNow()
+  const regs = useMyRegistrations()
+  const certs = useMyCertificates()
+  const rounds = useMyRounds()
+  if (!regs.data || !certs.data || !rounds.data) return null
+  const r = weeklyDigest(
+    {
+      joined: regs.data.map((x) => ({ at: x.created_at })),
+      certificates: certs.data.map((x) => ({ at: x.issued_at })),
+      deadlines: rounds.data.map((x) => ({ at: x.ends_at })),
+    },
+    now,
+  )
+  if (r.quiet) return null
+  const cells = [
+    { label: 'Events joined this week', value: r.joined },
+    { label: 'Certificates earned this week', value: r.certificates },
+    { label: 'Deadlines in the next 7 days', value: r.deadlines },
+  ]
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Your week</CardTitle>
+      </CardHeader>
+      <dl className="grid grid-cols-3 divide-x divide-divider">
+        {cells.map((c) => (
+          <div key={c.label} className="flex flex-col gap-1 p-4">
+            <dt className="text-xs text-muted-foreground">{c.label}</dt>
+            <dd className="text-[26px] leading-8 font-semibold tabular-nums">
+              <PopNumber value={c.value} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  )
+}
+
 function PickedForYou() {
   const explore = useExploreEvents({ search: '', category: '', mode: '', when: 'upcoming' })
   const regs = useMyRegistrations()
@@ -413,6 +454,7 @@ export function StudentHome() {
         </Card>
         <Progress />
       </div>
+      <WeekRecap />
       <PickedForYou />
       <GooeyFab
         items={[
