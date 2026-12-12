@@ -51,7 +51,7 @@ import kotlinx.coroutines.launch
 
 private enum class Step { SIGN_IN, SIGN_UP, SIGNUP_CODE, LOGIN_CODE, RESET_EMAIL, RESET_CODE, RESET_PASSWORD }
 
-private val Violet = Color(0xFF5A3FE0)
+private val Violet = Color(0xFF6A3DF5)
 
 /** Sign in and create account on one screen, with Google, email and password, and one-time codes. */
 @Composable
