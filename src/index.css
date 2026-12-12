@@ -9,27 +9,27 @@
  */
 :root,
 [data-shell='student'] {
-  --background: #f8f5ff;
-  --surface: #ffffff;
-  --surface-muted: #f1ecff;
-  --surface-3: #e7dfff;
-  --sunken: #efe9ff;
-  --border: #e2e0ea;
-  --border-strong: #c9c6d6;
-  --divider: #eceaf2;
-  --foreground: #14131f;
-  --text-2: #4d4960;
-  --muted-foreground: #6a667f;
-  --primary: #6a3df5;
-  --primary-hover: #5628dc;
-  --primary-soft: #efe9ff;
-  --primary-soft-2: #dccfff;
-  --primary-text: #4a31bd;
+  --background: #fbf4ea;
+  --surface: #fffcf7;
+  --surface-muted: #f6ecdd;
+  --surface-3: #efe2cf;
+  --sunken: #f3e8d8;
+  --border: #eadcc8;
+  --border-strong: #d6c4a8;
+  --divider: #f0e4d2;
+  --foreground: #2d241d;
+  --text-2: #5c4e42;
+  --muted-foreground: #7d6e5f;
+  --primary: #7a5af0;
+  --primary-hover: #6847dc;
+  --primary-soft: #efe8ff;
+  --primary-soft-2: #e0d3ff;
+  --primary-text: #5a3fc4;
   --primary-foreground: #ffffff;
-  --accent: #ff5d8f;
-  --accent-soft: #ffe6ef;
-  --accent-text: #b8174f;
-  --sidebar: #ffffff;
+  --accent: #ff7a59;
+  --accent-soft: #ffe8df;
+  --accent-text: #b0431f;
+  --sidebar: #fff8ee;
   --sidebar-foreground: #4d4960;
   --ring: rgba(90, 63, 224, 0.28);
   --success: #15803d;
@@ -60,28 +60,28 @@
   --shadow-2: 0 4px 16px -4px rgba(20, 19, 31, 0.12), 0 0 0 1px rgba(20, 19, 31, 0.05);
   --shadow-3: 0 24px 48px -12px rgba(20, 19, 31, 0.28), 0 0 0 1px rgba(20, 19, 31, 0.06);
   --scrim: rgba(15, 14, 23, 0.48);
-  --brand-dot: #ff5d8f;
+  --brand-dot: #ff7a59;
 }
 
 [data-shell='college'],
 [data-shell='organizer'],
 [data-shell='admin'] {
-  --background: #f7f9fa;
-  --surface-muted: #f0f4f5;
-  --surface-3: #e6ecee;
-  --sunken: #eef2f3;
-  --border: #dbe3e6;
-  --border-strong: #c0cbd0;
-  --divider: #e6ecee;
-  --foreground: #10191c;
-  --text-2: #3f4e54;
-  --muted-foreground: #5f6f76;
-  --sidebar-foreground: #3f4e54;
-  --primary: #0a7d70;
-  --primary-hover: #0a6e63;
-  --primary-soft: #e5f7f3;
-  --primary-soft-2: #c6eee6;
-  --primary-text: #0a6e63;
+  --background: #f8f3e9;
+  --surface-muted: #f1eadb;
+  --surface-3: #e8dfcc;
+  --sunken: #efe7d6;
+  --border: #e4d9c3;
+  --border-strong: #cfc1a6;
+  --divider: #ece2cf;
+  --foreground: #26302b;
+  --text-2: #4a5a52;
+  --muted-foreground: #6b7a70;
+  --sidebar-foreground: #4a5a52;
+  --primary: #3f8f7a;
+  --primary-hover: #327a67;
+  --primary-soft: #e3f2ea;
+  --primary-soft-2: #cfe7da;
+  --primary-text: #2c6b58;
   --ring: rgba(12, 138, 123, 0.28);
 }
 
@@ -91,21 +91,21 @@
 [data-theme='dark'] [data-shell='student'],
 [data-theme='dark'] [data-shell='college'],
 [data-theme='dark'] [data-shell='organizer'] {
-  --background: #1c1f26;
-  --surface: #252932;
-  --surface-muted: #2d323d;
-  --surface-3: #373d4a;
-  --sunken: #171a20;
-  --border: #363c49;
-  --border-strong: #4a5163;
-  --divider: #2f3441;
+  --background: #25201c;
+  --surface: #2e2822;
+  --surface-muted: #383029;
+  --surface-3: #443a31;
+  --sunken: #1f1a16;
+  --border: #4a3f35;
+  --border-strong: #5e5043;
+  --divider: #3d342b;
   --foreground: #edecf3;
-  --text-2: #c9ced9;
-  --muted-foreground: #9aa1b2;
+  --text-2: #e0d3c3;
+  --muted-foreground: #ac9e8d;
   --primary: #a58bff;
   --primary-hover: #a595ff;
-  --primary-soft: #2a2748;
-  --primary-soft-2: #36315e;
+  --primary-soft: #3a3050;
+  --primary-soft-2: #4a3d68;
   --primary-text: #b5a7ff;
   --primary-foreground: #0f0b25;
   --accent: #ff7aa5;
@@ -156,17 +156,17 @@
 }
 
 [data-theme='dark'] [data-shell='admin'] {
-  --background: #1c1f26;
-  --surface: #252932;
-  --surface-muted: #2d323d;
-  --surface-3: #373d4a;
-  --sunken: #171a20;
-  --border: #363c49;
-  --border-strong: #4a5163;
-  --divider: #2f3441;
+  --background: #25201c;
+  --surface: #2e2822;
+  --surface-muted: #383029;
+  --surface-3: #443a31;
+  --sunken: #1f1a16;
+  --border: #4a3f35;
+  --border-strong: #5e5043;
+  --divider: #3d342b;
   --foreground: #edecf3;
-  --text-2: #c9ced9;
-  --muted-foreground: #9aa1b2;
+  --text-2: #e0d3c3;
+  --muted-foreground: #ac9e8d;
   --primary: #2fc2ae;
   --primary-hover: #5fd8c6;
   --primary-soft: #0e2b28;
@@ -176,8 +176,8 @@
   --accent: #2fc2ae;
   --accent-soft: #0e2b28;
   --accent-text: #5fd8c6;
-  --sidebar: #252932;
-  --sidebar-foreground: #c9ced9;
+  --sidebar: #2e2822;
+  --sidebar-foreground: #e0d3c3;
   --ring: rgba(47, 194, 174, 0.4);
   --success: #4ade80;
   --success-soft: #11291b;

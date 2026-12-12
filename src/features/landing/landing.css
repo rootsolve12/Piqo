@@ -2,18 +2,18 @@
 .landing {
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   /* Same tokens as the student app shell, so the front door and the app read as one product. */
-  --bg: #fafafc;
-  --surface: #ffffff;
-  --surface-2: #f4f3f8;
-  --surface-3: #eceaf2;
-  --line: #e2e0ea;
-  --text: #14131f;
-  --muted: #5f5b75;
-  --accent: #4a31bd;
+  --bg: #fbf4ea;
+  --surface: #fffcf7;
+  --surface-2: #f6ecdd;
+  --surface-3: #efe2cf;
+  --line: #eadcc8;
+  --text: #2d241d;
+  --muted: #6f6254;
+  --accent: #5a3fc4;
   --on-primary: #ffffff;
-  --primary: #5a3fe0;
-  --primary-hover: #4a31bd;
-  --nav-bg: rgb(255 255 255 / 0.78);
+  --primary: #7a5af0;
+  --primary-hover: #6847dc;
+  --nav-bg: rgb(251 244 234 / 0.82);
   --panel-bg: rgb(250 250 252 / 0.96);
   --grad-from: #14131f;
   --grad-to: #14131f;
@@ -27,9 +27,9 @@
 
 /* Device set to dark: the dark version of the same tokens the app uses. */
 [data-theme='dark'] .landing {
-  --bg: #1c1f26;
-  --surface: #252932;
-  --surface-2: #2d323d;
+  --bg: #25201c;
+  --surface: #2e2822;
+  --surface-2: #383029;
   --surface-3: #252330;
   --line: #272533;
   --text: #edecf3;
