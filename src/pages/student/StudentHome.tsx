@@ -22,6 +22,7 @@ import {
 import { EventCard } from '@/features/events/EventCard'
 import { EventGrid } from '@/features/events/EventGrid'
 import { useMyCertificates } from '@/features/profile/api'
+import { profileCompleteness } from '@/features/student/completeness'
 import { countdown, greeting, thisWeek } from '@/features/student/today'
 import { ROUND_TYPE_LABEL } from '@/features/events/rounds'
 import { format } from 'date-fns'
@@ -246,7 +247,31 @@ function ThisWeek() {
   )
 }
 
+function ProfileRing({ percent }: { percent: number }) {
+  const r = 22
+  const c = 2 * Math.PI * r
+  return (
+    <svg viewBox="0 0 56 56" className="size-14 shrink-0 -rotate-90" role="img" aria-label={`Profile ${percent}% complete`}>
+      <circle cx="28" cy="28" r={r} fill="none" strokeWidth="5" className="stroke-border" />
+      <circle
+        cx="28"
+        cy="28"
+        r={r}
+        fill="none"
+        strokeWidth="5"
+        strokeLinecap="round"
+        className="stroke-primary transition-[stroke-dashoffset] duration-700"
+        strokeDasharray={c}
+        strokeDashoffset={c * (1 - percent / 100)}
+      />
+    </svg>
+  )
+}
+
 function Progress() {
+  const { profile } = useAuth()
+  const done = profileCompleteness(profile)
+  const todo = done.items.filter((i) => !i.done)
   const regs = useMyRegistrations()
   const certs = useMyCertificates()
   const stats = [
@@ -270,6 +295,20 @@ function Progress() {
           </div>
         ))}
       </dl>
+      <div className="flex items-center gap-4 border-t border-divider p-4">
+        <div className="relative">
+          <ProfileRing percent={done.percent} />
+          <span className="absolute inset-0 grid place-items-center text-xs font-semibold tabular-nums">{done.percent}%</span>
+        </div>
+        <div className="min-w-0 text-sm">
+          <p className="font-medium">{todo.length === 0 ? 'Your profile is complete' : `Profile ${done.done} of ${done.total} done`}</p>
+          {todo.length > 0 && (
+            <Link to="/profile/edit" className="text-[13px] text-primary-text hover:underline">
+              Next: {todo[0].label.toLowerCase()}
+            </Link>
+          )}
+        </div>
+      </div>
       <div className="border-t border-divider px-4 py-3">
         <Link to="/certificates" className="inline-flex items-center gap-1.5 text-[13px] font-medium text-primary-text hover:underline">
           <Award className="size-4" /> View certificates
