@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useSystemHealth } from '@/features/platform/api'
 import { relative } from '@/lib/dates'
+import { IncidentAdmin } from '@/pages/admin/IncidentAdmin'
 
 /** Live numbers from the database: queues that need people, notification volume, and the reminder job. */
 export function SystemHealth() {
@@ -59,6 +60,7 @@ export function SystemHealth() {
           <StatsBar stats={[{ label: 'Database size', value: `${h.database_mb} MB` }]} />
         </>
       )}
+      <IncidentAdmin />
     </div>
   )
 }

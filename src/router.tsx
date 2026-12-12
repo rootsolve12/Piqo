@@ -29,6 +29,7 @@ import { StaffSignIn } from '@/pages/staff/StaffSignIn'
 import { MentorQueue } from '@/pages/staff/MentorQueue'
 import { Mentors } from '@/pages/student/Mentors'
 import { SignUp } from '@/pages/public/SignUp'
+import { Trust } from '@/pages/public/Trust'
 import { VerifyCertificate } from '@/pages/public/VerifyCertificate'
 import { BecomeOrganizer } from '@/pages/student/BecomeOrganizer'
 import { CalendarPage } from '@/pages/student/CalendarPage'
@@ -102,6 +103,7 @@ export const router = createBrowserRouter([
   { path: '/cookies', element: <Cookies /> },
   { path: '/refunds', element: <Refunds /> },
   { path: '/contact', element: <Contact /> },
+  { path: '/trust', element: <Trust /> },
   { path: '/forgot-password', element: <ForgotPassword /> },
   { path: '/staff', element: <StaffSignIn /> },
   {

@@ -327,6 +327,7 @@ export function Landing() {
               ['/privacy', 'Privacy'],
               ['/cookies', 'Cookies'],
               ['/refunds', 'Refunds'],
+              ['/trust', 'Trust and status'],
               ['/contact', 'Contact'],
               ['/sign-in', 'Sign in'],
             ].map(([to, label]) => (
