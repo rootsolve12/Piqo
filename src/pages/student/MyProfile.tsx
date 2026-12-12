@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useDepartments, usePublicPortfolio } from '@/features/profile/api'
+import { useDepartments, useMyDetails, usePublicPortfolio } from '@/features/profile/api'
 import { PortfolioView } from '@/features/profile/PortfolioView'
 import { yearLabel } from '@/features/profile/years'
 
@@ -17,6 +17,7 @@ export function MyProfile() {
   const me = session?.user.id
   const portfolio = usePublicPortfolio(me)
   const departments = useDepartments(profile?.college_id)
+  const details = useMyDetails().data
 
   if (portfolio.isPending || !me || !profile) return <Skeleton className="h-96 w-full" />
   const p = portfolio.data
@@ -65,7 +66,45 @@ export function MyProfile() {
         }
       />
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-        <PortfolioView data={p} />
+        <div className="grid gap-6">
+          <PortfolioView data={p} />
+          <Card>
+            <CardHeader>
+              <CardTitle>Your details</CardTitle>
+            </CardHeader>
+            <div className="grid gap-3 px-5 pb-5 text-sm">
+              <p className="text-xs text-muted-foreground">Private. Visible to you and your college admins, not on your public profile.</p>
+              {details ? (
+                <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                  {(
+                    [
+                      ['Course', details.course],
+                      ['Graduation year', details.graduation_year],
+                      ['Roll or registration number', details.roll_number],
+                      ['Phone', details.phone],
+                      ['City', details.city],
+                      ['Interests', details.interests.join(', ')],
+                      ['GitHub', details.github_url],
+                      ['LinkedIn', details.linkedin_url],
+                    ] as const
+                  ).map(([label, value]) => (
+                    <div key={label} className="min-w-0">
+                      <dt className="text-xs text-muted-foreground">{label}</dt>
+                      <dd className="truncate">{value || 'Not added'}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <p className="text-text-2">You haven’t added any details yet.</p>
+              )}
+              <Button asChild variant="secondary" size="sm" className="justify-self-start">
+                <Link to="/settings/account">
+                  <Pencil /> {details ? 'Edit details' : 'Add details'}
+                </Link>
+              </Button>
+            </div>
+          </Card>
+        </div>
         <Card>
           <CardHeader>
             <CardTitle>

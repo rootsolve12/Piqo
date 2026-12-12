@@ -337,6 +337,7 @@ export type Database = {
       portfolio_views: Table<PortfolioViews, 'user_id'>
       mentor_requests: Table<MentorRequest, 'college_id' | 'topic' | 'message'>
       platform_incidents: Table<PlatformIncident, 'title'>
+      profile_details: Table<ProfileDetails>
     }
     Views: Record<string, never>
     Functions: {
@@ -740,6 +741,19 @@ export type MentorRequest = {
 }
 export type IncidentSeverity = 'info' | 'minor' | 'major'
 export type IncidentStatus = 'investigating' | 'identified' | 'monitoring' | 'resolved'
+export type ProfileDetails = {
+  user_id: string
+  phone: string | null
+  roll_number: string | null
+  course: string | null
+  graduation_year: number | null
+  city: string | null
+  github_url: string | null
+  linkedin_url: string | null
+  interests: string[]
+  updated_at: string
+}
+
 export type PlatformIncident = {
   id: string
   title: string

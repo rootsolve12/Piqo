@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { useAuth } from '@/auth/useAuth'
 import type { PortfolioSettings, Profile } from '@/lib/database.types'
 import { supabase } from '@/lib/supabase'
+import { detailsPayload, type DetailsForm } from './details'
 
 export function useMyCertificates() {
   const { session } = useAuth()
@@ -159,4 +160,37 @@ export async function uploadAvatar(userId: string, file: File): Promise<string> 
   const { error } = await supabase.storage.from('avatars').upload(path, file, { upsert: true, contentType: file.type })
   if (error) throw error
   return supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl
+}
+
+/** The signed-in person's private sign-up details (phone, roll number, course and so on). */
+export function useMyDetails() {
+  const { session } = useAuth()
+  const userId = session?.user.id
+  return useQuery({
+    queryKey: ['profile-details', userId],
+    enabled: Boolean(userId),
+    queryFn: async () => {
+      const { data, error } = await supabase.from('profile_details').select('*').eq('user_id', userId!).maybeSingle()
+      if (error) throw error
+      return data
+    },
+  })
+}
+
+export async function saveMyDetails(userId: string, form: DetailsForm) {
+  const { error } = await supabase.from('profile_details').upsert({ user_id: userId, ...detailsPayload(form) })
+  if (error) throw error
+}
+
+export function useSaveMyDetails() {
+  const { session } = useAuth()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (form: DetailsForm) => saveMyDetails(session!.user.id, form),
+    onSuccess: () => {
+      toast.success('Details saved')
+      void queryClient.invalidateQueries({ queryKey: ['profile-details'] })
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
 }

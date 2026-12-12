@@ -26,25 +26,23 @@
 }
 
 /* Device set to dark: the dark version of the same tokens the app uses. */
-@media (prefers-color-scheme: dark) {
-  .landing {
-    --bg: #0d0c14;
-    --surface: #15141d;
-    --surface-2: #1b1a25;
-    --surface-3: #252330;
-    --line: #272533;
-    --text: #edecf3;
-    --muted: #a09cb5;
-    --accent: #b5a7ff;
-    --on-primary: #ffffff;
-    --primary: #6d52f0;
-    --primary-hover: #8f7bff;
-    --nav-bg: rgb(21 20 29 / 0.72);
-    --panel-bg: rgb(13 12 20 / 0.95);
-    --grad-from: #edecf3;
-    --grad-to: #edecf3;
-    color-scheme: dark;
-  }
+[data-theme='dark'] .landing {
+  --bg: #0d0c14;
+  --surface: #15141d;
+  --surface-2: #1b1a25;
+  --surface-3: #252330;
+  --line: #272533;
+  --text: #edecf3;
+  --muted: #a09cb5;
+  --accent: #b5a7ff;
+  --on-primary: #ffffff;
+  --primary: #6d52f0;
+  --primary-hover: #8f7bff;
+  --nav-bg: rgb(21 20 29 / 0.72);
+  --panel-bg: rgb(13 12 20 / 0.95);
+  --grad-from: #edecf3;
+  --grad-to: #edecf3;
+  color-scheme: dark;
 }
 
 /* Text styles, built from the Tailwind type scale. */

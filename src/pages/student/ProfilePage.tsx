@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { FieldError, Input, Label, Select } from '@/components/ui/input'
 import { useColleges } from '@/features/events/api'
-import { uploadAvatar, useDepartments, useUpdateProfile } from '@/features/profile/api'
+import { uploadAvatar, useDepartments, useMyDetails, useSaveMyDetails, useUpdateProfile } from '@/features/profile/api'
+import { DetailsFields } from '@/features/profile/DetailsFields'
+import { formFromDetails, validateDetails, type DetailsForm } from '@/features/profile/details'
 import { Avatar } from '@/features/profile/Avatar'
 import { YEAR_OPTIONS } from '@/features/profile/years'
 import type { YearOfStudy } from '@/lib/database.types'
@@ -22,6 +24,11 @@ export function ProfilePage() {
   const update = useUpdateProfile()
   const colleges = useColleges()
   const departments = useDepartments(profile?.college_id)
+  const myDetails = useMyDetails()
+  const saveDetails = useSaveMyDetails()
+  const [draft, setDraft] = useState<DetailsForm | null>(null)
+  const detailsForm = draft ?? formFromDetails(myDetails.data)
+  const detailsInvalid = Object.keys(validateDetails(detailsForm)).length > 0
   const [name, setName] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
@@ -129,6 +136,24 @@ export function ProfilePage() {
               <dd>{session?.user.email}</dd>
             </div>
           </dl>
+        </Card>
+        <Card className="grid gap-4 p-6">
+          <div>
+            <h2 className="text-base font-semibold">Study and contact details</h2>
+            <p className="text-sm text-text-2">
+              Shown on your profile page, to you. Your phone, roll number and course are visible only to you and your college admins.
+            </p>
+          </div>
+          <DetailsFields value={detailsForm} onChange={setDraft} showErrors />
+          <div>
+            <Button
+              type="button"
+              disabled={draft === null || detailsInvalid || saveDetails.isPending}
+              onClick={() => saveDetails.mutate(detailsForm, { onSuccess: () => setDraft(null) })}
+            >
+              {saveDetails.isPending ? 'Saving…' : 'Save details'}
+            </Button>
+          </div>
         </Card>
         <p className="text-sm text-text-2">
           Want to change your headline, about or skills? <Link to="/portfolio/edit" className="font-medium text-primary-text hover:underline">Edit your profile</Link>.
