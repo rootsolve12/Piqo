@@ -6,6 +6,7 @@ import { useIdleSignOut } from '@/auth/useIdleSignOut'
 import { useAuth } from '@/auth/useAuth'
 import { Logo } from '@/components/Logo'
 import { OfflineBanner } from '@/components/OfflineBanner'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { useNotificationsRealtime } from '@/features/notifications/api'
 import { NotificationsDrawer } from '@/features/notifications/NotificationsDrawer'
@@ -152,6 +153,7 @@ export function AppShell({
         </div>
         <span className="flex-1" />
         <TopSearch placeholder={searchPlaceholder} onPalette={() => setPalette(true)} />
+        <ThemeToggle />
         <NotificationsDrawer />
       </header>
 

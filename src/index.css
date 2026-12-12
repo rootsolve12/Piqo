@@ -5,7 +5,7 @@
  *   [data-shell='student']  light, iris accent (students and organizers)
  *   [data-shell='college']  light, teal accent (institution admins)
  *   [data-shell='organizer'] same staff look as college, for event organizers
- *   [data-shell='admin']    dark control panel, same teal accent as college (platform admins)
+ *   [data-shell='admin']    same as college, teal accent (platform admins)
  */
 :root,
 [data-shell='student'] {
@@ -64,7 +64,8 @@
 }
 
 [data-shell='college'],
-[data-shell='organizer'] {
+[data-shell='organizer'],
+[data-shell='admin'] {
   --background: #f7f9fa;
   --surface-muted: #f0f4f5;
   --surface-3: #e6ecee;
@@ -84,78 +85,77 @@
   --ring: rgba(12, 138, 123, 0.28);
 }
 
-/* Device set to dark: the student and college shells use a dark version of the same tokens. */
-@media (prefers-color-scheme: dark) {
-  :root,
-  [data-shell='student'],
-  [data-shell='college'],
-[data-shell='organizer'] {
-    --background: #0d0c14;
-    --surface: #15141d;
-    --surface-muted: #1b1a25;
-    --surface-3: #252330;
-    --sunken: #100f17;
-    --border: #272533;
-    --border-strong: #38354b;
-    --divider: #201e2a;
-    --foreground: #edecf3;
-    --text-2: #b3b0c2;
-    --muted-foreground: #8e8aa3;
-    --primary: #8f7bff;
-    --primary-hover: #a595ff;
-    --primary-soft: #1f1a40;
-    --primary-soft-2: #2b2458;
-    --primary-text: #b5a7ff;
-    --primary-foreground: #0f0b25;
-    --accent: #2fc2ae;
-    --accent-soft: #0e2b28;
-    --accent-text: #5fd8c6;
-    --sidebar: #15141d;
-    --sidebar-foreground: #b3b0c2;
-    --ring: rgba(143, 123, 255, 0.4);
-    --success: #4ade80;
-    --success-soft: #11291b;
-    --warning: #f0b654;
-    --warning-soft: #2e2312;
-    --danger: #f87171;
-    --danger-soft: #2f1517;
-    --info: #7aa7ff;
-    --info-soft: #142443;
-    --st-draft: #b4b1c3;
-    --st-draft-bg: #262433;
-    --st-pending: #f0c060;
-    --st-pending-bg: #2e2512;
-    --st-pub: #86aeff;
-    --st-pub-bg: #16244a;
-    --st-closed: #ff9c66;
-    --st-closed-bg: #33190d;
-    --st-prog: #b5a7ff;
-    --st-prog-bg: #241d4a;
-    --st-done: #5ee08f;
-    --st-done-bg: #11291b;
-    --st-arch: #8a869d;
-    --st-arch-bg: #201f2a;
-    --st-red: #ff8a8a;
-    --st-red-bg: #331517;
-    --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.05);
-    --shadow-2: 0 8px 24px -6px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
-    --shadow-3: 0 24px 60px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
-    --scrim: rgba(0, 0, 0, 0.6);
-    color-scheme: dark;
-  }
-  [data-shell='college'],
-[data-shell='organizer'] {
-    --primary: #2fc2ae;
-    --primary-hover: #5fd8c6;
-    --primary-soft: #0e2b28;
-    --primary-soft-2: #14403a;
-    --primary-text: #5fd8c6;
-    --primary-foreground: #06201c;
-    --ring: rgba(47, 194, 174, 0.4);
-  }
+/* Dark theme (the device setting, or the person's own choice in the top bar): every role uses the dark version of its tokens.
+   The data-theme attribute on <html> is set before first paint, see src/lib/theme.ts and index.html. */
+:root[data-theme='dark'],
+[data-theme='dark'] [data-shell='student'],
+[data-theme='dark'] [data-shell='college'],
+[data-theme='dark'] [data-shell='organizer'] {
+  --background: #0d0c14;
+  --surface: #15141d;
+  --surface-muted: #1b1a25;
+  --surface-3: #252330;
+  --sunken: #100f17;
+  --border: #272533;
+  --border-strong: #38354b;
+  --divider: #201e2a;
+  --foreground: #edecf3;
+  --text-2: #b3b0c2;
+  --muted-foreground: #8e8aa3;
+  --primary: #8f7bff;
+  --primary-hover: #a595ff;
+  --primary-soft: #1f1a40;
+  --primary-soft-2: #2b2458;
+  --primary-text: #b5a7ff;
+  --primary-foreground: #0f0b25;
+  --accent: #2fc2ae;
+  --accent-soft: #0e2b28;
+  --accent-text: #5fd8c6;
+  --sidebar: #15141d;
+  --sidebar-foreground: #b3b0c2;
+  --ring: rgba(143, 123, 255, 0.4);
+  --success: #4ade80;
+  --success-soft: #11291b;
+  --warning: #f0b654;
+  --warning-soft: #2e2312;
+  --danger: #f87171;
+  --danger-soft: #2f1517;
+  --info: #7aa7ff;
+  --info-soft: #142443;
+  --st-draft: #b4b1c3;
+  --st-draft-bg: #262433;
+  --st-pending: #f0c060;
+  --st-pending-bg: #2e2512;
+  --st-pub: #86aeff;
+  --st-pub-bg: #16244a;
+  --st-closed: #ff9c66;
+  --st-closed-bg: #33190d;
+  --st-prog: #b5a7ff;
+  --st-prog-bg: #241d4a;
+  --st-done: #5ee08f;
+  --st-done-bg: #11291b;
+  --st-arch: #8a869d;
+  --st-arch-bg: #201f2a;
+  --st-red: #ff8a8a;
+  --st-red-bg: #331517;
+  --shadow-1: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-2: 0 8px 24px -6px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-3: 0 24px 60px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --scrim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+[data-theme='dark'] [data-shell='college'],
+[data-theme='dark'] [data-shell='organizer'] {
+  --primary: #2fc2ae;
+  --primary-hover: #5fd8c6;
+  --primary-soft: #0e2b28;
+  --primary-soft-2: #14403a;
+  --primary-text: #5fd8c6;
+  --primary-foreground: #06201c;
+  --ring: rgba(47, 194, 174, 0.4);
 }
 
-[data-shell='admin'] {
+[data-theme='dark'] [data-shell='admin'] {
   --background: #0c0b11;
   --surface: #14131b;
   --surface-muted: #1a1922;
