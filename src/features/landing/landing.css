@@ -175,10 +175,6 @@
 }
 .landing .reveal.is-in { opacity: 1; transform: none; }
 
-/* Tagline reveal: each word moves from muted to full as it crosses the trigger line. */
-.landing .word { opacity: 0.3; transition: opacity 500ms var(--ease); }
-.landing .word.on { opacity: 1; }
-
 /* Cards and FAQ. */
 .landing .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
 .landing .card-hover { transition: transform 500ms var(--ease); }
@@ -190,7 +186,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .landing .reveal { transform: none; transition: opacity 300ms var(--ease); }
-  .landing .word { opacity: 1; transition: none; }
   .landing .mobile-link { transform: none; }
   .landing .btn, .landing .card-hover, .landing .menu-bars span, .landing details .faq-icon { transition: none; }
 }

@@ -70,18 +70,6 @@ export function useDepartments(collegeId: string | null | undefined) {
   })
 }
 
-export function useProfile(userId: string | undefined) {
-  return useQuery({
-    queryKey: ['profile-public', userId],
-    enabled: Boolean(userId),
-    queryFn: async () => {
-      const { data, error } = await supabase.from('profiles').select('*').eq('id', userId!).maybeSingle()
-      if (error) throw error
-      return data
-    },
-  })
-}
-
 /** A portfolio as its visitors see it, or null when it is hidden from the caller. */
 export function usePublicPortfolio(userId: string | undefined) {
   return useQuery({
