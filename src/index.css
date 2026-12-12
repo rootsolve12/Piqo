@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './motion.css';
 
 /*
  * Orin design tokens, taken from the ORIN UI Atlas (v1.0). One component library, three shells:

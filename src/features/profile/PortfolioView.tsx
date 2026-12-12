@@ -1,7 +1,10 @@
-import { Award, BadgeCheck, CalendarCheck, GraduationCap, Link2, MapPin, Medal, Sparkles, Trophy } from 'lucide-react'
+import { Award, BadgeCheck, CalendarCheck, Check, GraduationCap, Link2, MapPin, Medal, Sparkles, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
+import { IconSwap } from '@/components/motion/IconSwap'
+import { PopNumber } from '@/components/motion/PopNumber'
+import { Tilt } from '@/components/motion/Tilt'
 import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { KIND_LABEL } from '@/features/achievements/api'
@@ -32,6 +35,7 @@ export function PortfolioView({ data, compact = false, action, verified }: Props
   const theme = THEMES[data.settings.theme]
   const s = data.settings
   const [filter, setFilter] = useState<'all' | 'wins'>('all')
+  const [copied, setCopied] = useState(false)
   const featured = data.events.filter((e) => e.featured)
   const ordered = [...(featured.length ? featured : []), ...data.events.filter((e) => !featured.includes(e))]
   const wins = data.events.filter((e) => e.awards.length > 0)
@@ -51,6 +55,8 @@ export function PortfolioView({ data, compact = false, action, verified }: Props
   const share = () => {
     void navigator.clipboard?.writeText(`${window.location.origin}/p/${data.user_id}`)
     toast.success('Portfolio link copied')
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 1600)
   }
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
 
@@ -76,7 +82,7 @@ export function PortfolioView({ data, compact = false, action, verified }: Props
           <div className="flex flex-wrap gap-2">
             {!compact && (
               <Button type="button" variant="secondary" size="sm" onClick={share}>
-                <Link2 /> Copy link
+                <IconSwap on={copied} from={<Link2 />} to={<Check />} /> Copy link
               </Button>
             )}
             {action}
@@ -100,15 +106,15 @@ export function PortfolioView({ data, compact = false, action, verified }: Props
 
         <div className={cn('grid gap-3', stats.length === 4 ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-2 sm:grid-cols-3')}>
           {stats.map((st) => (
-            <div key={st.label} className="flex items-center gap-3 rounded-2xl border border-border px-4 py-3.5 transition-transform hover:-translate-y-0.5 hover:shadow-[var(--shadow-2)]">
+            <Tilt key={st.label} max={6} className="flex items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3.5 hover:shadow-[var(--shadow-2)]">
               <span className={cn('grid size-10 shrink-0 place-items-center rounded-xl', st.tint)}>
                 <st.icon className="size-5" aria-hidden />
               </span>
               <span>
-                <span className="block text-2xl leading-none font-semibold">{st.n}</span>
+                <span className="block text-2xl leading-none font-semibold"><PopNumber value={st.n} /></span>
                 <span className="text-[13px] text-text-2">{st.label}</span>
               </span>
-            </div>
+            </Tilt>
           ))}
         </div>
 

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { Button } from '@/components/ui/button'
-import { Input, Label, Select } from '@/components/ui/input'
+import { ClearableSearch } from '@/components/motion/ClearableSearch'
+import { Label, Select } from '@/components/ui/input'
 import { useColleges } from '@/features/events/api'
 import { useChangeCollege } from '@/features/profile/api'
 import { filterColleges } from './search'
@@ -37,7 +38,7 @@ export function CollegeChanger() {
       {canChange && open && (
         <div className="grid gap-2 rounded-xl border border-border bg-sunken p-3">
           <Label htmlFor="college-search">Search colleges</Label>
-          <Input id="college-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Type to search, for example Saveetha, SRM or IIT Madras" />
+          <ClearableSearch id="college-search" value={query} onValueChange={setQuery} placeholder="Type to search, for example Saveetha, SRM or IIT Madras" />
           <Select aria-label="College" value={picked} onChange={(e) => setPicked(e.target.value)}>
             <option value="">{options.length ? 'Select your college' : 'No match. Try fewer words.'}</option>
             {options.map((c) => (

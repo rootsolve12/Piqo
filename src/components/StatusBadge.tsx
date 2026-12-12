@@ -15,7 +15,7 @@ export function StatusBadge({ status, className }: { status: BadgeStatus; classN
       )}
     >
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
-      {meta.label}
+      {status === 'in_progress' ? <span className="m-shimmer-text">{meta.label}</span> : meta.label}
     </span>
   )
 }

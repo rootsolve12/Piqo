@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { EmptyState } from '@/components/EmptyState'
 import { OrinMark } from '@/components/Logo'
+import { CardStack } from '@/components/motion/CardStack'
 import { PageHeader } from '@/components/PageHeader'
 import { Segmented } from '@/components/ui/segmented'
 import { SkeletonCards } from '@/components/ui/skeleton'
@@ -53,13 +54,17 @@ export function Certificates() {
                   className="group block overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface transition-shadow hover:shadow-[var(--shadow-2)]"
                 >
                   <div className="relative grid h-[150px] place-items-center bg-sunken">
-                    <div className="grid h-[104px] w-[62%] place-items-center rounded-md bg-[#FDFBF4] px-3 text-center shadow-[var(--shadow-1)]">
-                      <div className="grid justify-items-center gap-1.5">
-                        <OrinMark className="size-5" />
-                        <span className="font-serif text-[15px] text-[#1B1830]">{CERT_KIND_LABEL[c.kind]}</span>
-                        <span className="h-0.5 w-20 rounded bg-[#E9DFC2]" />
+                    <CardStack className="h-[104px] w-[62%]">
+                      <div aria-hidden className="rounded-md bg-[#F1EAD3] shadow-[var(--shadow-1)]" />
+                      <div aria-hidden className="rounded-md bg-[#F6F0DD] shadow-[var(--shadow-1)]" />
+                      <div className="grid place-items-center rounded-md bg-[#FDFBF4] px-3 text-center shadow-[var(--shadow-1)]">
+                        <div className="grid justify-items-center gap-1.5">
+                          <OrinMark className="size-5" />
+                          <span className="font-serif text-[15px] text-[#1B1830]">{CERT_KIND_LABEL[c.kind]}</span>
+                          <span className="h-0.5 w-20 rounded bg-[#E9DFC2]" />
+                        </div>
                       </div>
-                    </div>
+                    </CardStack>
                     {BADGE[c.kind] && (
                       <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-medium text-warning">
                         <Award className="size-3.5" aria-hidden /> {BADGE[c.kind]}

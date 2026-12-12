@@ -1,6 +1,7 @@
 import { CalendarDays, MapPin, Users } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
+import { Tilt } from '@/components/motion/Tilt'
 import { StatusBadge } from '@/components/StatusBadge'
 import { FadeImage } from '@/components/FadeImage'
 import { bannerClass } from '@/lib/banner'
@@ -49,7 +50,8 @@ export function EventCard({
   const over = [event.category, collegeName].filter(Boolean).join(' · ')
   const notes = [closingNote(event), seatsNote(event.capacity, registrations)].filter(Boolean)
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface transition-shadow hover:shadow-[var(--shadow-2)]">
+    <Tilt max={4} className="h-full">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-border bg-surface transition-shadow hover:shadow-[var(--shadow-2)]">
       <EventBanner event={event} className="h-[84px] w-full">
         <StatusBadge status={event.status} className="absolute top-2.5 left-2.5 z-10 bg-surface/95" />
       </EventBanner>
@@ -90,5 +92,6 @@ export function EventCard({
       </Link>
       {footer && <div className="relative z-10 border-t border-divider px-3.5 py-2.5">{footer}</div>}
     </article>
+    </Tilt>
   )
 }

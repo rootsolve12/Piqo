@@ -1,4 +1,5 @@
-import { Award, CalendarClock, Clock, Eye, Radar, Route, Ticket } from 'lucide-react'
+import { Award, CalendarClock, CalendarDays, Clock, Compass, Eye, Inbox as InboxIcon, Radar, Route, Ticket } from 'lucide-react'
+import { GooeyFab } from '@/components/motion/GooeyFab'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
@@ -378,6 +379,13 @@ export function StudentHome() {
         <Progress />
       </div>
       <PickedForYou />
+      <GooeyFab
+        items={[
+          { to: '/explore', label: 'Explore events', icon: <Compass className="size-5" /> },
+          { to: '/calendar', label: 'Calendar', icon: <CalendarDays className="size-5" /> },
+          { to: '/inbox', label: 'Inbox', icon: <InboxIcon className="size-5" /> },
+        ]}
+      />
     </>
   )
 }
