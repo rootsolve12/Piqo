@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Logo } from '@/components/Logo'
+import { StaffLink } from '@/components/StaffLink'
 import { isSupabaseConfigured } from '@/lib/supabase'
 
 export function AuthLayout({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
@@ -22,6 +23,9 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
           <p className="mt-1 mb-6 text-sm text-muted-foreground">{subtitle}</p>
           {children}
         </div>
+        <p className="mt-5 text-center text-xs text-muted-foreground">
+          Working for a college or on the Orin team? <StaffLink className="font-medium text-primary-text hover:underline" />
+        </p>
       </div>
     </div>
   )

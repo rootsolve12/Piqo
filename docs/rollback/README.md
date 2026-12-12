@@ -50,3 +50,14 @@ Re-apply `export_my_data()` and `delete_my_account()` from migration 29 first, t
 drop table if exists public.profile_details;
 drop function if exists public.can_read_profile_details(uuid);
 ```
+
+## 36 seed Indian colleges
+Removes only seeded colleges that nobody uses yet.
+```sql
+delete from public.colleges c
+ where c.country = 'India' and c.slug <> 'orin-demo-college'
+   and not exists (select 1 from public.profiles p where p.college_id = c.id)
+   and not exists (select 1 from public.events e where e.college_id = c.id)
+   and not exists (select 1 from public.college_admin_requests r where r.college_id = c.id);
+```
+Review the list before running it: it also matches any India college a platform admin added by hand.
