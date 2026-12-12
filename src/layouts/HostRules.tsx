@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { isSplit, isStaffHost, isStaffPath, staffUrl } from '@/lib/host'
 import { NotFound } from '@/pages/NotFound'
 
-const STAFF_HOST_OK = ['/forgot-password', '/terms', '/privacy', '/cookies', '/refunds', '/contact', '/onboarding']
+const STAFF_HOST_OK = ['/forgot-password', '/terms', '/privacy', '/cookies', '/refunds', '/contact', '/trust', '/onboarding']
 
 /** With a separate staff address: staff pages answer only there, and nothing else answers there. */
 export function HostRules() {
