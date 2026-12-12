@@ -148,9 +148,13 @@ export function EventDetail() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
           <Tabs defaultValue="rounds">
-            <TabsList>
+            <TabsList className="sticky top-2 z-10 h-auto w-fit max-w-full gap-1 rounded-full border border-border bg-surface/95 p-1 shadow-[var(--shadow-2)] backdrop-blur">
               {tabs.map((t) => (
-                <TabsTrigger key={t.value} value={t.value}>
+                <TabsTrigger
+                  key={t.value}
+                  value={t.value}
+                  className="mb-0 h-9 rounded-full border-b-0 px-4 data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                >
                   {t.label}
                 </TabsTrigger>
               ))}
