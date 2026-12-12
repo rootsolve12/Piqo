@@ -182,6 +182,20 @@ class OrinApi(context: Context) {
         return json.decodeFromString(ListSerializer(ProfileGate.serializer()), text).firstOrNull()
     }
 
+    suspend fun mentorRequests(): List<MentorRequestRow> {
+        val text = call { request(rest("mentor_requests", "select" to "id,topic,message,status,answer,created_at", "order" to "created_at.desc")) }
+        return json.decodeFromString(ListSerializer(MentorRequestRow.serializer()), text)
+    }
+
+    suspend fun askMentor(topic: String, message: String) {
+        val college = profileGate()?.collegeId ?: throw ApiException("Add your college to your profile first.")
+        call { request("$base/rest/v1/mentor_requests", json.encodeToString(NewMentorRequest.serializer(), NewMentorRequest(college, topic.trim(), message.trim()))) }
+    }
+
+    suspend fun closeMentorRequest(id: String) {
+        call { request("$base/rest/v1/rpc/mentor_close", "{\"p_request\":\"$id\"}") }
+    }
+
     suspend fun colleges(): List<CollegeRow> {
         val text = call { request(rest("colleges", "select" to "id,name,city", "order" to "name")) }
         return json.decodeFromString(ListSerializer(CollegeRow.serializer()), text)
@@ -208,7 +222,7 @@ class OrinApi(context: Context) {
 
     suspend fun events(search: String): List<EventSummary> {
         val q = mutableListOf(
-            "select" to "id,title,summary,category,mode,venue,starts_at,ends_at,status,team_max",
+            "select" to "id,title,summary,category,mode,venue,starts_at,ends_at,status,team_max,fee_amount,fee_currency",
             "status" to "in.(published,registration_closed,in_progress)",
             "order" to "starts_at.asc.nullslast",
             "limit" to "60",
@@ -220,7 +234,7 @@ class OrinApi(context: Context) {
 
     suspend fun event(id: String): EventSummary? {
         val text = call {
-            request(rest("events", "select" to "id,title,summary,category,mode,venue,starts_at,ends_at,status,team_max,about_text", "id" to "eq.$id"))
+            request(rest("events", "select" to "id,title,summary,category,mode,venue,starts_at,ends_at,status,team_max,about_text,fee_amount,fee_currency", "id" to "eq.$id"))
         }
         return json.decodeFromString(ListSerializer(EventSummary.serializer()), text).firstOrNull()
     }

@@ -42,10 +42,11 @@ private fun nice(s: String) = s.replace('_', ' ').replaceFirstChar { it.uppercas
 
 @Composable
 fun CommunityTab(api: OrinApi, circlesOn: Boolean = true, careersOn: Boolean = true) {
-    // Section ids stay fixed (0 circles, 1 careers, 2 help); a super admin can switch the first two off.
+    // Section ids stay fixed (0 circles, 1 careers, 2 help, 3 mentors); a super admin can switch the first two off.
     val sections = buildList {
         if (circlesOn) add(0 to "Circles")
         if (careersOn) add(1 to "Careers")
+        add(3 to "Mentors")
         add(2 to "Help")
     }
     var picked by remember { mutableIntStateOf(sections.first().first) }
@@ -56,6 +57,7 @@ fun CommunityTab(api: OrinApi, circlesOn: Boolean = true, careersOn: Boolean = t
     when (section) {
         0 -> CirclesSection(api)
         1 -> CareersSection(api)
+        3 -> MentorsSection(api)
         else -> HelpSection(api)
     }
 }
