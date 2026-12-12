@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { useAuth } from '@/auth/useAuth'
 import { Button } from '@/components/ui/button'
 import { FieldError, Input, Label, Select } from '@/components/ui/input'
+import { filterColleges } from '@/features/colleges/search'
 import { DetailsFields } from '@/features/profile/DetailsFields'
 import { EMPTY_DETAILS, hasAnyDetail, validateDetails, type DetailsForm } from '@/features/profile/details'
 import { saveMyDetails, useDepartments } from '@/features/profile/api'
@@ -39,6 +40,7 @@ export function Onboarding() {
     },
   })
 
+  const [collegeQuery, setCollegeQuery] = useState('')
   const [details, setDetails] = useState<DetailsForm>(EMPTY_DETAILS)
   const [departmentId, setDepartmentId] = useState('')
   const [year, setYear] = useState('')
@@ -109,6 +111,14 @@ export function Onboarding() {
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="collegeId">College</Label>
+          <Input
+            type="search"
+            aria-label="Search colleges"
+            placeholder="Type to search, for example Saveetha, SRM or IIT Madras"
+            autoComplete="off"
+            value={collegeQuery}
+            onChange={(e) => setCollegeQuery(e.target.value)}
+          />
           <Select
             id="collegeId"
             aria-invalid={!!errors.collegeId}
@@ -116,7 +126,7 @@ export function Onboarding() {
             {...register('collegeId')}
           >
             <option value="">{colleges.isPending ? 'Loading colleges…' : 'Choose your college'}</option>
-            {colleges.data?.map((c) => (
+            {filterColleges(colleges.data ?? [], collegeQuery, pickedCollege).map((c) => (
               <option key={c.id} value={c.id}>
                 {c.city ? `${c.name}, ${c.city}` : c.name}
               </option>
