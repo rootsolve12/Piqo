@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import app.orin.data.countLastWeek
 import app.orin.data.AccountRow
 import app.orin.data.ApiException
 import app.orin.data.PlatformStatus
@@ -238,8 +239,13 @@ private fun ExploreTab(api: OrinApi, onEvent: (String) -> Unit) {
 @Composable
 private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onSignOut: () -> Unit) {
     var regs by remember { mutableStateOf<List<MyRegistration>?>(null) }
+    var certCount by remember { mutableStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) { try { regs = api.myRegistrations() } catch (e: Exception) { error = friendly(e) } }
+    LaunchedEffect(Unit) {
+        try { regs = api.myRegistrations() } catch (e: Exception) { error = friendly(e) }
+        // The recap is a bonus: if certificates fail to load, the list still shows.
+        try { certCount = countLastWeek(api.certificates().map { it.issuedAt }, java.time.Instant.now()) } catch (e: Exception) { }
+    }
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
             Text("My events", style = MaterialTheme.typography.headlineSmall)
@@ -253,6 +259,20 @@ private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (Stri
         list == null -> Loading()
         list.isEmpty() -> Message("You haven’t registered for anything yet. Find an event in Explore.")
         else -> LazyColumn(contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val joined = countLastWeek(list.map { it.createdAt }, java.time.Instant.now())
+            if (joined > 0 || certCount > 0) {
+                item(key = "week") {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Your week", style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                "Events joined: $joined · Certificates earned: $certCount",
+                                style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp),
+                            )
+                        }
+                    }
+                }
+            }
             items(list, key = { it.id }) { r ->
                 Card(Modifier.fillMaxWidth().clickable { onEvent(r.eventId) }) {
                     Column(Modifier.padding(16.dp)) {
