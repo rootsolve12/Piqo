@@ -23,6 +23,10 @@ import {
 import { EventCard } from '@/features/events/EventCard'
 import { EventGrid } from '@/features/events/EventGrid'
 import { useMyCertificates } from '@/features/profile/api'
+import { useMyApplications, useOpportunities } from '@/features/careers/api'
+import { useMentorRequests } from '@/features/mentors/api'
+import { useFeature } from '@/features/platform/api'
+import { matchingOpportunities, recentMentorAnswers } from '@/features/student/matches'
 import { weeklyDigest } from '@/features/student/digest'
 import { profileCompleteness } from '@/features/student/completeness'
 import { countdown, greeting, thisWeek } from '@/features/student/today'
@@ -359,6 +363,67 @@ function WeekRecap() {
   )
 }
 
+function OpeningsForYou() {
+  const { profile } = useAuth()
+  const on = useFeature('careers')
+  const opps = useOpportunities()
+  const apps = useMyApplications()
+  if (!on || !opps.data || !apps.data) return null
+  const matches = matchingOpportunities(opps.data, profile?.skills ?? [], apps.data.map((a) => a.opportunity_id))
+  if (matches.length === 0) return null
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Openings that match your skills</CardTitle>
+        <Link to="/careers" className="text-[13px] font-medium text-primary-text hover:underline">
+          Career Bridge
+        </Link>
+      </CardHeader>
+      <ul className="divide-y divide-divider">
+        {matches.map(({ opp, shared }) => (
+          <li key={opp.id}>
+            <Link to="/careers" className="flex flex-col gap-0.5 px-4 py-3 hover:bg-surface-muted">
+              <span className="truncate text-[13.5px] font-medium">{opp.title}</span>
+              <span className="truncate text-xs text-muted-foreground">
+                {opp.company} · matches {shared.join(', ')}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+function MentorReplies() {
+  const now = useNow()
+  const reqs = useMentorRequests()
+  const { session } = useAuth()
+  const mine = reqs.data?.filter((r) => r.requester_id === session?.user.id)
+  const answered = mine ? recentMentorAnswers(mine, now) : []
+  if (answered.length === 0) return null
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Your mentor replied</CardTitle>
+        <Link to="/mentors" className="text-[13px] font-medium text-primary-text hover:underline">
+          Mentors
+        </Link>
+      </CardHeader>
+      <ul className="divide-y divide-divider">
+        {answered.slice(0, 2).map((r) => (
+          <li key={r.id}>
+            <Link to="/mentors" className="flex flex-col gap-0.5 px-4 py-3 hover:bg-surface-muted">
+              <span className="truncate text-[13.5px] font-medium">{r.topic}</span>
+              <span className="line-clamp-2 text-xs text-muted-foreground">{r.answer}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
 function PickedForYou() {
   const explore = useExploreEvents({ search: '', category: '', mode: '', when: 'upcoming' })
   const regs = useMyRegistrations()
@@ -455,6 +520,10 @@ export function StudentHome() {
         <Progress />
       </div>
       <WeekRecap />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <OpeningsForYou />
+        <MentorReplies />
+      </div>
       <PickedForYou />
       <GooeyFab
         items={[
