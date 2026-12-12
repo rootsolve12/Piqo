@@ -106,7 +106,7 @@ private fun label(s: String) = s.replace('_', ' ').replaceFirstChar { it.upperca
 private data class Dest(val id: Int, val label: String, val icon: ImageVector)
 
 @Composable
-fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onJudge: (String, String) -> Unit, onSignOut: () -> Unit) {
+fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onJudge: (String, String) -> Unit, onProfile: () -> Unit, onSignOut: () -> Unit) {
     var tab by remember { mutableIntStateOf(0) }
     var organizer by remember { mutableStateOf(false) }
     var judge by remember { mutableStateOf(false) }
@@ -169,7 +169,7 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
         Column(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
                 0 -> ExploreTab(api, onEvent)
-                1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onTeam, onSignOut)
+                1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onTeam, onProfile, onSignOut)
                 2 -> AlertsTab(api)
                 3 -> WalletTab(api)
                 4 -> ScanTab(api)
@@ -237,7 +237,7 @@ private fun ExploreTab(api: OrinApi, onEvent: (String) -> Unit) {
 }
 
 @Composable
-private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onSignOut: () -> Unit) {
+private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onProfile: () -> Unit, onSignOut: () -> Unit) {
     var regs by remember { mutableStateOf<List<MyRegistration>?>(null) }
     var certCount by remember { mutableStateOf(0) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -251,7 +251,10 @@ private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (Stri
             Text("My events", style = MaterialTheme.typography.headlineSmall)
             api.email?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
         }
-        TextButton(onClick = onSignOut) { Text("Sign out") }
+        Row {
+            TextButton(onClick = onProfile) { Text("Profile") }
+            TextButton(onClick = onSignOut) { Text("Sign out") }
+        }
     }
     val list = regs
     when {

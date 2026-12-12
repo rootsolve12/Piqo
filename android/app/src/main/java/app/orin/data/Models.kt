@@ -421,3 +421,17 @@ data class NewMentorRequest(
     val topic: String,
     val message: String,
 )
+
+@Serializable
+data class ProfileEditRow(
+    @SerialName("full_name") val fullName: String = "",
+    val headline: String? = null,
+    val bio: String? = null,
+    @SerialName("college_id") val collegeId: String? = null,
+)
+
+@Serializable
+data class ProfileTextPatch(val headline: String, val bio: String)
+
+@Serializable
+data class ChangeCollegeBody(@SerialName("p_college") val college: String)
