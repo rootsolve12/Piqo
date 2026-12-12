@@ -4,6 +4,7 @@ import {
   Bank,
   BookmarkSimple,
   Briefcase,
+  ChalkboardTeacher,
   Broadcast,
   Buildings,
   CalendarBlank,
@@ -59,6 +60,7 @@ const myWorkNav: NavSection = {
     { to: '/teams', label: 'Teams', icon: Users },
     { to: '/projects', label: 'Project Studio', icon: FolderSimple },
     { to: '/live', label: 'Live Arena', icon: Broadcast },
+    { to: '/mentors', label: 'Mentors', icon: ChalkboardTeacher },
   ],
 }
 
@@ -180,6 +182,7 @@ export function OrganizerShell() {
             { to: '/organizer', label: 'Command Centre', icon: SquaresFour, end: true },
             { to: '/organizer/events/new', label: 'Create event', icon: PlusCircle },
             { to: '/organizer/opportunities', label: 'Sponsor Studio', icon: Briefcase },
+            { to: '/organizer/mentor-queue', label: 'Mentor queue', icon: ChalkboardTeacher },
           ],
         },
         ...evaluate,
@@ -215,6 +218,7 @@ export function CollegeAdminShell() {
             { to: '/college/events', label: 'Approvals', icon: Stamp },
             { to: '/college/requests', label: 'Organizer requests', icon: ClipboardText },
             { to: '/college/organizers', label: 'Organizers', icon: Users },
+            { to: '/college/mentor-queue', label: 'Mentor queue', icon: ChalkboardTeacher },
             { to: '/college/students', label: 'Students', icon: GraduationCap },
             { to: '/college/departments', label: 'Departments', icon: Stack },
             { to: '/college/achievements', label: 'Achievements', icon: Trophy },
