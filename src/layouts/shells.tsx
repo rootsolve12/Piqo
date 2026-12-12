@@ -76,9 +76,9 @@ function growthNav(careers: boolean): NavSection {
   return {
   title: 'Growth',
   items: [
-    { to: '/skills', label: 'Skill Passport', icon: SealCheck },
     { to: '/certificates', label: 'Certificates', icon: Medal },
     { to: '/achievements', label: 'Achievements', icon: Trophy },
+    { to: '/profile', label: 'My profile', icon: SealCheck },
     { to: '/portfolio', label: 'Portfolio', icon: IdentificationCard },
     ...(careers ? [{ to: '/careers', label: 'Career Bridge', icon: Briefcase }] : []),
   ],

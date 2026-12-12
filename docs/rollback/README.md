@@ -64,3 +64,9 @@ Review the list before running it: it also matches any India college a platform 
 
 ## 37 more Indian colleges
 Same approach as 36: removes only seeded colleges that nobody uses yet. Run the migration 36 statement; it covers these rows too.
+
+## 38 change my college
+```sql
+drop function if exists public.change_my_college(uuid);
+```
+Colleges that students already switched stay as they are.

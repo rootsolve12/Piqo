@@ -1,38 +1,31 @@
-import { BadgeCheck, IdCard } from 'lucide-react'
+import { BadgeCheck } from 'lucide-react'
 import { Link } from 'react-router'
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer } from 'recharts'
 import { EmptyState } from '@/components/EmptyState'
-import { PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useSkillPassport } from '@/features/skills/api'
+import { useSkillPassport } from './api'
 import { formatDate } from '@/lib/dates'
 
-/** Skills backed by certified events (atlas STU-47W). Claimed skills stay marked as claimed. */
-export function SkillPassport() {
+/** Skills backed by certified events. Claimed skills stay marked as claimed. Shown on My profile. */
+export function SkillPassportPanel() {
   const passport = useSkillPassport()
   const data = passport.data
   const top = (data?.skills ?? []).slice(0, 6).map((s) => ({ skill: s.skill, evidence: s.evidence.length }))
   const max = Math.max(3, ...top.map((t) => t.evidence))
 
   return (
-    <div className="grid gap-6">
-      <PageHeader
-        overline="Growth"
-        title="Skill Passport"
-        description={data ? `Verified from ${data.events} ${data.events === 1 ? 'event' : 'events'} and ${data.certificates} ${data.certificates === 1 ? 'certificate' : 'certificates'}` : undefined}
-        actions={
-          <Button asChild>
-            <Link to="/portfolio">
-              <IdCard className="size-4" /> Add to portfolio
-            </Link>
-          </Button>
-        }
-      />
+    <div className="grid gap-4">
+      <div>
+        <h2 className="text-base font-semibold">Skills and evidence</h2>
+        <p className="text-sm text-text-2">
+          {data ? `Verified from ${data.events} ${data.events === 1 ? 'event' : 'events'} and ${data.certificates} ${data.certificates === 1 ? 'certificate' : 'certificates'}. These flow into your portfolio automatically.` : 'Loading…'}
+        </p>
+      </div>
       {passport.isPending ? (
         <Skeleton className="h-72 w-full" />
       ) : !data?.skills.length ? (
-        <EmptyState icon={BadgeCheck} title="No skills yet" body="Add skills to your profile. They become verified as you earn certificates from events that exercise them." action={<Button asChild><Link to="/profile">Edit profile</Link></Button>} />
+        <EmptyState icon={BadgeCheck} title="No skills yet" body="Add skills to your profile. They become verified as you earn certificates from events that exercise them." action={<Button asChild><Link to="/profile/edit">Edit profile</Link></Button>} />
       ) : (
         <div className="grid gap-5 lg:grid-cols-[380px_1fr]">
           {top.length >= 3 && (

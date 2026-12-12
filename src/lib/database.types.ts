@@ -378,6 +378,7 @@ export type Database = {
       submit_project: Fn<{ p_project: string; p_round: string }, ProjectVersion>
       public_portfolio: Fn<{ p_user: string }, PublicPortfolio | null>
       record_portfolio_view: Fn<{ p_user: string }, undefined>
+      change_my_college: Fn<{ p_college: string }, undefined>
       organizer_profile: Fn<{ p_user: string }, OrganizerProfile | null>
       event_registration_counts: Fn<{ p_events: string[] }, { event_id: string; registrations: number }[]>
       register_solo: Fn<{ p_event: string; p_answers?: Record<string, unknown> }, Registration>

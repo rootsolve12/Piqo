@@ -161,7 +161,7 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
       <Field id="summary" label="One-line summary" hint="Shown on event cards." error={errors.summary}>
         <Input id="summary" value={v.summary} maxLength={300} onChange={(e) => set('summary', e.target.value)} />
       </Field>
-      <Field id="skills" label="Skills this event builds" hint="Comma-separated. Participants who earn a certificate get these verified in their Skill Passport." error={errors.skills}>
+      <Field id="skills" label="Skills this event builds" hint="Comma-separated. Participants who earn a certificate get these verified on their profile." error={errors.skills}>
         <Input id="skills" value={v.skills} maxLength={300} placeholder="Python, Machine learning, Pitching" onChange={(e) => set('skills', e.target.value)} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-3">

@@ -64,7 +64,7 @@ export function PublicPortfolio() {
             </Button>
             {isSelf && (
               <Button asChild>
-                <Link to="/portfolio/edit">Edit</Link>
+                <Link to="/profile/edit">Edit</Link>
               </Button>
             )}
           </div>

@@ -182,3 +182,23 @@ export function useSaveMyDetails() {
     onError: (e: Error) => toast.error(e.message),
   })
 }
+
+/** Moves a student to another active college. Only students can; the database refuses everyone else. */
+export function useChangeCollege() {
+  const { refreshProfile } = useAuth()
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (collegeId: string) => {
+      const { error } = await supabase.rpc('change_my_college', { p_college: collegeId })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      toast.success('College updated')
+      void refreshProfile()
+      void queryClient.invalidateQueries({ queryKey: ['departments'] })
+      void queryClient.invalidateQueries({ queryKey: ['portfolio'] })
+      void queryClient.invalidateQueries({ queryKey: ['profile-public'] })
+    },
+    onError: (e) => toast.error(e.message),
+  })
+}
