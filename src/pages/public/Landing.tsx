@@ -2,6 +2,7 @@ import { ArrowRight, ClipboardText, Certificate, ListChecks, Plus, QrCode, Scale
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { BENEFITS, FAQ, NAV_LINKS, PROBLEM, PROOF, ROLES, STEPS, type Benefit } from '@/features/landing/content'
+import { StaffLink } from '@/components/StaffLink'
 import { Reveal } from '@/features/landing/motion'
 import '@/features/landing/landing.css'
 
@@ -335,6 +336,7 @@ export function Landing() {
                 {label}
               </Link>
             ))}
+            <StaffLink className="link body-5" />
           </nav>
           <p className="caption-2 muted">Chennai, India · © {YEAR} Orin</p>
         </div>
