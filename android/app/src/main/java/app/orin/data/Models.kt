@@ -332,6 +332,7 @@ data class OpportunityRow(
     val kind: String,
     val duration: String? = null,
     val compensation: String? = null,
+    val skills: List<String> = emptyList(),
 )
 
 @Serializable
@@ -412,6 +413,7 @@ data class MentorRequestRow(
     val message: String,
     val status: String,
     val answer: String? = null,
+    @SerialName("answered_at") val answeredAt: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
 )
 

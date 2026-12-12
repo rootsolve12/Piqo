@@ -1,6 +1,10 @@
 package app.orin
 
+import app.orin.data.MentorRequestRow
+import app.orin.data.OpportunityRow
 import app.orin.data.countLastWeek
+import app.orin.data.matchingOpportunities
+import app.orin.data.recentMentorAnswers
 import java.time.Instant
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -15,5 +19,17 @@ class RecapTest {
 
     @Test fun skipsMissingAndUnreadableValues() {
         assertEquals(0, countLastWeek(listOf(null, "not a date"), now))
+    }
+
+    @Test fun matchesOpportunitiesBySharedSkillsAndSkipsApplied() {
+        fun opp(id: String, vararg skills: String) = OpportunityRow(id, id, "Co", kind = "internship", skills = skills.toList())
+        val r = matchingOpportunities(listOf(opp("a", "react"), opp("b", "React", "Python"), opp("c", "Go"), opp("d", "Python")), listOf("React", "python"), setOf("d"))
+        assertEquals(listOf("b", "a"), r.map { it.first.id })
+    }
+
+    @Test fun keepsMentorAnswersFromTheLastTwoWeeks() {
+        fun req(id: String, answer: String?, at: String?) = MentorRequestRow(id, id, "m", "answered", answer, at)
+        val r = recentMentorAnswers(listOf(req("old", "a", "2026-11-20T00:00:00+00:00"), req("new", "a", "2026-12-10T00:00:00+00:00"), req("none", null, null)), now)
+        assertEquals(listOf("new"), r.map { it.id })
     }
 }
