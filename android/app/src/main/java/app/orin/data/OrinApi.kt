@@ -183,7 +183,7 @@ class OrinApi(context: Context) {
     }
 
     suspend fun mentorRequests(): List<MentorRequestRow> {
-        val text = call { request(rest("mentor_requests", "select" to "id,topic,message,status,answer,created_at", "order" to "created_at.desc")) }
+        val text = call { request(rest("mentor_requests", "select" to "id,topic,message,status,answer,answered_at,created_at", "order" to "created_at.desc")) }
         return json.decodeFromString(ListSerializer(MentorRequestRow.serializer()), text)
     }
 
@@ -463,8 +463,14 @@ class OrinApi(context: Context) {
     }
 
     suspend fun opportunities(): List<OpportunityRow> {
-        val text = call { request(rest("opportunities", "select" to "id,title,company,location,kind,duration,compensation", "is_open" to "eq.true", "order" to "created_at.desc")) }
+        val text = call { request(rest("opportunities", "select" to "id,title,company,location,kind,duration,compensation,skills", "is_open" to "eq.true", "order" to "created_at.desc")) }
         return json.decodeFromString(ListSerializer(OpportunityRow.serializer()), text)
+    }
+
+    suspend fun mySkills(): List<String> {
+        val uid = userId ?: return emptyList()
+        val text = call { request(rest("profiles", "select" to "skills", "id" to "eq.$uid")) }
+        return json.decodeFromString(ListSerializer(ProfileSkills.serializer()), text).firstOrNull()?.skills.orEmpty()
     }
 
     suspend fun myApplications(): Map<String, String> {

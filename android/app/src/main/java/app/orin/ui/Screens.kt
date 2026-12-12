@@ -59,7 +59,11 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import app.orin.data.MentorRequestRow
+import app.orin.data.OpportunityRow
 import app.orin.data.countLastWeek
+import app.orin.data.matchingOpportunities
+import app.orin.data.recentMentorAnswers
 import app.orin.data.AccountRow
 import app.orin.data.ApiException
 import app.orin.data.PlatformStatus
@@ -169,7 +173,7 @@ fun HomeScreen(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, Strin
         Column(Modifier.padding(pad).fillMaxSize()) {
             when (tab) {
                 0 -> ExploreTab(api, onEvent)
-                1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onTeam, onProfile, onSignOut)
+                1 -> MyEventsTab(api, onEvent, onTicket, onWorkspace, onTeam, onProfile, status.flags.careers, onSignOut)
                 2 -> AlertsTab(api)
                 3 -> WalletTab(api)
                 4 -> ScanTab(api)
@@ -237,14 +241,20 @@ private fun ExploreTab(api: OrinApi, onEvent: (String) -> Unit) {
 }
 
 @Composable
-private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onProfile: () -> Unit, onSignOut: () -> Unit) {
+private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (String, String) -> Unit, onWorkspace: (String, String, String) -> Unit, onTeam: (String, String) -> Unit, onProfile: () -> Unit, careers: Boolean, onSignOut: () -> Unit) {
     var regs by remember { mutableStateOf<List<MyRegistration>?>(null) }
     var certCount by remember { mutableStateOf(0) }
+    var openings by remember { mutableStateOf<List<Pair<OpportunityRow, List<String>>>>(emptyList()) }
+    var mentorAnswers by remember { mutableStateOf<List<MentorRequestRow>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) {
         try { regs = api.myRegistrations() } catch (e: Exception) { error = friendly(e) }
         // The recap is a bonus: if certificates fail to load, the list still shows.
         try { certCount = countLastWeek(api.certificates().map { it.issuedAt }, java.time.Instant.now()) } catch (e: Exception) { }
+        try { mentorAnswers = recentMentorAnswers(api.mentorRequests(), java.time.Instant.now()) } catch (e: Exception) { }
+        if (careers) {
+            try { openings = matchingOpportunities(api.opportunities(), api.mySkills(), api.myApplications().keys) } catch (e: Exception) { }
+        }
     }
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column {
@@ -272,6 +282,33 @@ private fun MyEventsTab(api: OrinApi, onEvent: (String) -> Unit, onTicket: (Stri
                                 "Events joined: $joined · Certificates earned: $certCount",
                                 style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 4.dp),
                             )
+                        }
+                    }
+                }
+            }
+            if (mentorAnswers.isNotEmpty()) {
+                item(key = "mentor") {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Your mentor replied", style = MaterialTheme.typography.titleMedium)
+                            mentorAnswers.take(2).forEach { m ->
+                                Text(m.topic, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                                Text(m.answer.orEmpty(), style = MaterialTheme.typography.bodySmall, maxLines = 2)
+                            }
+                            Text("Open Community, then Mentors, to read the full answer.", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 8.dp))
+                        }
+                    }
+                }
+            }
+            if (openings.isNotEmpty()) {
+                item(key = "openings") {
+                    Card(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Openings that match your skills", style = MaterialTheme.typography.titleMedium)
+                            openings.forEach { (o, shared) ->
+                                Text(o.title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+                                Text("${o.company} · matches ${shared.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                     }
                 }
