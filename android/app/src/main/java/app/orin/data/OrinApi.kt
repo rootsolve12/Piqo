@@ -81,10 +81,17 @@ class OrinApi(context: Context) {
             store(json.decodeFromString(SessionTokens.serializer(), text))
             true
         } catch (e: ApiException) {
-            store(null)
+            // Only a refused refresh ends the session. A dropped connection (code 0) or a server error keeps it.
+            if (e.code in 400..403) {
+                store(null)
+                onSessionLost?.invoke()
+            }
             false
         }
     }
+
+    /** Called when the server refuses to renew the sign-in, so the app can return to the sign-in screen. */
+    var onSessionLost: (() -> Unit)? = null
 
     suspend fun signIn(email: String, password: String) {
         val text = withContext(Dispatchers.IO) {

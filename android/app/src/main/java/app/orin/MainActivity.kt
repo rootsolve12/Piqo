@@ -8,6 +8,7 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -90,6 +91,16 @@ fun OrinApp(api: OrinApi, oauth: OAuthResult? = null, onOAuthHandled: () -> Unit
         signedIn -> "gate"
         ui.getBoolean("welcome_seen", false) -> "sign-in"
         else -> "welcome"
+    }
+    DisposableEffect(api) {
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        api.onSessionLost = {
+            main.post {
+                signedIn = false
+                nav.navigate("sign-in") { popUpTo(0) { inclusive = true }; launchSingleTop = true }
+            }
+        }
+        onDispose { api.onSessionLost = null }
     }
     LaunchedEffect(oauth) {
         val result = oauth ?: return@LaunchedEffect
