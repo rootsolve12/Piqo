@@ -86,7 +86,8 @@ suite('UI behaviour', (ctx) => {
     const page = new SignInPage(ctx.driver)
     await page.load()
     await page.attempt('e2e.nobody@example.com', 'WrongPassword!123')
-    expect(await page.isVisible(page.toast) || (await page.waitVisible(page.toast, 15000))).to.be.ok
+    const shown = (await page.isVisible(page.toast)) || (await page.waitVisible(page.toast, 15000))
+    expect(Boolean(shown)).to.equal(true)
   })
 
   tc(id(), 'Explore has a search box that accepts text', async () => {

@@ -1,0 +1,7 @@
+{
+  "name": "orin-load-testing",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "test": "node run-load-test.js" },
+  "dependencies": { "exceljs": "^4.4.0" }
+}

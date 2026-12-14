@@ -1,5 +1,5 @@
 import { NpsCard } from '@/features/nps/NpsCard'
-import { Award, CalendarClock, CalendarDays, Clock, Compass, Eye, Inbox as InboxIcon, Radar, Ticket } from 'lucide-react'
+import { Award, CalendarClock, CalendarDays, ChevronRight, Clock, Compass, Eye, Inbox as InboxIcon, Radar, Ticket } from 'lucide-react'
 import { GooeyFab } from '@/components/motion/GooeyFab'
 import { PopNumber } from '@/components/motion/PopNumber'
 import { useEffect, useState } from 'react'
@@ -39,6 +39,11 @@ const exploreAction = (
     <Link to="/explore">Explore events</Link>
   </Button>
 )
+
+// On phones the four tabs are a 2x2 grid of pills so none is cut off; from sm up they are the usual underline tabs.
+const HOME_TABS_LIST = 'grid h-auto grid-cols-2 gap-2 border-b-0 sm:flex sm:h-10 sm:gap-5 sm:border-b'
+const HOME_TAB =
+  'h-10 justify-between rounded-lg bg-sunken px-3 data-[state=active]:bg-primary-soft data-[state=active]:text-primary-text data-[state=active]:shadow-none sm:h-auto sm:justify-start sm:rounded-none sm:bg-transparent sm:px-0 sm:data-[state=active]:bg-transparent sm:data-[state=active]:text-foreground sm:data-[state=active]:shadow-[inset_0_-2px_0_var(--primary)]'
 
 const REG_LABEL: Record<RegistrationStatus, string> = {
   pending: 'Awaiting approval',
@@ -89,44 +94,75 @@ function RecentTab() {
   )
 }
 
+type MyRound = NonNullable<ReturnType<typeof useMyRounds>['data']>[number]
+
+const WEEK_MS = 7 * 86_400_000
+
+/** Upcoming deadlines first (soonest on top), then rounds with no deadline, then closed ones. */
+function roundOrder(r: MyRound, now: Date) {
+  if (!r.ends_at) return 1e15
+  const left = new Date(r.ends_at).getTime() - now.getTime()
+  return left >= 0 ? left : 2e15 - left
+}
+
+function DeadlineChip({ endsAt, now }: { endsAt: string | null; now: Date }) {
+  if (!endsAt) return <span className="rounded-full bg-sunken px-2 py-0.5 text-[11px] font-medium text-muted-foreground">No deadline</span>
+  const left = new Date(endsAt).getTime() - now.getTime()
+  if (left < 0) {
+    return <span className="rounded-full bg-sunken px-2 py-0.5 text-[11px] font-medium text-muted-foreground">Ended {relative(endsAt)}</span>
+  }
+  return (
+    <span
+      className={cn(
+        'rounded-full px-2 py-0.5 text-[11px] font-semibold',
+        left <= WEEK_MS ? 'bg-warning-soft text-warning' : 'bg-primary-soft text-primary-text',
+      )}
+    >
+      Due {relative(endsAt)}
+    </span>
+  )
+}
+
+function RoundRow({ round, eventTitle, now }: { round: MyRound; eventTitle?: string; now: Date }) {
+  return (
+    <Link
+      to={`/events/${round.event_id}`}
+      className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3 transition-colors hover:border-border-strong hover:bg-surface-muted"
+    >
+      <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-text">
+        <CalendarClock className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0 flex-1">
+        <p className="font-medium leading-snug">{round.name}</p>
+        <p className="truncate text-[13px] text-muted-foreground">{eventTitle ?? 'Event'}</p>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="rounded-full bg-sunken px-2 py-0.5 text-[11px] font-medium text-text-2">{ROUND_TYPE_LABEL[round.type]}</span>
+          <DeadlineChip endsAt={round.ends_at} now={now} />
+          {round.ends_at && <span className="text-xs text-muted-foreground">{formatDateTime(round.ends_at)}</span>}
+        </div>
+      </div>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </Link>
+  )
+}
+
 function MyRoundsTab() {
   const rounds = useMyRounds()
+  const now = useNow()
   const events = useEventsByIds(rounds.data ? [...new Set(rounds.data.map((r) => r.event_id))] : undefined)
 
   if (rounds.isPending) return <Skeleton className="h-40 w-full" />
   if (!rounds.data?.length) {
     return <EmptyState icon={CalendarClock} title="Once you’re in an event, upcoming rounds and deadlines appear here." />
   }
+  const ordered = [...rounds.data].sort((a, b) => roundOrder(a, now) - roundOrder(b, now))
   return (
-    <ul className="flex flex-col divide-y divide-border rounded-[var(--radius-card)] border border-border bg-surface">
-      {rounds.data.map((r) => {
-        const event = events.data?.get(r.event_id)
-        return (
-          <li key={r.id}>
-            <Link
-              to={`/events/${r.event_id}`}
-              className="flex flex-col gap-1 p-4 hover:bg-surface-muted sm:flex-row sm:items-center sm:justify-between"
-            >
-              <div className="min-w-0">
-                <p className="font-medium">{r.name}</p>
-                <p className="truncate text-sm text-muted-foreground">
-                  {event?.title ?? 'Event'} · {ROUND_TYPE_LABEL[r.type]}
-                </p>
-              </div>
-              <div className="shrink-0 text-sm sm:text-right">
-                {r.ends_at ? (
-                  <>
-                    <p className="font-medium text-primary">Due {relative(r.ends_at)}</p>
-                    <p className="text-xs text-muted-foreground">{formatDateTime(r.ends_at)}</p>
-                  </>
-                ) : (
-                  <p className="text-muted-foreground">No deadline</p>
-                )}
-              </div>
-            </Link>
-          </li>
-        )
-      })}
+    <ul className="flex flex-col gap-2.5">
+      {ordered.map((r) => (
+        <li key={r.id}>
+          <RoundRow round={r} eventTitle={events.data?.get(r.event_id)?.title} now={now} />
+        </li>
+      ))}
     </ul>
   )
 }
@@ -441,17 +477,21 @@ export function StudentHome() {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
         <Card className="min-w-0 p-4 pt-1">
           <Tabs defaultValue="rounds">
-            <TabsList>
-              <TabsTrigger value="rounds">
+            <TabsList className={HOME_TABS_LIST}>
+              <TabsTrigger value="rounds" className={HOME_TAB}>
                 My rounds {rounds.data && <Count value={rounds.data.length} />}
               </TabsTrigger>
-              <TabsTrigger value="registrations">
+              <TabsTrigger value="registrations" className={HOME_TAB}>
                 Registrations {regs.data && <Count value={regs.data.length} />}
               </TabsTrigger>
-              <TabsTrigger value="watchlist">
+              <TabsTrigger value="watchlist" className={HOME_TAB}>
                 Watchlist {watch.data && <Count value={watch.data.length} />}
               </TabsTrigger>
-              <TabsTrigger value="recent">Recently viewed {recent.data && <Count value={recent.data.length} />}</TabsTrigger>
+              <TabsTrigger value="recent" className={HOME_TAB}>
+                <span className="sm:hidden">Recent</span>
+                <span className="hidden sm:inline">Recently viewed</span>{' '}
+                {recent.data && <Count value={recent.data.length} />}
+              </TabsTrigger>
             </TabsList>
             <TabsContent value="rounds">
               <MyRoundsTab />
