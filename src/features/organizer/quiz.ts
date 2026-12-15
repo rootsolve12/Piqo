@@ -86,3 +86,19 @@ export function useImportQuestions(roundId: string) {
     onError: (e: Error) => toast.error(e.message),
   })
 }
+
+export type ExtractedQuestionDraft = QuestionDraft & { from_file: boolean }
+
+/** Ask the free AI model (on the site's Worker) to read the questions out of an uploaded PDF, Word, PowerPoint or text file. */
+export async function extractQuestions(roundId: string, file: File): Promise<{ questions: ExtractedQuestionDraft[]; skipped: number }> {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new Error('Sign in first.')
+  const body = new FormData()
+  body.append('round_id', roundId)
+  body.append('file', file)
+  const res = await fetch('/api/quiz-extract', { method: 'POST', headers: { authorization: `Bearer ${token}` }, body })
+  const json = (await res.json().catch(() => null)) as { questions?: (QuestionDraft & { from_file: boolean })[]; skipped_parts?: number; error?: string } | null
+  if (!res.ok || !json?.questions) throw new Error(json?.error ?? 'Reading the file is not available here yet.')
+  return { questions: json.questions.map((q) => ({ ...q, marks: 1 })), skipped: json.skipped_parts ?? 0 }
+}
