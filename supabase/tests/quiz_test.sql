@@ -36,17 +36,22 @@ select pg_temp.expect_error($$select public.quiz_start('92000000-0000-0000-0000-
 
 select pg_temp.act_as('92000000-0000-0000-0000-0000000000b1');
 do $$
-declare p jsonb;
+declare p jsonb; c1 int; c2 int;
 begin
   assert (select count(*) from public.quiz_questions) = 0, 'students cannot read questions table';
   p := public.quiz_start('92000000-0000-0000-0000-0000000000f1');
   assert jsonb_array_length(p -> 'questions') = 2, 'two questions';
   assert not (p::text like '%correct_index%'), 'answers not leaked';
   assert (p -> 'attempt' ->> 'deadline') is not null, 'deadline set';
-  perform public.quiz_save((p -> 'attempt' ->> 'id')::uuid, '92000000-0000-0000-0000-000000000a01', 1, true);
-  perform public.quiz_save((p -> 'attempt' ->> 'id')::uuid, '92000000-0000-0000-0000-000000000a02', 0, false);
+  -- choices are shuffled per attempt: find where the right text ("b" for One, wrong "a" for Two) landed
+  c1 := (select o.i - 1 from jsonb_array_elements(p -> 'questions') q, jsonb_array_elements_text(q.value -> 'options') with ordinality o(v, i)
+          where q.value ->> 'id' = '92000000-0000-0000-0000-000000000a01' and o.v = 'b');
+  c2 := (select o.i - 1 from jsonb_array_elements(p -> 'questions') q, jsonb_array_elements_text(q.value -> 'options') with ordinality o(v, i)
+          where q.value ->> 'id' = '92000000-0000-0000-0000-000000000a02' and o.v = 'a');
+  perform public.quiz_save((p -> 'attempt' ->> 'id')::uuid, '92000000-0000-0000-0000-000000000a01', c1, true);
+  perform public.quiz_save((p -> 'attempt' ->> 'id')::uuid, '92000000-0000-0000-0000-000000000a02', c2, false);
   p := public.quiz_start('92000000-0000-0000-0000-0000000000f1');
-  assert (p -> 'attempt' -> 'answers' ->> '92000000-0000-0000-0000-000000000a01') = '1', 'answer persisted';
+  assert (p -> 'attempt' -> 'answers' ->> '92000000-0000-0000-0000-000000000a01') = c1::text, 'answer persisted';
   assert jsonb_array_length(p -> 'attempt' -> 'flagged') = 1, 'flag persisted';
   p := public.quiz_submit((p -> 'attempt' ->> 'id')::uuid);
   assert (p -> 'attempt' ->> 'score')::int = 4 and (p -> 'attempt' ->> 'max_score')::int = 6, 'graded 4 of 6';

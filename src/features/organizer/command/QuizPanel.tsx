@@ -9,7 +9,7 @@ import { Input, Label, Textarea, NumberInput } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Round } from '@/lib/database.types'
 import { useEventRegistrations, useSetOutcomes } from '../api'
-import { type QuestionDraft, useDeleteQuestion, useQuizAttempts, useQuizQuestions, useSaveQuestion, useSetQuizMinutes } from '../quiz'
+import { type QuestionDraft, useDeleteQuestion, useQuizAttempts, useQuizQuestions, useSaveQuestion, useSetQuizSettings } from '../quiz'
 
 const BLANK: QuestionDraft = { prompt: '', options: ['', ''], correct_index: 0, marks: 1 }
 
@@ -77,9 +77,10 @@ export function QuizPanel({ round }: { round: Round }) {
   const attempts = useQuizAttempts(round.id)
   const regs = useEventRegistrations(round.event_id)
   const del = useDeleteQuestion(round.id)
-  const setMinutes = useSetQuizMinutes(round.id, round.event_id)
+  const setMinutes = useSetQuizSettings(round.id, round.event_id)
   const setOutcomes = useSetOutcomes(round.id)
   const [minutes, setMins] = useState(round.quiz_minutes?.toString() ?? '')
+  const [pick, setPick] = useState(round.quiz_pick?.toString() ?? '')
   const [editing, setEditing] = useState<{ draft: QuestionDraft; position: number } | null>(null)
   const [advance, setAdvance] = useState(round.cutoff?.toString() ?? '')
 
@@ -95,10 +96,14 @@ export function QuizPanel({ round }: { round: Round }) {
           <h3 className="font-semibold">Questions · {list.length} · {list.reduce((s, q) => s + q.marks, 0)} marks</h3>
           <div className="flex items-end gap-2">
             <div className="grid gap-1">
+              <Label htmlFor="pick">Questions per student</Label>
+              <NumberInput id="pick" min={1} max={200} className="w-28" value={pick} onChange={(e) => setPick(e.target.value)} placeholder="All" />
+            </div>
+            <div className="grid gap-1">
               <Label htmlFor="mins">Time limit (minutes)</Label>
               <NumberInput id="mins" min={1} max={600} className="w-28" value={minutes} onChange={(e) => setMins(e.target.value)} placeholder="Round window" />
             </div>
-            <Button variant="secondary" disabled={setMinutes.isPending} onClick={() => setMinutes.mutate(minutes ? Number(minutes) : null)}>
+            <Button variant="secondary" disabled={setMinutes.isPending} onClick={() => setMinutes.mutate({ minutes: minutes ? Number(minutes) : null, pick: pick ? Number(pick) : null })}>
               Save
             </Button>
             <Button onClick={() => setEditing({ draft: BLANK, position: (list.at(-1)?.position ?? 0) + 1 })}>
@@ -106,6 +111,13 @@ export function QuizPanel({ round }: { round: Round }) {
             </Button>
           </div>
         </div>
+        {Number(pick) > 0 && (
+          <p className="text-[13px] text-muted-foreground">
+            {Number(pick) > list.length
+              ? `Add at least ${Number(pick) - list.length} more question${Number(pick) - list.length === 1 ? '' : 's'}: students get ${list.length} until the pool reaches ${pick}.`
+              : `Each student gets ${pick} of these ${list.length} questions, drawn at random with the answer choices shuffled. Keep marks equal so every paper is worth the same.`}
+          </p>
+        )}
         {questions.isPending ? (
           <Skeleton className="h-24 w-full" />
         ) : list.length === 0 ? (

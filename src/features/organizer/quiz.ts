@@ -42,15 +42,15 @@ export function useDeleteQuestion(roundId: string) {
   })
 }
 
-export function useSetQuizMinutes(roundId: string, eventId: string) {
+export function useSetQuizSettings(roundId: string, eventId: string) {
   const qc = useQueryClient()
   return useMutation({
-    mutationFn: async (minutes: number | null) => {
-      const { error } = await supabase.from('rounds').update({ quiz_minutes: minutes }).eq('id', roundId)
+    mutationFn: async (v: { minutes: number | null; pick: number | null }) => {
+      const { error } = await supabase.from('rounds').update({ quiz_minutes: v.minutes, quiz_pick: v.pick }).eq('id', roundId)
       if (error) throw error
     },
     onSuccess: () => {
-      toast.success('Time limit saved')
+      toast.success('Quiz settings saved')
       void qc.invalidateQueries({ queryKey: ['rounds', eventId] })
     },
     onError: (e: Error) => toast.error(e.message),

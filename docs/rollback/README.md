@@ -99,3 +99,9 @@ create policy events_read on public.events for select to anon, authenticated
   using (public.can_view_event(id));
 ```
 Rolling this back brings back the error on creating an event ("new row violates row-level security policy for table events").
+
+## 20261215000042_quiz_question_pool
+
+Restore the previous `quiz_payload`, `quiz_start`, `quiz_save` and `quiz_submit` from migration 16, then
+`alter table public.quiz_attempts drop column question_ids, drop column option_order; alter table public.rounds drop column quiz_pick;`.
+Attempts already started keep their drawn questions until the old functions replace them, so roll back only between events.

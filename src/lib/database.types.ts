@@ -112,6 +112,7 @@ export type Round = {
   cutoff: number | null
   rubric: RubricCriterion[]
   quiz_minutes: number | null
+  quiz_pick: number | null
   position: number
   created_at: string
 }
