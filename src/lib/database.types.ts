@@ -65,8 +65,11 @@ export type Profile = {
   updated_at: string
 }
 
+export type AiGradingMode = 'off' | 'suggest' | 'auto'
+
 export type OrinEvent = {
   id: string
+  ai_grading: AiGradingMode
   college_id: string
   department_id: string | null
   created_by: string
@@ -113,6 +116,7 @@ export type Round = {
   rubric: RubricCriterion[]
   quiz_minutes: number | null
   quiz_pick: number | null
+  ai_guidance: string | null
   position: number
   created_at: string
 }
@@ -228,6 +232,7 @@ export type Score = {
   criteria: Record<string, number>
   total: number
   comment: string | null
+  ai_assisted: boolean
   created_at: string
 }
 
@@ -674,7 +679,7 @@ export type Application = { id: string; opportunity_id: string; user_id: string;
 export type JudgeStatus = 'invited' | 'accepted' | 'declined'
 export type EventJudge = { event_id: string; user_id: string; status: JudgeStatus; invited_by: string | null; created_at: string }
 export type JudgeConflict = { submission_id: string; judge_id: string; reason: string; created_at: string }
-export type ScoreDraft = { submission_id: string; judge_id: string; criteria: Record<string, number>; comment: string | null; updated_at: string }
+export type ScoreDraft = { submission_id: string; judge_id: string; criteria: Record<string, number>; comment: string | null; ai_assisted: boolean; updated_at: string }
 export type JudgeQueueRow = { submission_id: string; round_id: string; round_name: string; label: string; submitted_at: string; status: 'todo' | 'draft' | 'done' | 'conflict'; my_total: number | null }
 
 export type AchievementKind = 'academic' | 'competition' | 'publication' | 'scholarship' | 'other'

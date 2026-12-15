@@ -121,3 +121,29 @@ export function useDeclareConflict(submissionId: string) {
     onError: fail,
   })
 }
+
+export type AiResult = { status: 'draft' | 'submitted'; criteria: Record<string, number>; reasons: Record<string, string>; feedback: string }
+
+/** Ask the free AI checker (a Worker on the same site) to mark one entry. The organizer's setting decides what happens to the result. */
+export async function aiEvaluate(submissionId: string): Promise<AiResult> {
+  const { data } = await supabase.auth.getSession()
+  const token = data.session?.access_token
+  if (!token) throw new Error('Sign in first.')
+  const res = await fetch('/api/ai-evaluate', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ submission_id: submissionId }),
+  })
+  const body = (await res.json().catch(() => null)) as (AiResult & { error?: string }) | null
+  if (!res.ok || !body) throw new Error(body?.error ?? 'AI checking is not available here yet.')
+  return body
+}
+
+export function useAiEvaluate(submissionId: string) {
+  const refresh = useRefresh()
+  return useMutation({
+    mutationFn: () => aiEvaluate(submissionId),
+    onSuccess: refresh,
+    onError: fail,
+  })
+}

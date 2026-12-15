@@ -1,16 +1,74 @@
-import { ClipboardCheck } from 'lucide-react'
-import { useState } from 'react'
+import { Bot, ClipboardCheck } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { EmptyState } from '@/components/EmptyState'
 import { PageHeader } from '@/components/PageHeader'
 import { Segmented } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEvent } from '@/features/events/api'
-import { useQueue } from '@/features/evaluate/api'
+import { Button } from '@/components/ui/button'
+import { aiEvaluate, useQueue } from '@/features/evaluate/api'
+import { AI_MODE_LABEL } from '@/features/organizer/ai'
+import { useQueryClient } from '@tanstack/react-query'
 import { cn } from '@/lib/utils'
 
 const STATUS = { todo: 'To review', draft: 'Draft', done: 'Evaluated', conflict: 'Conflict' } as const
 type Filter = 'all' | keyof typeof STATUS
+
+type Batch = { total: number; done: number; failed: number; running: boolean; error?: string }
+
+/** Checking mode for this event: score by hand, or let the free model go through the pending entries. */
+function AiBar({ mode, pending }: { mode: 'suggest' | 'auto'; pending: string[] }) {
+  const qc = useQueryClient()
+  const [batch, setBatch] = useState<Batch | null>(null)
+  const stop = useRef(false)
+  const run = async () => {
+    stop.current = false
+    let state: Batch = { total: pending.length, done: 0, failed: 0, running: true }
+    setBatch(state)
+    for (const id of pending) {
+      if (stop.current) break
+      try {
+        await aiEvaluate(id)
+        state = { ...state, done: state.done + 1 }
+      } catch (e) {
+        state = { ...state, failed: state.failed + 1, error: (e as Error).message }
+        // The daily free allowance is shared, so stop instead of failing every remaining entry.
+        if (/allowance/i.test(state.error ?? '')) break
+      }
+      setBatch(state)
+      void qc.invalidateQueries({ queryKey: ['evaluate'] })
+    }
+    setBatch({ ...state, running: false })
+  }
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-primary-soft p-4">
+      <div className="min-w-0">
+        <p className="flex items-center gap-2 text-sm font-semibold">
+          <Bot className="size-4" /> AI checking is on: {AI_MODE_LABEL[mode].title}
+        </p>
+        <p className="mt-0.5 text-[12px] text-muted-foreground">
+          {mode === 'suggest' ? 'The model fills a draft for each entry. You review and submit.' : 'The model’s marks are submitted as your evaluation, labelled AI-assisted. You can edit them afterwards.'} You can always mark an entry by hand instead.
+        </p>
+        {batch && (
+          <p className="mt-1 text-[13px]" aria-live="polite">
+            {batch.running ? 'Checking… ' : 'Finished. '}
+            {batch.done} of {batch.total} done{batch.failed ? `, ${batch.failed} could not be checked` : ''}.{!batch.running && batch.error ? ` ${batch.error}` : ''}
+          </p>
+        )}
+      </div>
+      {batch?.running ? (
+        <Button variant="secondary" onClick={() => (stop.current = true)}>
+          Stop
+        </Button>
+      ) : (
+        <Button disabled={pending.length === 0} onClick={() => void run()}>
+          <Bot /> {pending.length === 0 ? 'Nothing left to check' : `Check ${pending.length} pending with AI`}
+        </Button>
+      )}
+    </div>
+  )
+}
 
 /** The blind review queue for one event (atlas EVA-03W, EVA-12W, EVA-13W). */
 export function ReviewQueue() {
@@ -23,6 +81,9 @@ export function ReviewQueue() {
   return (
     <div className="grid gap-5">
       <PageHeader overline="Evaluate" title={event.data ? `${event.data.title} · Review queue` : 'Review queue'} description="Entries are anonymous. Declare a conflict if you know the team." />
+      {event.data && event.data.ai_grading !== 'off' && (
+        <AiBar mode={event.data.ai_grading} pending={(queue.data ?? []).filter((r) => r.status === 'todo').map((r) => r.submission_id)} />
+      )}
       <Segmented
         label="Filter"
         value={filter}

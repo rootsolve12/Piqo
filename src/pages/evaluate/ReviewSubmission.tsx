@@ -1,4 +1,4 @@
-import { ArrowLeft, ExternalLink, Paperclip } from 'lucide-react'
+import { ArrowLeft, Bot, ExternalLink, Paperclip } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { ConfirmButton } from '@/components/ConfirmButton'
@@ -8,8 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input, Label, Textarea } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useDeclareConflict, useQueue, useSaveDraft, useSubmission, useSubmitEvaluation } from '@/features/evaluate/api'
-import { useRounds } from '@/features/events/api'
+import { useAiEvaluate, useDeclareConflict, useQueue, useSaveDraft, useSubmission, useSubmitEvaluation } from '@/features/evaluate/api'
+import { useEvent, useRounds } from '@/features/events/api'
 import { DEFAULT_RUBRIC, rubricMax } from '@/features/organizer/rubric'
 import { openProjectFile } from '@/features/projects/api'
 
@@ -19,6 +19,8 @@ export function ReviewSubmission() {
   const data = useSubmission(submissionId)
   const queue = useQueue(eventId)
   const rounds = useRounds(eventId)
+  const event = useEvent(eventId)
+  const ai = useAiEvaluate(submissionId)
   const declare = useDeclareConflict(submissionId)
   const [conflictOpen, setConflictOpen] = useState(false)
   const [reason, setReason] = useState('')
@@ -69,7 +71,7 @@ export function ReviewSubmission() {
             </ul>
           )}
         </section>
-        <ScorePanel key={submissionId} submissionId={submissionId} rubric={rubric} initial={score ?? draft ?? null} locked={locked} hasFinal={Boolean(score)} onConflict={() => setConflictOpen(true)} />
+        <ScorePanel ai={ai} key={`${submissionId}-${draft?.updated_at ?? ''}-${score?.created_at ?? ''}-${score?.total ?? ''}`} aiMode={event.data?.ai_grading ?? 'off'} submissionId={submissionId} rubric={rubric} initial={score ?? draft ?? null} locked={locked} hasFinal={Boolean(score)} onConflict={() => setConflictOpen(true)} />
       </div>
       <Dialog open={conflictOpen} onOpenChange={setConflictOpen}>
         <DialogContent title="Declare a conflict of interest" description="You will not be able to score this entry. The organizers are told why.">
@@ -92,6 +94,8 @@ export function ReviewSubmission() {
 }
 
 function ScorePanel({
+  ai,
+  aiMode,
   submissionId,
   rubric,
   initial,
@@ -99,9 +103,11 @@ function ScorePanel({
   hasFinal,
   onConflict,
 }: {
+  ai: ReturnType<typeof useAiEvaluate>
+  aiMode: 'off' | 'suggest' | 'auto'
   submissionId: string
   rubric: { name: string; max: number }[]
-  initial: { criteria: Record<string, number>; comment: string | null } | null
+  initial: { criteria: Record<string, number>; comment: string | null; ai_assisted?: boolean } | null
   locked: boolean
   hasFinal: boolean
   onConflict: () => void
@@ -116,6 +122,24 @@ function ScorePanel({
   return (
         <section className="grid content-start gap-4 rounded-lg border bg-card p-5">
           <h2 className="font-semibold">Rubric</h2>
+          {initial?.ai_assisted && <p className="rounded-md bg-primary-soft px-3 py-2 text-[12px]">These marks came from the AI checker. Read them, change anything you disagree with, then {hasFinal ? 'update' : 'submit'}.</p>}
+          {aiMode !== 'off' && !locked && (
+            <div className="grid gap-2 rounded-md border border-dashed p-3">
+              <Button variant="secondary" className="self-start" disabled={ai.isPending} onClick={() => ai.mutate()}>
+                <Bot /> {ai.isPending ? 'Checking…' : 'Check with AI'}
+              </Button>
+              <p className="text-[12px] text-muted-foreground">
+                {aiMode === 'auto' ? 'Marks the entry and submits it, labelled AI-assisted.' : 'Fills the marks below as a draft for you to review.'} Reads the written text only, not links or files.
+              </p>
+              {ai.data && (
+                <ul className="grid gap-1 text-[12px]">
+                  {Object.entries(ai.data.reasons).map(([k, v]) => v && (
+                    <li key={k}><span className="font-medium">{k}:</span> {v}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
           {rubric.map((c) => (
             <div key={c.name} className="flex items-center justify-between gap-3">
               <Label htmlFor={`c-${c.name}`}>{c.name}</Label>

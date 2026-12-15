@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { AiSettings } from './AiSettings'
 import { useEventJudges, useInviteJudge, useRemoveJudge } from '../judges'
 
 const LABEL = { invited: 'Invited', accepted: 'Accepted', declined: 'Declined' } as const
@@ -56,6 +57,9 @@ export function JudgesTab({ eventId }: { eventId: string }) {
           </Button>
         </form>
       </Card>
+      <div className="lg:col-span-2">
+        <AiSettings eventId={eventId} />
+      </div>
     </div>
   )
 }

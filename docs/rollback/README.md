@@ -105,3 +105,7 @@ Rolling this back brings back the error on creating an event ("new row violates 
 Restore the previous `quiz_payload`, `quiz_start`, `quiz_save` and `quiz_submit` from migration 16, then
 `alter table public.quiz_attempts drop column question_ids, drop column option_order; alter table public.rounds drop column quiz_pick;`.
 Attempts already started keep their drawn questions until the old functions replace them, so roll back only between events.
+
+## 20261215000043_ai_grading
+
+`drop function public.ai_grading_input(uuid), public.save_ai_evaluation(uuid, jsonb, text); alter table public.scores drop column ai_assisted; alter table public.score_drafts drop column ai_assisted; alter table public.rounds drop column ai_guidance; alter table public.events drop column ai_grading;`
