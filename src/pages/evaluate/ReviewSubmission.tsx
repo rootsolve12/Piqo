@@ -12,7 +12,8 @@ import { SimilarityPanel } from '@/features/evaluate/SimilarityPanel'
 import { useAiEvaluate, useEventSimilarity, useDeclareConflict, useQueue, useSaveDraft, useSubmission, useSubmitEvaluation } from '@/features/evaluate/api'
 import { useEvent, useRounds } from '@/features/events/api'
 import { DEFAULT_RUBRIC, rubricMax } from '@/features/organizer/rubric'
-import { openProjectFile } from '@/features/projects/api'
+import { toast } from 'sonner'
+import { openSubmittedFile } from '@/features/workspace/files'
 
 /** Review one entry: its work, the rubric, draft and final evaluation, conflict declaration (atlas EVA-04W to EVA-11W). */
 export function ReviewSubmission() {
@@ -50,6 +51,17 @@ export function ReviewSubmission() {
       <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
         <section className="grid content-start gap-4 rounded-lg border bg-card p-5">
           <Markdown>{submission.content || '_No description._'}</Markdown>
+          {submission.files.length > 0 && (
+            <ul className="grid gap-1">
+              {submission.files.map((f) => (
+                <li key={f.path}>
+                  <button type="button" onClick={() => void openSubmittedFile(f).catch((e: Error) => toast.error(e.message))} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+                    <Paperclip className="size-3.5" /> {f.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
           {submission.links.length > 0 && (
             <ul className="grid gap-1">
               {submission.links.map((l) => (
@@ -57,17 +69,6 @@ export function ReviewSubmission() {
                   <a href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
                     <ExternalLink className="size-3.5" /> {l.label || l.url}
                   </a>
-                </li>
-              ))}
-            </ul>
-          )}
-          {submission.files.length > 0 && (
-            <ul className="grid gap-1">
-              {submission.files.map((f) => (
-                <li key={f.path}>
-                  <button type="button" onClick={() => void openProjectFile(f.path)} className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-                    <Paperclip className="size-3.5" /> {f.name}
-                  </button>
                 </li>
               ))}
             </ul>

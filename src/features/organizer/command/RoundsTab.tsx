@@ -14,7 +14,8 @@ import { RoundAiBar } from './RoundAiBar'
 import { RoundControls } from './RoundControls'
 import { QuizPanel } from './QuizPanel'
 import { useOutcomesForEvent } from './useOutcomesForEvent'
-import { openProjectFile } from '@/features/projects/api'
+import { openSubmittedFile } from '@/features/workspace/files'
+import { toast } from 'sonner'
 import { ROUND_TYPE_LABEL } from '@/features/events/rounds'
 import type { Round, Score, Submission } from '@/lib/database.types'
 import { type RegistrationRow, useEventRegistrations, useRoundReview, useSaveScore, useSetOutcomes } from '../api'
@@ -52,7 +53,7 @@ function ScoreDialog({
               <ul className="mt-3 flex flex-col gap-1">
                 {submission.files.map((f) => (
                   <li key={f.path}>
-                    <button type="button" onClick={() => void openProjectFile(f.path)} className="flex items-center gap-1 text-sm text-primary hover:underline">
+                    <button type="button" onClick={() => void openSubmittedFile(f).catch((e: Error) => toast.error(e.message))} className="flex items-center gap-1 text-sm text-primary hover:underline">
                       <Paperclip className="size-3.5" /> {f.name}
                     </button>
                   </li>

@@ -129,3 +129,7 @@ Restore `assert_registration_open` from migration 4 (registration only while the
 ## 20261215000048_round_gating
 
 `drop trigger quiz_attempts_gate on public.quiz_attempts; drop trigger coding_attempts_gate on public.coding_attempts; drop function public.gate_round_entry(), public.publish_round_results(uuid, uuid[]), public.can_enter_round(uuid, uuid); alter table public.rounds drop column pass_score;` Then restore `submissions_create` and `submissions_edit` from the core schema migrations (the same policies without the `can_enter_round` condition).
+
+## 20261215000049_judges_read_submission_files
+
+`drop policy storage_submissions_read_judges on storage.objects;` Judges can then no longer open attached files, and the AI checker cannot read them for a judge.

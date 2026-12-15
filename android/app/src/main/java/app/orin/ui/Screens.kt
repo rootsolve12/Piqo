@@ -489,6 +489,7 @@ private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary,
                 }
             }
             androidx.compose.material3.OutlinedButton(enabled = !busy, onClick = { picker.launch(arrayOf("*/*")) }, modifier = Modifier.padding(top = 8.dp)) { Text("Attach a file (max 25 MB)") }
+            Text("Evaluators and the AI checker review attached PDF, PPTX and DOCX files first. A link alone, such as a Drive folder, cannot be read.", style = MaterialTheme.typography.bodySmall, color = mutedColor(), modifier = Modifier.padding(top = 4.dp))
             Button(
                 enabled = !busy && text.isNotBlank() && cleanLink(link) != null,
                 onClick = {

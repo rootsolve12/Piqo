@@ -46,8 +46,8 @@ export function useAnnouncements(eventId: string | undefined) {
 export function useSaveSubmission(registrationId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (input: { roundId: string; existing?: Submission; content: string; links: Submission['links'] }) => {
-      const payload = { content: input.content, links: input.links }
+    mutationFn: async (input: { roundId: string; existing?: Submission; content: string; links: Submission['links']; files: Submission['files'] }) => {
+      const payload = { content: input.content, links: input.links, files: input.files }
       const { error } = input.existing
         ? await supabase.from('submissions').update(payload).eq('id', input.existing.id)
         : await supabase
