@@ -24,6 +24,10 @@ describe('registrationWindow', () => {
     expect(registrationWindow({ ...base, status: 'in_progress' }, now)).toMatchObject({ reason: 'closed' })
     expect(registrationWindow({ ...base, status: 'draft' }, now)).toMatchObject({ reason: 'not_published' })
   })
+  it('stays open to late entries while an in-progress event has a closing time ahead', () => {
+    expect(registrationWindow({ ...base, status: 'in_progress', registration_closes_at: '2027-01-11T00:00:00Z' }, now)).toEqual({ open: true })
+    expect(registrationWindow({ ...base, status: 'in_progress', registration_closes_at: '2027-01-09T00:00:00Z' }, now)).toMatchObject({ reason: 'closed' })
+  })
 })
 
 describe('teamLabel', () => {

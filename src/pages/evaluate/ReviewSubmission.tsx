@@ -129,8 +129,15 @@ function ScorePanel({
                 <Bot /> {ai.isPending ? 'Checking…' : 'Check with AI'}
               </Button>
               <p className="text-[12px] text-muted-foreground">
-                {aiMode === 'auto' ? 'Marks the entry and submits it, labelled AI-assisted.' : 'Fills the marks below as a draft for you to review.'} Reads the written text only, not links or files.
+                {aiMode === 'auto' ? 'Marks the entry and submits it, labelled AI-assisted.' : 'Fills the marks below as a draft for you to review.'} Reads the written text and attached slides, documents and text files. It can’t open links, images or video.
               </p>
+              {ai.data?.verification && <p className="text-[12px]"><span className="font-medium">Verification:</span> {ai.data.verification}</p>}
+              {ai.data?.files && ai.data.files.length > 0 && (
+                <p className="text-[12px] text-muted-foreground">
+                  Files read: {ai.data.files.filter((f) => f.read).map((f) => f.name).join(', ') || 'none'}
+                  {ai.data.files.some((f) => !f.read) && `. Could not read: ${ai.data.files.filter((f) => !f.read).map((f) => f.name).join(', ')}`}
+                </p>
+              )}
               {ai.data && (
                 <ul className="grid gap-1 text-[12px]">
                   {Object.entries(ai.data.reasons).map(([k, v]) => v && (

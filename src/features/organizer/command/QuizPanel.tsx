@@ -1,4 +1,4 @@
-import { Plus, Send, Trash2 } from 'lucide-react'
+import { FileUp, Plus, Send, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmButton } from '@/components/ConfirmButton'
 import { EmptyState } from '@/components/EmptyState'
@@ -9,6 +9,7 @@ import { Input, Label, Textarea, NumberInput } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Round } from '@/lib/database.types'
 import { useEventRegistrations, useSetOutcomes } from '../api'
+import { QuizImport } from './QuizImport'
 import { type QuestionDraft, useDeleteQuestion, useQuizAttempts, useQuizQuestions, useSaveQuestion, useSetQuizSettings } from '../quiz'
 
 const BLANK: QuestionDraft = { prompt: '', options: ['', ''], correct_index: 0, marks: 1 }
@@ -82,6 +83,7 @@ export function QuizPanel({ round }: { round: Round }) {
   const [minutes, setMins] = useState(round.quiz_minutes?.toString() ?? '')
   const [pick, setPick] = useState(round.quiz_pick?.toString() ?? '')
   const [maxExits, setMaxExits] = useState(String(round.quiz_max_exits))
+  const [importing, setImporting] = useState(false)
   const [editing, setEditing] = useState<{ draft: QuestionDraft; position: number } | null>(null)
   const [advance, setAdvance] = useState(round.cutoff?.toString() ?? '')
 
@@ -92,6 +94,7 @@ export function QuizPanel({ round }: { round: Round }) {
 
   return (
     <div className="grid gap-6">
+      <QuizImport roundId={round.id} nextPosition={(list.at(-1)?.position ?? 0) + 1} open={importing} onOpenChange={setImporting} />
       <section className="grid gap-3">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h3 className="font-semibold">Questions · {list.length} · {list.reduce((s, q) => s + q.marks, 0)} marks</h3>
@@ -110,6 +113,9 @@ export function QuizPanel({ round }: { round: Round }) {
             </div>
             <Button variant="secondary" disabled={setMinutes.isPending} onClick={() => setMinutes.mutate({ minutes: minutes ? Number(minutes) : null, pick: pick ? Number(pick) : null, maxExits: Math.min(10, Number(maxExits) || 0) })}>
               Save
+            </Button>
+            <Button variant="secondary" onClick={() => setImporting(true)}>
+              <FileUp /> Import
             </Button>
             <Button onClick={() => setEditing({ draft: BLANK, position: (list.at(-1)?.position ?? 0) + 1 })}>
               <Plus /> Add question

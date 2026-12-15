@@ -122,7 +122,7 @@ export function useDeclareConflict(submissionId: string) {
   })
 }
 
-export type AiResult = { status: 'draft' | 'submitted'; criteria: Record<string, number>; reasons: Record<string, string>; feedback: string }
+export type AiResult = { status: 'draft' | 'submitted'; criteria: Record<string, number>; reasons: Record<string, string>; feedback: string; verification?: string; files?: { name: string; read: boolean }[] }
 
 /** Ask the free AI checker (a Worker on the same site) to mark one entry. The organizer's setting decides what happens to the result. */
 export async function aiEvaluate(submissionId: string): Promise<AiResult> {

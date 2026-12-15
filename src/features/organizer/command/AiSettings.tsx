@@ -34,8 +34,8 @@ function RoundCriteria({ round }: { round: Round }) {
         <Plus /> Add criterion
       </Button>
       <div className="grid gap-1.5">
-        <Label htmlFor={`g-${round.id}`}>What should score well? (read by the AI checker)</Label>
-        <Textarea id={`g-${round.id}`} rows={3} maxLength={2000} value={guidance} onChange={(e) => setGuidance(e.target.value)} placeholder="For example: a live demo that works end to end; slides with one idea each; a clear problem statement" />
+        <Label htmlFor={`g-${round.id}`}>Marking instructions for the AI checker</Label>
+        <Textarea id={`g-${round.id}`} rows={6} maxLength={6000} value={guidance} onChange={(e) => setGuidance(e.target.value)} placeholder="Describe in detail what you want checked and rewarded. For example: the deck must show the problem, the solution and a working prototype screenshot; reward original ideas; give no marks for claims the files do not back up." />
       </div>
       <Button className="self-start" disabled={!valid || save.isPending} onClick={() => save.mutate({ rubric: rubric.map((c) => ({ name: c.name.trim(), max: c.max })), guidance })}>
         Save criteria
@@ -59,7 +59,7 @@ export function AiSettings({ eventId }: { eventId: string }) {
           <Bot className="size-4" /> AI-assisted checking
         </h3>
         <p className="mt-1 text-[13px] text-muted-foreground">
-          Your evaluators can ask a free AI model to mark entries. It reads only the written text and never sees names or colleges. It can’t open links or files. Quiz rounds are already marked automatically.
+          Your evaluators can ask a free AI model to mark entries. It reads the written text and attached slides, documents and text files, never names or colleges, and checks claims against them. It can’t open links, images or video. Quiz rounds are already marked automatically.
         </p>
       </div>
       <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="AI checking mode">

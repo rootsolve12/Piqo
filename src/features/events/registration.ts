@@ -9,7 +9,9 @@ export function registrationWindow(
   event: Pick<OrinEvent, 'status' | 'registration_opens_at' | 'registration_closes_at'>,
   now: Date = new Date(),
 ): RegistrationWindow {
-  if (event.status !== 'published') {
+  // An event already under way stays open to late entries only while its closing time is still ahead.
+  const lateOpen = event.status === 'in_progress' && event.registration_closes_at !== null && new Date(event.registration_closes_at) > now
+  if (event.status !== 'published' && !lateOpen) {
     const over = ['registration_closed', 'in_progress', 'completed', 'archived'].includes(event.status)
     return { open: false, reason: over ? 'closed' : 'not_published' }
   }
@@ -39,7 +41,7 @@ export function closingNote(
   event: Pick<OrinEvent, 'status' | 'registration_closes_at'>,
   now: Date = new Date(),
 ): string | null {
-  if (event.status !== 'published' || !event.registration_closes_at) return null
+  if ((event.status !== 'published' && event.status !== 'in_progress') || !event.registration_closes_at) return null
   const left = new Date(event.registration_closes_at).getTime() - now.getTime()
   if (left <= 0 || left > 3 * DAY) return null
   if (left < DAY) return 'Closes today'

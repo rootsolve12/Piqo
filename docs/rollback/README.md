@@ -113,3 +113,11 @@ Attempts already started keep their drawn questions until the old functions repl
 ## 20261215000044_quiz_lockdown
 
 `drop function public.quiz_violation(uuid), public.quiz_enter(uuid), public.quiz_count_exit(uuid, text);` restore `quiz_payload` from migration 42, then `alter table public.quiz_attempts drop column entered_at, drop column exits, drop column ended_reason; alter table public.rounds drop column quiz_max_exits;`.
+
+## 20261215000045_ai_reads_files
+
+Restore `ai_grading_input` from migration 43 and the 2000-character `rounds_ai_guidance_check`. Guidance longer than 2000 characters must be shortened first.
+
+## 20261215000046_late_registration
+
+Restore `assert_registration_open` from migration 4 (registration only while the event is `published`).

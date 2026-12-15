@@ -68,3 +68,21 @@ export function useQuizAttempts(roundId: string) {
     },
   })
 }
+
+/** Add many questions at once (from a file or pasted text), after the ones already there. */
+export function useImportQuestions(roundId: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (v: { drafts: QuestionDraft[]; startAt: number }) => {
+      const rows = v.drafts.map((d, i) => ({ round_id: roundId, position: v.startAt + i, prompt: d.prompt, options: d.options, correct_index: d.correct_index, marks: d.marks }))
+      const { error } = await supabase.from('quiz_questions').insert(rows)
+      if (error) throw error
+      return rows.length
+    },
+    onSuccess: (n) => {
+      toast.success(`${n} ${n === 1 ? 'question' : 'questions'} added`)
+      void qc.invalidateQueries({ queryKey: ['organizer', 'quiz-questions', roundId] })
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+}
