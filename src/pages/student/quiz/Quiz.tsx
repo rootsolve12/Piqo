@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Flag, Timer } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Flag, Maximize, ShieldAlert, Timer } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { EmptyState } from '@/components/EmptyState'
@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEvent, useRounds } from '@/features/events/api'
 import { useQuiz, useSaveAnswer, useSubmitQuiz } from '@/features/events/quiz'
+import { useExamLock } from '@/features/quiz/examLock'
 import type { QuizPayload } from '@/lib/database.types'
 import { cn } from '@/lib/utils'
 
@@ -23,7 +24,9 @@ export function Quiz() {
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <header className="flex h-14 items-center gap-4 border-b bg-card px-5">
-        <Logo />
+        <span className="pointer-events-none">
+          <Logo />
+        </span>
         <span className="text-[13px] font-semibold">{[event.data?.title, roundName].filter(Boolean).join(' · ')}</span>
       </header>
       {quiz.isPending ? (
@@ -60,6 +63,7 @@ function QuizBody({ payload, roundId, eventId }: { payload: QuizPayload; roundId
   const deadline = attempt.deadline ? new Date(attempt.deadline).getTime() : null
   const left = deadline ? Math.max(0, deadline - now) : null
   const autoSubmitted = useRef(false)
+  const lock = useExamLock(!done)
 
   useEffect(() => {
     if (done) return
@@ -91,6 +95,24 @@ function QuizBody({ payload, roundId, eventId }: { payload: QuizPayload; roundId
     )
   }
 
+  if (!lock.entered) {
+    return (
+      <div className="mx-auto grid w-full max-w-xl content-center gap-4 p-8 text-center">
+        <Maximize className="mx-auto size-10 text-primary" aria-hidden />
+        <h1 className="text-2xl font-semibold tracking-tight">Ready to start?</h1>
+        <ul className="grid gap-1 text-left text-[14px] text-muted-foreground">
+          <li>The quiz opens in full screen and stays that way until you submit.</li>
+          <li>The Back button, reloading and leaving the page are blocked while it runs.</li>
+          <li>{left === null ? 'There is no time limit.' : 'Your timer is already running and cannot be paused.'}</li>
+          <li>Leaving full screen or switching tabs is counted and shown on your screen, so keep this window in front.</li>
+        </ul>
+        <Button size="lg" className="mx-auto" onClick={() => void lock.enter()}>
+          {Object.keys(answers).length > 0 ? 'Resume in full screen' : 'Start in full screen'}
+        </Button>
+      </div>
+    )
+  }
+
   const q = questions[index]
   const choice = answers[q.id]
   const isFlagged = flagged.includes(q.id)
@@ -112,6 +134,16 @@ function QuizBody({ payload, roundId, eventId }: { payload: QuizPayload; roundId
 
   return (
     <div className="grid flex-1 md:grid-cols-[280px_1fr]">
+      {lock.needsFullscreen && (
+        <div className="fixed inset-0 z-50 grid place-content-center gap-4 bg-background/95 p-8 text-center" role="alertdialog" aria-label="Return to full screen">
+          <ShieldAlert className="mx-auto size-10 text-warning" aria-hidden />
+          <h2 className="text-xl font-semibold">You left full screen</h2>
+          <p className="max-w-sm text-[14px] text-muted-foreground">Your timer is still running. Go back to full screen to keep answering. </p>
+          <Button className="mx-auto" onClick={() => void lock.returnToFullscreen()}>
+            Return to full screen
+          </Button>
+        </div>
+      )}
       <aside className="border-b bg-card p-5 md:border-r md:border-b-0">
         <p className="t-over">
           Questions · {answered} of {questions.length} answered
@@ -136,6 +168,12 @@ function QuizBody({ payload, roundId, eventId }: { payload: QuizPayload; roundId
       </aside>
       <main className="p-6 md:p-10">
         <div className="mx-auto grid max-w-3xl gap-6">
+          {(lock.backBlocked || lock.exits > 0 || lock.switches > 0) && (
+            <p className="rounded-md bg-warning-soft px-3 py-2 text-[13px] text-warning" role="status">
+              {lock.backBlocked ? 'Back is disabled during the quiz. Submit to finish. ' : ''}
+              Left full screen {lock.exits}×, switched away {lock.switches}×.
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-3">
             {mm && (
               <span className="inline-flex items-center gap-1.5 rounded-md bg-warning-soft px-3 py-1.5 font-mono text-[15px] font-semibold text-warning" role="timer">
