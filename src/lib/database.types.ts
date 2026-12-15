@@ -113,6 +113,7 @@ export type Round = {
   ends_at: string | null
   instructions: string | null
   cutoff: number | null
+  pass_score: number | null
   rubric: RubricCriterion[]
   quiz_minutes: number | null
   quiz_pick: number | null
@@ -424,6 +425,7 @@ export type Database = {
       add_co_organizer: Fn<{ p_event: string; p_email: string }, { user_id: string; full_name: string }[]>
       duplicate_event: Fn<{ p_event: string }, OrinEvent>
       set_round_outcomes: Fn<{ p_round: string; p_advanced: string[]; p_eliminated: string[] }, number>
+      publish_round_results: Fn<{ p_round: string; p_advanced: string[] }, { advanced: number; eliminated: number }>
       revoke_certificate: Fn<{ p_certificate: string; p_reason: string }, undefined>
       broadcast_announcement: Fn<{ p_event: string; p_title: string; p_body: string; p_urgent?: boolean }, number>
       certificate_style: Fn<{ p_event: string }, CertificateStyle[]>

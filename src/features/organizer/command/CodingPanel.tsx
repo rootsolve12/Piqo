@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { LANGUAGES, runCodeOnServer, useCodingProblems, useCodingSubmissions, useDeleteProblem, useSaveCodingSettings, useSaveProblem, type ProblemDraft } from '@/features/coding/api'
 import type { Round } from '@/lib/database.types'
 import { useEventRegistrations } from '../api'
+import { PublishResults } from './PublishResults'
 
 const BLANK: ProblemDraft = { title: '', statement: '', marks: 10, time_limit_ms: 2000, tests: [{ input: '', expected: '', is_sample: true, weight: 1 }] }
 
@@ -49,7 +50,7 @@ function ProblemForm({ draft, onSave, onClose, pending }: { draft: ProblemDraft;
 }
 
 /** Coding round: write problems and hidden tests, set time and languages, then mark submissions on the connected runner. */
-export function CodingPanel({ round }: { round: Round }) {
+export function CodingPanel({ round, earlierRounds = [] }: { round: Round; earlierRounds?: string[] }) {
   const problems = useCodingProblems(round.id)
   const submissions = useCodingSubmissions(round.id)
   const regs = useEventRegistrations(round.event_id)
@@ -67,6 +68,14 @@ export function CodingPanel({ round }: { round: Round }) {
   const regOf = new Map((submissions.data?.attempts ?? []).map((a) => [a.id, a.registration_id]))
   const subs = submissions.data?.subs ?? []
   const titleOf = new Map(list.map((p) => [p.id, p.title]))
+  const totals = new Map<string, number>()
+  for (const s of subs) {
+    const reg = regOf.get(s.attempt_id)
+    if (reg && s.score !== null) totals.set(reg, (totals.get(reg) ?? 0) + Number(s.score))
+  }
+  const ranked = [...totals.entries()]
+    .map(([id, score]) => ({ id, name: names.get(id) ?? 'Participant', score }))
+    .sort((a, b) => b.score - a.score)
 
   async function runAll(only: string[]) {
     setRunning({ done: 0, total: only.length })
@@ -145,6 +154,7 @@ export function CodingPanel({ round }: { round: Round }) {
           </div>
         )}
       </section>
+      <PublishResults round={round} unit="marks" earlierRounds={earlierRounds} entries={ranked} />
       {editing && <ProblemForm draft={editing.draft} pending={save.isPending} onClose={() => setEditing(null)} onSave={(d) => save.mutate({ draft: d, position: editing.position }, { onSuccess: () => setEditing(null) })} />}
     </div>
   )

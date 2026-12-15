@@ -278,12 +278,9 @@ export function useSaveScore(roundId: string) {
 export function useSetOutcomes(roundId: string) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ advanced, eliminated }: { advanced: string[]; eliminated: string[] }) => {
-      const { error } = await supabase.rpc('set_round_outcomes', {
-        p_round: roundId,
-        p_advanced: advanced,
-        p_eliminated: eliminated,
-      })
+    // Everyone approved and still in who is not on the advance list is marked out, including people who never took part.
+    mutationFn: async ({ advanced }: { advanced: string[] }) => {
+      const { error } = await supabase.rpc('publish_round_results', { p_round: roundId, p_advanced: advanced })
       if (error) throw error
     },
     onSuccess: () => {

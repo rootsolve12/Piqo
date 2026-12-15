@@ -811,3 +811,6 @@ data class CodingSaveBody(
     @SerialName("p_language") val language: String,
     @SerialName("p_code") val code: String,
 )
+
+@Serializable
+data class OutcomeRow(@SerialName("round_id") val roundId: String, val outcome: String)

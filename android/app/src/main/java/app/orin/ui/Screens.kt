@@ -359,8 +359,10 @@ fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title
     var error by remember { mutableStateOf<String?>(null) }
     var version by remember { mutableIntStateOf(0) }
     var news by remember { mutableStateOf<List<AnnouncementRow>>(emptyList()) }
+    var outcomes by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     LaunchedEffect(version) {
         try {
+            outcomes = api.outcomes(registrationId)
             rounds = api.rounds(eventId)
             subs = api.submissions(registrationId)
             news = api.announcements(eventId)
@@ -374,6 +376,13 @@ fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title
             list.isEmpty() -> Column(Modifier.padding(pad)) { Message("The organizer hasn’t set up rounds yet.") }
             else -> LazyColumn(Modifier.padding(pad), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item { RoundStepper(list, subs) }
+                if (outcomes.values.any { it == "eliminated" }) {
+                    item {
+                        OrinCard(Modifier.fillMaxWidth()) {
+                            Text("Your run in this event has ended. Thanks for taking part! The next rounds are open only to people who advanced.", modifier = Modifier.padding(14.dp), style = MaterialTheme.typography.bodyMedium)
+                        }
+                    }
+                }
                 if (news.isNotEmpty()) {
                     item { Text("Announcements", style = MaterialTheme.typography.titleMedium) }
                     items(news.take(3), key = { "n" + it.id }) { a ->
@@ -386,7 +395,9 @@ fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title
                     }
                     item { Text("Rounds", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
                 }
-                items(list, key = { it.id }) { r ->
+                // Once you are out, only the rounds you took part in stay visible (read-only); later rounds are hidden.
+                val outAt = list.indexOfFirst { outcomes[it.id] == "eliminated" }
+                items(list.filterIndexed { i, _ -> outAt < 0 || i <= outAt }, key = { it.id }) { r ->
                     RoundCard(api, registrationId, r, subs.firstOrNull { it.roundId == r.id }, onQuiz, onCoding) { version++ }
                 }
             }

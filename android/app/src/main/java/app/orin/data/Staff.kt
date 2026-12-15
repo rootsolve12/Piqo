@@ -191,11 +191,11 @@ class StaffApi(private val api: OrinApi) {
         }.sortedByDescending { it.score ?: -1.0 }
     }
 
-    suspend fun setOutcomes(roundId: String, advanced: List<String>, eliminated: List<String>) {
-        api.rawRpc("set_round_outcomes", buildJsonObject {
+    /** Publishes a round: the advance list goes through, and everyone else still in the event is marked out, including people who never took part. */
+    suspend fun publishResults(roundId: String, advanced: List<String>) {
+        api.rawRpc("publish_round_results", buildJsonObject {
             put("p_round", roundId)
             put("p_advanced", JsonArray(advanced.map { JsonPrimitive(it) }))
-            put("p_eliminated", JsonArray(eliminated.map { JsonPrimitive(it) }))
         }.toString())
     }
 

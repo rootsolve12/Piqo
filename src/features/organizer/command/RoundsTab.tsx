@@ -6,7 +6,7 @@ import { Markdown } from '@/components/Markdown'
 import { ResponsiveTable } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, Label, Select, Textarea } from '@/components/ui/input'
+import { Input, Label, NumberInput, Select, Textarea } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmButton } from '@/components/ConfirmButton'
 import { CodingPanel } from './CodingPanel'
@@ -18,6 +18,7 @@ import { ROUND_TYPE_LABEL } from '@/features/events/rounds'
 import type { Round, Score, Submission } from '@/lib/database.types'
 import { type RegistrationRow, useEventRegistrations, useRoundReview, useSaveScore, useSetOutcomes } from '../api'
 import { DEFAULT_RUBRIC, averageScore, rubricMax } from '../rubric'
+import { useSaveThresholds } from '../rounds'
 
 function ScoreDialog({
   round,
@@ -124,6 +125,9 @@ function RoundReview({ round, earlierRounds }: { round: Round; earlierRounds: st
   const setOutcomes = useSetOutcomes(round.id)
   const [scoringId, setScoringId] = useState<string | null>(null)
   const [advance, setAdvance] = useState<Set<string> | null>(null)
+  const thresholds = useSaveThresholds(round.id, round.event_id)
+  const [passInput, setPassInput] = useState(round.pass_score?.toString() ?? '')
+  const passMark = passInput.trim() === '' || Number.isNaN(Number(passInput)) ? null : Number(passInput)
 
   // Eligible: approved, and not eliminated in an earlier round.
   const eligible = useMemo(() => {
@@ -153,7 +157,15 @@ function RoundReview({ round, earlierRounds }: { round: Round; earlierRounds: st
     advance ??
     new Set(
       rows
-        ?.filter((r) => r.outcome === 'advanced' || (!r.outcome && round.cutoff !== null && rows.indexOf(r) < round.cutoff && r.avg !== null))
+        ?.filter(
+          (r) =>
+            r.outcome === 'advanced' ||
+            (!r.outcome &&
+              r.avg !== null &&
+              (round.cutoff !== null || passMark !== null) &&
+              (round.cutoff === null || rows.indexOf(r) < round.cutoff) &&
+              (passMark === null || r.avg >= passMark)),
+        )
         .map((r) => r.id) ?? [],
     )
   const scoring = rows?.find((r) => r.id === scoringId)
@@ -166,6 +178,21 @@ function RoundReview({ round, earlierRounds }: { round: Round; earlierRounds: st
         {ROUND_TYPE_LABEL[round.type]} · scored out of {rubricMax(rubric)} across {rubric.length} criteria
         {round.cutoff ? ` · top ${round.cutoff} advance` : ''}. Ranked by average score.
       </p>
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="grid gap-1">
+          <Label htmlFor="pass-mark">Pass mark (average score)</Label>
+          <NumberInput id="pass-mark" min={0} className="w-28" value={passInput} onChange={(e) => { setPassInput(e.target.value); setAdvance(null) }} placeholder="None" />
+        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          disabled={thresholds.isPending}
+          onClick={() => thresholds.mutate({ pass_score: passMark, cutoff: round.cutoff })}
+        >
+          Save pass mark
+        </Button>
+        <p className="pb-1.5 text-[13px] text-muted-foreground">Ticks everyone at or above it. You can still change any tick before publishing.</p>
+      </div>
       <ResponsiveTable
         caption={`${round.name} participants`}
         rows={rows}
@@ -233,13 +260,10 @@ function RoundReview({ round, earlierRounds }: { round: Round; earlierRounds: st
             className="bg-primary text-primary-foreground hover:bg-primary-hover"
             disabled={setOutcomes.isPending}
             title={published ? 'Update results?' : 'Publish results?'}
-            description={`${chosen.size} will advance and ${rows.length - chosen.size} will be marked out. Everyone is notified.`}
+            description={`${chosen.size} will advance. ${rows.length - chosen.size} will be marked out, including ${rows.filter((r) => !chosen.has(r.id) && !r.submission).length} who did not submit. Everyone is told, and the next rounds open only to those who advance.`}
             confirmLabel={published ? 'Update results' : 'Publish results'}
             onConfirm={() =>
-              setOutcomes.mutate({
-                advanced: [...chosen],
-                eliminated: rows.filter((r) => !chosen.has(r.id)).map((r) => r.id),
-              })
+              setOutcomes.mutate({ advanced: [...chosen] })
             }
           >
             <Send /> {published ? 'Update results' : 'Publish results'}
@@ -276,9 +300,9 @@ export function RoundsTab({ rounds }: { rounds: Round[] | undefined }) {
       </Select>
       <RoundControls key={`c-${current.id}-${current.starts_at}-${current.ends_at}`} round={current} />
       {current.type === 'quiz' ? (
-        <QuizPanel key={current.id} round={current} />
+        <QuizPanel key={current.id} round={current} earlierRounds={earlier} />
       ) : current.type === 'coding' ? (
-        <CodingPanel key={current.id} round={current} />
+        <CodingPanel key={current.id} round={current} earlierRounds={earlier} />
       ) : (
         <RoundReview key={current.id} round={current} earlierRounds={earlier} />
       )}

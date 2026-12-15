@@ -1,4 +1,4 @@
-import { FileUp, Plus, Send, Trash2 } from 'lucide-react'
+import { FileUp, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { ConfirmButton } from '@/components/ConfirmButton'
 import { EmptyState } from '@/components/EmptyState'
@@ -8,7 +8,8 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input, Label, Textarea, NumberInput } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Round } from '@/lib/database.types'
-import { useEventRegistrations, useSetOutcomes } from '../api'
+import { useEventRegistrations } from '../api'
+import { PublishResults } from './PublishResults'
 import { QuizImport } from './QuizImport'
 import { type QuestionDraft, useDeleteQuestion, useQuizAttempts, useQuizQuestions, useSaveQuestion, useSetQuizSettings } from '../quiz'
 
@@ -73,24 +74,21 @@ function QuestionDialog({ roundId, initial, position, onClose }: { roundId: stri
 }
 
 /** Quiz round: build the questions, set the time limit, then see scores and advance entrants. */
-export function QuizPanel({ round }: { round: Round }) {
+export function QuizPanel({ round, earlierRounds = [] }: { round: Round; earlierRounds?: string[] }) {
   const questions = useQuizQuestions(round.id)
   const attempts = useQuizAttempts(round.id)
   const regs = useEventRegistrations(round.event_id)
   const del = useDeleteQuestion(round.id)
   const setMinutes = useSetQuizSettings(round.id, round.event_id)
-  const setOutcomes = useSetOutcomes(round.id)
   const [minutes, setMins] = useState(round.quiz_minutes?.toString() ?? '')
   const [pick, setPick] = useState(round.quiz_pick?.toString() ?? '')
   const [maxExits, setMaxExits] = useState(String(round.quiz_max_exits))
   const [importing, setImporting] = useState(false)
   const [editing, setEditing] = useState<{ draft: QuestionDraft; position: number } | null>(null)
-  const [advance, setAdvance] = useState(round.cutoff?.toString() ?? '')
 
   const list = questions.data ?? []
   const names = new Map((regs.data ?? []).map((r) => [r.id, r.teamName ?? r.name]))
   const done = (attempts.data ?? []).filter((a) => a.submitted_at).sort((a, b) => (b.score ?? 0) - (a.score ?? 0))
-  const n = Math.max(0, Number(advance) || 0)
 
   return (
     <div className="grid gap-6">
@@ -173,27 +171,12 @@ export function QuizPanel({ round }: { round: Round }) {
             { key: 'exits', header: 'Left full screen', cell: (a) => `${a.exits}${a.ended_reason ? (a.ended_reason === 'reopened' ? ' · ended (reopened)' : ' · ended') : ''}` },
           ]}
         />
-        {done.length > 0 && (
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            <Label htmlFor="adv">Advance the top</Label>
-            <NumberInput id="adv" min={0} className="w-20" value={advance} onChange={(e) => setAdvance(e.target.value)} />
-            <ConfirmButton
-              className="bg-primary text-primary-foreground hover:bg-primary-hover"
-              disabled={setOutcomes.isPending || n === 0}
-              title="Publish quiz results?"
-              description={`The top ${Math.min(n, done.length)} advance and the rest are marked out. Everyone is notified.`}
-              confirmLabel="Publish results"
-              onConfirm={() =>
-                setOutcomes.mutate({
-                  advanced: done.slice(0, n).map((a) => a.registration_id),
-                  eliminated: done.slice(n).map((a) => a.registration_id),
-                })
-              }
-            >
-              <Send /> Publish results
-            </ConfirmButton>
-          </div>
-        )}
+        <PublishResults
+          round={round}
+          unit="marks"
+          earlierRounds={earlierRounds}
+          entries={done.map((a) => ({ id: a.registration_id, name: names.get(a.registration_id) ?? 'Participant', score: a.score ?? 0 }))}
+        />
       </section>
       {editing && <QuestionDialog roundId={round.id} initial={editing.draft} position={editing.position} onClose={() => setEditing(null)} />}
     </div>

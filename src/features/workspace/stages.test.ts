@@ -10,7 +10,7 @@ const round = (id: string, starts: string | null, ends: string | null): Round =>
   starts_at: starts,
   ends_at: ends,
   instructions: null,
-  cutoff: null,
+  cutoff: null, pass_score: null,
   rubric: [],
   quiz_minutes: null,
   quiz_pick: null,

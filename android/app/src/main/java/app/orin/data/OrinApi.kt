@@ -357,6 +357,12 @@ class OrinApi(context: Context) {
         return json.decodeFromString(ListSerializer(SubmissionRow.serializer()), text)
     }
 
+    /** Round id to outcome ("advanced", "eliminated" or "pending") for one registration. */
+    suspend fun outcomes(registrationId: String): Map<String, String> {
+        val text = call { request(rest("round_outcomes", "select" to "round_id,outcome", "registration_id" to "eq.$registrationId")) }
+        return json.decodeFromString(ListSerializer(OutcomeRow.serializer()), text).associate { it.roundId to it.outcome }
+    }
+
     suspend fun saveSubmission(registrationId: String, roundId: String, existingId: String?, content: String, link: String = "") {
         val links = if (link.isBlank()) emptyList() else listOf(link.trim())
         if (existingId != null) {

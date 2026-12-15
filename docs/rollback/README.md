@@ -125,3 +125,7 @@ Restore `assert_registration_open` from migration 4 (registration only while the
 ## 20261215000047_coding_rounds
 
 `drop table public.coding_submissions, public.coding_attempts, public.coding_tests, public.coding_problems; drop function public.coding_start(uuid), public.coding_save(uuid, uuid, text, text), public.coding_submit(uuid), public.coding_enter(uuid), public.coding_violation(uuid), public.coding_grading_input(uuid), public.coding_record_result(uuid, jsonb), public.coding_payload(public.coding_attempts), public.coding_count_exit(uuid, text); alter table public.rounds drop column coding_languages;` The `coding` value stays in `round_type` (Postgres cannot drop an enum value); change any coding rounds to another type first.
+
+## 20261215000048_round_gating
+
+`drop trigger quiz_attempts_gate on public.quiz_attempts; drop trigger coding_attempts_gate on public.coding_attempts; drop function public.gate_round_entry(), public.publish_round_results(uuid, uuid[]), public.can_enter_round(uuid, uuid); alter table public.rounds drop column pass_score;` Then restore `submissions_create` and `submissions_edit` from the core schema migrations (the same policies without the `can_enter_round` condition).

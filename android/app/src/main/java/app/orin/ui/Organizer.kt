@@ -371,13 +371,19 @@ private fun RoundScreen(staff: StaffApi, round: RoundSummary, onBack: () -> Unit
                 list.isEmpty() -> Text("No submissions in this round yet.", color = mutedColor())
                 else -> {
                     var topN by remember { mutableStateOf("3") }
+                    var passMark by remember { mutableStateOf("") }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Field("Advance the top", topN, { topN = it.filter(Char::isDigit).take(3) }, Modifier.weight(1f), number = true)
-                        OutlinedButton(onClick = {
-                            val n = topN.toIntOrNull() ?: 0
-                            marks.value = list.mapIndexed { i, r -> r.registrationId to if (i < n) "advanced" else "eliminated" }.toMap()
-                        }) { Text("Apply") }
+                        Field("Pass mark", passMark, { passMark = it.filter { c -> c.isDigit() || c == '.' }.take(6) }, Modifier.weight(1f), number = true)
                     }
+                    OutlinedButton(onClick = {
+                        val n = topN.toIntOrNull()
+                        val pass = passMark.toDoubleOrNull()
+                        marks.value = list.mapIndexed { i, r ->
+                            val ok = (n == null || i < n) && (pass == null || (r.score ?: -1.0) >= pass) && (n != null || pass != null)
+                            r.registrationId to if (ok) "advanced" else "eliminated"
+                        }.toMap()
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Tick who goes through") }
                     list.forEach { r ->
                         val mark = marks.value[r.registrationId] ?: "pending"
                         OrinCard(Modifier.fillMaxWidth()) {
@@ -394,11 +400,22 @@ private fun RoundScreen(staff: StaffApi, round: RoundSummary, onBack: () -> Unit
                             }
                         }
                     }
-                    Button(enabled = !run.busy, onClick = {
-                        val adv = marks.value.filterValues { it == "advanced" }.keys.toList()
-                        val out = marks.value.filterValues { it == "eliminated" }.keys.toList()
-                        run.run("Results published. Participants have been notified.", after = entries.reload) { staff.setOutcomes(round.id, adv, out) }
-                    }, modifier = Modifier.fillMaxWidth()) { Text("Publish round results") }
+                    var confirmPublish by remember { mutableStateOf(false) }
+                    val advancing = marks.value.filterValues { it == "advanced" }.keys.toList()
+                    Text("Everyone who is not ticked is out, including people who did not submit. Later rounds open only to those who advance.", style = MaterialTheme.typography.bodySmall, color = mutedColor())
+                    Button(enabled = !run.busy, onClick = { confirmPublish = true }, modifier = Modifier.fillMaxWidth()) { Text("Publish round results") }
+                    if (confirmPublish) AlertDialog(
+                        onDismissRequest = { confirmPublish = false },
+                        title = { Text("Publish this round’s results?") },
+                        text = { Text("${advancing.size} will advance. Everyone else in the round is marked out, and everyone is told. The next rounds open only to those who advance.") },
+                        confirmButton = {
+                            TextButton(onClick = {
+                                confirmPublish = false
+                                run.run("Results published. Participants have been notified.", after = entries.reload) { staff.publishResults(round.id, advancing) }
+                            }) { Text("Publish") }
+                        },
+                        dismissButton = { TextButton(onClick = { confirmPublish = false }) { Text("Cancel") } },
+                    )
                     RunnerMessages(run)
                 }
             }
