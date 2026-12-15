@@ -772,3 +772,42 @@ data class DraftBody(
 
 @Serializable
 data class ConflictBody(@SerialName("p_submission") val submission: String, @SerialName("p_reason") val reason: String)
+
+@Serializable
+data class CodingSample(val input: String = "", val expected: String = "")
+
+@Serializable
+data class CodingProblem(
+    val id: String,
+    val position: Int = 0,
+    val title: String,
+    val statement: String,
+    val marks: Int = 10,
+    val samples: List<CodingSample> = emptyList(),
+    @SerialName("starter_code") val starterCode: Map<String, String> = emptyMap(),
+)
+
+@Serializable
+data class CodingAttempt(
+    val id: String,
+    val deadline: String? = null,
+    @SerialName("submitted_at") val submittedAt: String? = null,
+    val exits: Int = 0,
+    @SerialName("max_exits") val maxExits: Int = 0,
+    @SerialName("ended_reason") val endedReason: String? = null,
+    val languages: List<String> = listOf("python"),
+)
+
+@Serializable
+data class CodingSaved(@SerialName("problem_id") val problemId: String, val language: String, val code: String)
+
+@Serializable
+data class CodingPayload(val attempt: CodingAttempt, val problems: List<CodingProblem> = emptyList(), val submissions: List<CodingSaved> = emptyList())
+
+@Serializable
+data class CodingSaveBody(
+    @SerialName("p_attempt") val attempt: String,
+    @SerialName("p_problem") val problem: String,
+    @SerialName("p_language") val language: String,
+    @SerialName("p_code") val code: String,
+)

@@ -200,13 +200,16 @@ fun OrinApp(api: OrinApi, oauth: OAuthResult? = null, onOAuthHandled: () -> Unit
         }
         composable("workspace/{event}/{reg}/{title}") {
             val a = it.arguments!!
-            WorkspaceScreen(api, a.getString("event")!!, a.getString("reg")!!, a.getString("title").orEmpty(), onQuiz = { r, t -> nav.navigate("quiz/$r/${android.net.Uri.encode(t)}") }, onBack = { nav.popBackStack() })
+            WorkspaceScreen(api, a.getString("event")!!, a.getString("reg")!!, a.getString("title").orEmpty(), onQuiz = { r, t -> nav.navigate("quiz/$r/${android.net.Uri.encode(t)}") }, onBack = { nav.popBackStack() }, onCoding = { r, t -> nav.navigate("coding/$r/${android.net.Uri.encode(t)}") })
         }
         composable("team/{team}/{title}") {
             TeamSpaceScreen(api, it.arguments!!.getString("team")!!, it.arguments!!.getString("title").orEmpty(), onBack = { nav.popBackStack() })
         }
         composable("quiz/{round}/{title}") {
             QuizScreen(api, it.arguments!!.getString("round")!!, it.arguments!!.getString("title").orEmpty(), onBack = { nav.popBackStack() })
+        }
+        composable("coding/{round}/{title}") {
+            CodingScreen(api, it.arguments!!.getString("round")!!, it.arguments!!.getString("title").orEmpty(), onBack = { nav.popBackStack() })
         }
         composable("judge/{event}/{title}") {
             val a = it.arguments!!

@@ -348,7 +348,7 @@ internal fun TeamRegistration(busy: Boolean, onNew: (String) -> Unit, onJoin: (S
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title: String, onQuiz: (String, String) -> Unit, onBack: () -> Unit) {
+fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title: String, onQuiz: (String, String) -> Unit, onBack: () -> Unit, onCoding: (String, String) -> Unit = { _, _ -> }) {
     var rounds by remember { mutableStateOf<List<RoundSummary>?>(null) }
     var subs by remember { mutableStateOf<List<SubmissionRow>>(emptyList()) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -382,7 +382,7 @@ fun WorkspaceScreen(api: OrinApi, eventId: String, registrationId: String, title
                     item { Text("Rounds", style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp)) }
                 }
                 items(list, key = { it.id }) { r ->
-                    RoundCard(api, registrationId, r, subs.firstOrNull { it.roundId == r.id }, onQuiz) { version++ }
+                    RoundCard(api, registrationId, r, subs.firstOrNull { it.roundId == r.id }, onQuiz, onCoding) { version++ }
                 }
             }
         }
@@ -413,7 +413,7 @@ private fun RoundStepper(rounds: List<RoundSummary>, subs: List<SubmissionRow>) 
 }
 
 @Composable
-private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary, existing: SubmissionRow?, onQuiz: (String, String) -> Unit, onSaved: () -> Unit) {
+private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary, existing: SubmissionRow?, onQuiz: (String, String) -> Unit, onCoding: (String, String) -> Unit, onSaved: () -> Unit) {
     var text by remember(existing?.id) { mutableStateOf(existing?.content.orEmpty()) }
     var link by remember(existing?.id) { mutableStateOf(existing?.links?.firstOrNull().orEmpty()) }
     var busy by remember { mutableStateOf(false) }
@@ -426,6 +426,10 @@ private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary,
             round.instructions?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp)) }
             if (round.type == "quiz") {
                 Button(onClick = { onQuiz(round.id, round.name) }, modifier = Modifier.padding(top = 12.dp)) { Text("Open quiz round") }
+                return@Column
+            }
+            if (round.type == "coding") {
+                Button(onClick = { onCoding(round.id, round.name) }, modifier = Modifier.padding(top = 12.dp)) { Text("Open coding round") }
                 return@Column
             }
             OutlinedTextField(value = text, onValueChange = { text = it }, label = { Text("Your submission") }, placeholder = { Text("Describe what you are submitting") }, minLines = 3, modifier = Modifier.fillMaxWidth().padding(top = 12.dp))

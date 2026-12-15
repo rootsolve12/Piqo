@@ -579,6 +579,18 @@ class OrinApi(context: Context) {
         }
     }
 
+    private suspend fun codingCall(fn: String, body: String): CodingPayload =
+        json.decodeFromString(CodingPayload.serializer(), call { request("$base/rest/v1/rpc/$fn", body) })
+
+    suspend fun codingStart(roundId: String): CodingPayload = codingCall("coding_start", json.encodeToString(QuizStartBody.serializer(), QuizStartBody(roundId)))
+    suspend fun codingEnter(attemptId: String): CodingPayload = codingCall("coding_enter", json.encodeToString(QuizSubmitBody.serializer(), QuizSubmitBody(attemptId)))
+    suspend fun codingViolation(attemptId: String): CodingPayload = codingCall("coding_violation", json.encodeToString(QuizSubmitBody.serializer(), QuizSubmitBody(attemptId)))
+    suspend fun codingSubmit(attemptId: String): CodingPayload = codingCall("coding_submit", json.encodeToString(QuizSubmitBody.serializer(), QuizSubmitBody(attemptId)))
+
+    suspend fun codingSave(attemptId: String, problemId: String, language: String, code: String) {
+        call { request("$base/rest/v1/rpc/coding_save", json.encodeToString(CodingSaveBody.serializer(), CodingSaveBody(attemptId, problemId, language, code))) }
+    }
+
     suspend fun quizStart(roundId: String): QuizPayload {
         val text = call { request("$base/rest/v1/rpc/quiz_start", json.encodeToString(QuizStartBody.serializer(), QuizStartBody(roundId))) }
         return json.decodeFromString(QuizPayload.serializer(), text)
