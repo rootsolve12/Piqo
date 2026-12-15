@@ -107,7 +107,7 @@ private fun shareEvent(context: android.content.Context, e: EventSummary) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EventDetailScreen(api: OrinApi, id: String, onBack: () -> Unit, onOrganizer: (String) -> Unit = {}) {
+fun EventDetailScreen(api: OrinApi, id: String, onBack: () -> Unit, onOrganizer: (String) -> Unit = {}, onTicket: (String, String) -> Unit = { _, _ -> }, onWorkspace: (String, String, String) -> Unit = { _, _, _ -> }) {
     var event by remember { mutableStateOf<EventSummary?>(null) }
     var loaded by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf<String?>(null) }
@@ -201,8 +201,22 @@ fun EventDetailScreen(api: OrinApi, id: String, onBack: () -> Unit, onOrganizer:
                             Text("Your place is held. Pay ${feeText(e)} to confirm it.", style = MaterialTheme.typography.bodySmall, color = mutedColor(), modifier = Modifier.padding(bottom = 6.dp))
                             Button(enabled = !busy, onClick = { myReg?.let { pay(it.id) } }, modifier = Modifier.fillMaxWidth()) { Text(if (busy) "Opening payment…" else "Pay ${feeText(e)}") }
                         }
-                        registered -> OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text(if (myReg?.paymentStatus == "paid") "You’re registered · paid" else "You’re registered · see My events") }
-                        e.status != "published" -> OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Registration closed") }
+                        registered && myReg?.status == "approved" -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Button(onClick = { myReg?.let { onTicket(it.id, e.title) } }, modifier = Modifier.fillMaxWidth()) { Text("Entry pass · check-in QR") }
+                            OutlinedButton(onClick = { myReg?.let { onWorkspace(e.id, it.id, e.title) } }, modifier = Modifier.fillMaxWidth()) { Text("Open workspace") }
+                        }
+                        registered -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text(if (myReg?.paymentStatus == "paid") "You’re registered · paid" else "You’re registered") }
+                            Text(
+                                when (myReg?.status) {
+                                    "waitlisted" -> "You’re on the waitlist. Your entry pass appears here if a place opens."
+                                    "rejected" -> "The organizers did not approve this registration."
+                                    else -> "Waiting for the organizers to approve you. Your entry pass and workspace appear here once approved."
+                                },
+                                style = MaterialTheme.typography.bodySmall, color = mutedColor(),
+                            )
+                        }
+                        !registrationOpen(e) -> OutlinedButton(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Registration closed") }
                         e.teamMax > 1 -> Button(onClick = { showRegister = true }, modifier = Modifier.fillMaxWidth()) { Text(if (paid) "Register with a team · ${feeText(e)}" else "Register with a team") }
                         else -> Button(
                             enabled = !busy,
@@ -546,4 +560,12 @@ internal fun Stat(value: String, caption: String, modifier: Modifier = Modifier)
         Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Text(caption, style = MaterialTheme.typography.labelMedium, color = mutedColor())
     }
+}
+
+/** Matches the server: published, or already under way with a closing time still ahead. */
+private fun registrationOpen(e: EventSummary): Boolean {
+    if (e.status == "published") return true
+    if (e.status != "in_progress") return false
+    val closes = e.registrationClosesAt?.let { runCatching { java.time.OffsetDateTime.parse(it) }.getOrNull() } ?: return false
+    return closes.isAfter(java.time.OffsetDateTime.now())
 }

@@ -286,6 +286,23 @@ private fun ScoreForm(api: OrinApi, submissionId: String, rubric: List<RubricIte
                 ) { Text("Save draft") }
                 Button(enabled = complete && !busy, onClick = { confirm = true }, modifier = Modifier.weight(1f)) { Text(if (busy) "Submitting…" else "Submit score") }
             }
+            OutlinedButton(
+                enabled = !busy && rubric.isNotEmpty(), modifier = Modifier.fillMaxWidth(),
+                onClick = {
+                    busy = true; error = null; note = null
+                    scope.launch {
+                        try {
+                            val result = api.aiEvaluate(submissionId)
+                            api.myScoreSheet(submissionId)?.let { s ->
+                                s.criteria.forEach { (k, v) -> values[k] = scoreText(v) }
+                                comment = s.comment.orEmpty()
+                            }
+                            note = if (result == "submitted") "The AI marked this entry and submitted it, labelled AI-assisted. You can still edit it above and submit again." else "The AI filled the marks below as a draft. Read them, change anything you disagree with, then submit."
+                        } catch (e: Exception) { error = msg(e) }
+                        busy = false
+                    }
+                },
+            ) { Text(if (busy) "Checking…" else "Check with AI (if the organizer allows it)") }
             TextButton(onClick = onConflict, enabled = !busy) { Text("I know this team: declare a conflict", color = DangerFg) }
         }
     }

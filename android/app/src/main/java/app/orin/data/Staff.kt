@@ -204,6 +204,15 @@ class StaffApi(private val api: OrinApi) {
         return parse<RoundRef>(api.rawGet("submissions", "select" to "round_id", "round_id" to inList(roundIds))).groupingBy { it.roundId }.eachCount()
     }
 
+    /** Start or end a round immediately. Null leaves a time unchanged; [clearEnd] removes the scheduled end. */
+    suspend fun setRoundWindow(roundId: String, startsAt: String? = null, endsAt: String? = null, clearEnd: Boolean = false) {
+        val patch = buildJsonObject {
+            if (startsAt != null) put("starts_at", startsAt)
+            if (endsAt != null) put("ends_at", endsAt) else if (clearEnd) put("ends_at", JsonNull)
+        }
+        api.rawPatch("rounds", patch.toString(), "id" to "eq.$roundId")
+    }
+
     // ---- Quiz questions ----
     suspend fun quizQuestions(roundId: String): List<QuizQ> = parse(api.rawGet("quiz_questions", "select" to "id,round_id,position,prompt,options,correct_index,marks", "round_id" to "eq.$roundId", "order" to "position"))
 

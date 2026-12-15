@@ -562,6 +562,23 @@ class OrinApi(context: Context) {
         call { request(rest("support_messages"), json.encodeToString(NewMessageBody.serializer(), NewMessageBody(ticketId, body.trim()))) }
     }
 
+    /** Ask the free AI checker on the website to mark one entry. The organizer's setting decides if that is allowed and what happens to the result. */
+    suspend fun aiEvaluate(submissionId: String): String = withContext(Dispatchers.IO) {
+        val body = "{\"submission_id\":\"$submissionId\"}".toRequestBody("application/json".toMediaType())
+        val req = Request.Builder().url("https://orin.orinapp.workers.dev/api/ai-evaluate")
+            .header("Authorization", "Bearer ${session?.accessToken.orEmpty()}").post(body).build()
+        try {
+            http.newCall(req).execute().use { res ->
+                val text = res.body?.string().orEmpty()
+                val obj = runCatching { json.parseToJsonElement(text) as kotlinx.serialization.json.JsonObject }.getOrNull()
+                if (!res.isSuccessful) throw ApiException(obj?.get("error")?.let { (it as? kotlinx.serialization.json.JsonPrimitive)?.content } ?: "AI checking is not available right now.", res.code)
+                (obj?.get("status") as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "draft"
+            }
+        } catch (e: IOException) {
+            throw ApiException("No connection. Check your internet and try again.")
+        }
+    }
+
     suspend fun quizStart(roundId: String): QuizPayload {
         val text = call { request("$base/rest/v1/rpc/quiz_start", json.encodeToString(QuizStartBody.serializer(), QuizStartBody(roundId))) }
         return json.decodeFromString(QuizPayload.serializer(), text)
@@ -569,6 +586,18 @@ class OrinApi(context: Context) {
 
     suspend fun quizSave(attemptId: String, questionId: String, choice: Int?) {
         call { request("$base/rest/v1/rpc/quiz_save", json.encodeToString(QuizSaveBody.serializer(), QuizSaveBody(attemptId, questionId, choice))) }
+    }
+
+    /** Pressing Start. The first press is free; opening a started quiz again counts as leaving it. */
+    suspend fun quizEnter(attemptId: String): QuizPayload {
+        val text = call { request("$base/rest/v1/rpc/quiz_enter", json.encodeToString(QuizSubmitBody.serializer(), QuizSubmitBody(attemptId))) }
+        return json.decodeFromString(QuizPayload.serializer(), text)
+    }
+
+    /** The student left the quiz (the app went to the background). The server decides if that ends it. */
+    suspend fun quizViolation(attemptId: String): QuizPayload {
+        val text = call { request("$base/rest/v1/rpc/quiz_violation", json.encodeToString(QuizSubmitBody.serializer(), QuizSubmitBody(attemptId))) }
+        return json.decodeFromString(QuizPayload.serializer(), text)
     }
 
     suspend fun quizSubmit(attemptId: String): QuizPayload {

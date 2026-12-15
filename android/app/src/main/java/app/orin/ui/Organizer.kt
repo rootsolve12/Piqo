@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Event
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -339,6 +340,32 @@ private fun RoundScreen(staff: StaffApi, round: RoundSummary, onBack: () -> Unit
     Scaffold(topBar = { TopAppBar(title = { Text(round.name, maxLines = 1) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (round.type == "quiz") OutlinedButton(onClick = onQuiz, modifier = Modifier.fillMaxWidth()) { Text("Quiz questions") }
+            var startsAt by remember { mutableStateOf(round.startsAt) }
+            var endsAt by remember { mutableStateOf(round.endsAt) }
+            val now = java.time.OffsetDateTime.now()
+            fun at(s: String?) = s?.let { runCatching { java.time.OffsetDateTime.parse(it) }.getOrNull() }
+            val ended = at(endsAt)?.let { !it.isAfter(now) } == true
+            val running = !ended && (at(startsAt)?.let { !it.isAfter(now) } ?: true)
+            var confirmWindow by remember { mutableStateOf(false) }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(if (ended) "Ended" else if (running) "Running" else "Not started", fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Button(enabled = !run.busy, onClick = { confirmWindow = true }) { Text(if (running) "End now" else "Start now") }
+            }
+            RunnerMessages(run)
+            if (confirmWindow) AlertDialog(
+                onDismissRequest = { confirmWindow = false },
+                title = { Text(if (running) "End this round now?" else "Start this round now?") },
+                text = { Text(if (running) "No one can open it after this. People already inside keep their own timer." else "Participants can open it straight away. Its scheduled end is cleared, so end it yourself afterwards.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmWindow = false
+                        val stamp = java.time.OffsetDateTime.now().toString()
+                        if (running) run.run("Round ended.", after = { endsAt = stamp }) { staff.setRoundWindow(round.id, endsAt = stamp) }
+                        else run.run("Round started.", after = { startsAt = stamp; endsAt = null }) { staff.setRoundWindow(round.id, startsAt = stamp, clearEnd = true) }
+                    }) { Text(if (running) "End now" else "Start now") }
+                },
+                dismissButton = { TextButton(onClick = { confirmWindow = false }) { Text("Cancel") } },
+            )
             when {
                 list == null -> if (entries.error != null) Text(entries.error, color = MaterialTheme.colorScheme.error) else SkeletonList(2, 84.dp)
                 list.isEmpty() -> Text("No submissions in this round yet.", color = mutedColor())

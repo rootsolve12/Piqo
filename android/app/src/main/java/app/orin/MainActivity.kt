@@ -191,6 +191,8 @@ fun OrinApp(api: OrinApi, oauth: OAuthResult? = null, onOAuthHandled: () -> Unit
                 api, it.arguments!!.getString("id")!!,
                 onBack = { nav.popBackStack() },
                 onOrganizer = { u -> nav.navigate("organizer/$u") },
+                onTicket = { r, t -> nav.navigate("ticket/$r/${android.net.Uri.encode(t)}") },
+                onWorkspace = { e2, r, t -> nav.navigate("workspace/$e2/$r/${android.net.Uri.encode(t)}") },
             )
         }
         composable("organizer/{user}") {

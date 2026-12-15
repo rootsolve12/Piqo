@@ -402,6 +402,9 @@ data class QuizAttempt(
     @SerialName("submitted_at") val submittedAt: String? = null,
     val score: Double? = null,
     @SerialName("max_score") val maxScore: Double? = null,
+    val exits: Int = 0,
+    @SerialName("max_exits") val maxExits: Int = 0,
+    @SerialName("ended_reason") val endedReason: String? = null,
 )
 
 @Serializable

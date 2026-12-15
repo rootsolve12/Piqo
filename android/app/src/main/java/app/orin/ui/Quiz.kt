@@ -1,6 +1,16 @@
 package app.orin.ui
 
+import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -65,7 +75,10 @@ fun QuizScreen(api: OrinApi, roundId: String, title: String, onBack: () -> Unit)
     var secondsLeft by remember { mutableStateOf<Long?>(null) }
     val chosen = remember { mutableStateMapOf<String, Int>() }
     val flagged = remember { mutableStateListOf<String>() }
+    var entered by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
+    val activity = LocalContext.current as? Activity
+    val lifecycleOwner = LocalLifecycleOwner.current
     fun msg(e: Exception) = (e as? ApiException)?.message ?: "Something went wrong. Try again."
 
     LaunchedEffect(roundId) {
@@ -91,17 +104,68 @@ fun QuizScreen(api: OrinApi, roundId: String, title: String, onBack: () -> Unit)
         scope.launch { try { payload = api.quizSubmit(p.attempt.id) } catch (e: Exception) { error = msg(e) }; busy = false }
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text(title, maxLines = 1) }, navigationIcon = { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) }) { pad ->
+    val locked = entered && payload?.attempt?.submittedAt == null
+    // Full screen while the quiz runs: no system bars, and Back does nothing until it is submitted.
+    DisposableEffect(locked) {
+        val window = activity?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        if (locked && controller != null) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        }
+        onDispose { controller?.show(WindowInsetsCompat.Type.systemBars()) }
+    }
+    BackHandler(enabled = locked) { }
+    // Leaving the app counts as leaving the quiz; the server decides whether that ends it.
+    DisposableEffect(lifecycleOwner, locked, payload?.attempt?.id) {
+        val observer = LifecycleEventObserver { _, event ->
+            val id = payload?.attempt?.id
+            if (event == Lifecycle.Event.ON_STOP && locked && id != null) {
+                scope.launch { try { payload = api.quizViolation(id) } catch (_: Exception) { } }
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    Scaffold(topBar = { TopAppBar(title = { Text(title, maxLines = 1) }, navigationIcon = { IconButton(enabled = !locked, onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back") } }) }) { pad ->
         val p = payload
         Column(Modifier.padding(pad).fillMaxSize().padding(horizontal = 20.dp)) {
             if (p == null) {
                 if (error != null) Text(error!!, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 16.dp)) else SkeletonList(2, 120.dp)
             } else if (p.attempt.submittedAt != null) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Quiz submitted", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text(if (p.attempt.endedReason != null) "Quiz ended" else "Quiz submitted", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    when (p.attempt.endedReason) {
+                        "left_fullscreen" -> Text("You left the quiz more times than it allows, so it was ended and submitted as it stood. It cannot be opened again.", color = MaterialTheme.colorScheme.error)
+                        "reopened" -> Text("You came back to a quiz you had already started, so it was ended and submitted as it stood. It cannot be opened again.", color = MaterialTheme.colorScheme.error)
+                    }
                     if (p.attempt.score != null && p.attempt.maxScore != null) {
                         Text("Your score: ${"%.1f".format(p.attempt.score)} of ${"%.1f".format(p.attempt.maxScore)}", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                     }
+                }
+            } else if (!entered) {
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(top = 24.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("Ready to start?", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("The quiz runs full screen and stays that way until you submit. Back is switched off.")
+                    Text(if (p.attempt.deadline == null) "There is no time limit." else "Your timer is already running and cannot be paused.")
+                    Text(
+                        if (p.attempt.maxExits == 0) "If you leave the app, or close and reopen this quiz, it ends at once and cannot be opened again."
+                        else "You may leave the app ${p.attempt.maxExits} ${if (p.attempt.maxExits == 1) "time" else "times"} (used ${p.attempt.exits}). One more ends the quiz for good.",
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    Button(
+                        enabled = !busy,
+                        onClick = {
+                            busy = true
+                            scope.launch {
+                                try { payload = api.quizEnter(p.attempt.id); entered = true } catch (e: Exception) { error = msg(e) }
+                                busy = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(if (p.attempt.answers.isNotEmpty()) "Resume quiz" else "Start quiz") }
+                    error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
             } else {
                 val questions = p.questions.sortedBy { it.position }
