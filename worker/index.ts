@@ -148,6 +148,13 @@ async function evaluate(req: Request, env: Env) {
   if (!input.ok) return json({ error: input.message }, 403)
 
   const files = await readFiles(env, auth, input.data.file_paths ?? [])
+
+  // A link, a Drive folder or an unreadable file is not evidence. Scoring it 0 would unfairly knock the entry out,
+  // so say nothing was readable and leave the entry for a person to mark.
+  const written = input.data.content.replace(/https?:\/\/\S+/g, '').trim()
+  if (written.length < 30 && !files.some((f) => f.text && f.text.trim().length >= 30)) {
+    return json({ error: 'The checker found nothing it can read in this entry (only a link, or files it cannot open). Mark it by hand, or ask the team to paste their text or attach a PPTX, DOCX or text file.' }, 422)
+  }
   let out: unknown
   try {
     out = await env.AI.run(MODEL, { messages: prompt(input.data, files), max_tokens: 800, temperature: 0.2 })
