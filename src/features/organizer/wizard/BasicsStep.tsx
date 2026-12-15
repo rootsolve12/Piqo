@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useBlocker } from 'react-router'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/useAuth'
+import { supabase } from '@/lib/supabase'
+import { useColleges } from '@/features/events/api'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Input, Select, Textarea } from '@/components/ui/input'
@@ -27,7 +29,7 @@ const schema = z
     registration_opens_at: z.string().nullable(),
     registration_closes_at: z.string().nullable(),
     team_min: z.number().int().min(1, 'At least 1'),
-    team_max: z.number().int().min(1, 'At least 1').max(20, 'At most 20'),
+    team_max: z.number().int().min(1, 'At least 1'),
     capacity: z.number().int().positive('Must be more than 0').nullable(),
     fee_amount: z.number().min(1, 'Enter at least 1 rupee').max(100000, 'At most 1,00,000').nullable(),
     payment_instructions: z.string().trim().max(500, 'Keep it under 500 characters'),
@@ -65,6 +67,44 @@ function initial(e?: OrinEvent): BasicsValues {
   }
 }
 
+/** An organizer account with no college cannot create events. Choosing one here sets it once. */
+function ChooseCollege() {
+  const { session, refreshProfile } = useAuth()
+  const colleges = useColleges()
+  const [picked, setPicked] = useState('')
+  const [busy, setBusy] = useState(false)
+  async function save() {
+    if (!picked || !session) return
+    setBusy(true)
+    const { error } = await supabase.from('profiles').update({ college_id: picked }).eq('id', session.user.id)
+    if (error) toast.error(error.message)
+    else {
+      await refreshProfile()
+      toast.success('College saved')
+    }
+    setBusy(false)
+  }
+  return (
+    <div className="flex flex-col gap-3 rounded-[var(--radius-card)] border border-border bg-warning-soft p-4 text-sm">
+      <p className="font-medium">Choose your college to create events</p>
+      <p>Your account is not linked to a college yet, and events belong to a college. Pick yours below. You can set it once, so check it before saving.</p>
+      <div className="flex flex-wrap items-end gap-2">
+        <Select id="choose_college" aria-label="Your college" value={picked} onChange={(e) => setPicked(e.target.value)} disabled={colleges.isPending}>
+          <option value="">{colleges.isPending ? 'Loading colleges…' : 'Choose your college…'}</option>
+          {[...(colleges.data?.values() ?? [])].map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
+        </Select>
+        <Button type="button" onClick={() => void save()} disabled={!picked || busy}>
+          {busy ? 'Saving…' : 'Save college'}
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e: OrinEvent) => void }) {
   const [v, setV] = useState<BasicsValues>(() => initial(event))
   const [banner, setBanner] = useState(event?.banner_url ?? null)
@@ -73,6 +113,7 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
   const fileRef = useRef<HTMLInputElement>(null)
   const save = useSaveEvent()
   const { profile } = useAuth()
+  const needsCollege = !event && !profile?.college_id
   const departments = useDepartments(event?.college_id ?? profile?.college_id)
   const [baseline] = useState(() => JSON.stringify(initial(event)))
   const [saved, setSaved] = useState(false)
@@ -155,6 +196,7 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
           </span>
         </div>
       )}
+      {needsCollege && <ChooseCollege />}
       <Field id="title" label="Event name" error={errors.title}>
         <Input id="title" value={v.title} onChange={(e) => set('title', e.target.value)} aria-invalid={!!errors.title} />
       </Field>
@@ -275,7 +317,7 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
         <Textarea id="about_text" rows={8} value={v.about_text} onChange={(e) => set('about_text', e.target.value)} />
       </Field>
 
-      <Button type="submit" className="self-end" disabled={save.isPending}>
+      <Button type="submit" className="self-end" disabled={save.isPending || needsCollege}>
         {save.isPending ? 'Saving…' : event ? 'Save and continue' : 'Create draft and continue'}
       </Button>
     </form>

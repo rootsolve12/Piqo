@@ -118,9 +118,10 @@ export function useSaveEvent() {
         if (error) throw error
         return data
       }
+      if (!profile?.college_id) throw new Error('Choose your college first. Your account is not linked to one yet.')
       const { data, error } = await supabase
         .from('events')
-        .insert({ ...patch, title: patch.title!, college_id: profile!.college_id! })
+        .insert({ ...patch, title: patch.title!, college_id: profile.college_id })
         .select('*')
         .single()
       if (error) throw error
