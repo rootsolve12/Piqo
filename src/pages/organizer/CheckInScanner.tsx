@@ -12,6 +12,15 @@ import { formatDateTime } from '@/lib/dates'
 
 type Result = { tone: 'ok' | 'info' | 'error'; title: string; detail?: string }
 
+function cameraProblem(e: unknown): string {
+  const name = e instanceof Error ? e.name : ''
+  if (name === 'NotAllowedError' || name === 'SecurityError')
+    return 'The browser has blocked the camera for this site. Click the camera or lock icon at the left of the address bar, set Camera to Allow, then reload. Also check that Windows lets desktop apps use the camera (Settings, Privacy, Camera). Or type the code below.'
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'No camera was found on this device. Type the code below.'
+  if (name === 'NotReadableError' || name === 'AbortError') return 'Another app or tab is using the camera. Close it and try again, or type the code below.'
+  return 'Allow camera access, or type the code below.'
+}
+
 export function CheckInScanner() {
   const { eventId } = useParams()
   const event = useEvent(eventId)
@@ -60,9 +69,9 @@ export function CheckInScanner() {
         })
         if (cancelled) controls.stop()
         else stop = () => controls.stop()
-      } catch {
+      } catch (e) {
         setScanning(false)
-        setResult({ tone: 'error', title: 'Couldn’t open the camera', detail: 'Allow camera access, or type the code below.' })
+        setResult({ tone: 'error', title: 'Couldn’t open the camera', detail: cameraProblem(e) })
       }
     })()
     return () => {
