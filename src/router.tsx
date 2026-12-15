@@ -71,6 +71,7 @@ import { Users } from '@/pages/admin/Users'
 import { PlatformAnalytics } from '@/pages/admin/PlatformAnalytics'
 import { ProfileEdit } from '@/pages/student/ProfileEdit'
 import { Quiz } from '@/pages/student/quiz/Quiz'
+import { CodingRound } from '@/pages/student/coding/CodingRound'
 import { LiveArena, LiveArenaIndex } from '@/pages/student/live/LiveArena'
 import { PlatformControls } from '@/pages/admin/PlatformControls'
 import { FeatureGate } from '@/features/platform/FeatureGate'
@@ -129,6 +130,7 @@ export const router = createBrowserRouter([
     element: <RequireRole roles={AREA_ROLES.student} />,
     children: [
       { path: '/events/:eventId/rounds/:roundId/quiz', element: <Quiz /> },
+      { path: '/events/:eventId/rounds/:roundId/coding', element: <CodingRound /> },
       {
         element: <StudentShell />,
         children: [

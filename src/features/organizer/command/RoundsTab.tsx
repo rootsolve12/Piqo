@@ -9,6 +9,8 @@ import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input, Label, Select, Textarea } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmButton } from '@/components/ConfirmButton'
+import { CodingPanel } from './CodingPanel'
+import { RoundControls } from './RoundControls'
 import { QuizPanel } from './QuizPanel'
 import { useOutcomesForEvent } from './useOutcomesForEvent'
 import { openProjectFile } from '@/features/projects/api'
@@ -272,8 +274,11 @@ export function RoundsTab({ rounds }: { rounds: Round[] | undefined }) {
           </option>
         ))}
       </Select>
+      <RoundControls key={`c-${current.id}-${current.starts_at}-${current.ends_at}`} round={current} />
       {current.type === 'quiz' ? (
         <QuizPanel key={current.id} round={current} />
+      ) : current.type === 'coding' ? (
+        <CodingPanel key={current.id} round={current} />
       ) : (
         <RoundReview key={current.id} round={current} earlierRounds={earlier} />
       )}

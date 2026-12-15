@@ -110,6 +110,10 @@ export function Workspace() {
                   <Button asChild className="self-start">
                     <Link to={`/events/${e.id}/rounds/${r.id}/quiz`}>{r.quiz_minutes ? `Start quiz · ${r.quiz_minutes} min` : 'Start quiz'}</Link>
                   </Button>
+                ) : r.type === 'coding' ? (
+                  <Button asChild className="self-start">
+                    <Link to={`/events/${e.id}/rounds/${r.id}/coding`}>{r.quiz_minutes ? `Start coding round · ${r.quiz_minutes} min` : 'Start coding round'}</Link>
+                  </Button>
                 ) : (
                   <p className="text-sm text-muted-foreground">The organizers will share how this round works.</p>
                 )}

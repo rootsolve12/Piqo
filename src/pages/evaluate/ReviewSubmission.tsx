@@ -8,7 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Input, Label, Textarea } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useAiEvaluate, useDeclareConflict, useQueue, useSaveDraft, useSubmission, useSubmitEvaluation } from '@/features/evaluate/api'
+import { SimilarityPanel } from '@/features/evaluate/SimilarityPanel'
+import { useAiEvaluate, useEventSimilarity, useDeclareConflict, useQueue, useSaveDraft, useSubmission, useSubmitEvaluation } from '@/features/evaluate/api'
 import { useEvent, useRounds } from '@/features/events/api'
 import { DEFAULT_RUBRIC, rubricMax } from '@/features/organizer/rubric'
 import { openProjectFile } from '@/features/projects/api'
@@ -44,6 +45,7 @@ export function ReviewSubmission() {
         <p className="t-over">{entry.round_name}</p>
         <h1 className="text-[26px] leading-8 font-semibold tracking-[-.02em]">{entry.label}</h1>
       </div>
+      <SimilarNote eventId={eventId!} submissionId={submissionId} labelOf={(id) => queue.data?.find((q) => q.submission_id === id)?.label ?? 'Another entry'} />
       {conflict && <p className="rounded-lg bg-warning-soft p-3 text-[13px] text-warning">You declared a conflict of interest: {conflict.reason}. This entry is closed to you.</p>}
       <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
         <section className="grid content-start gap-4 rounded-lg border bg-card p-5">
@@ -198,5 +200,18 @@ function ScorePanel({
           )}
           {!locked && !complete && <p className="text-[12px] text-muted-foreground">Score every criterion to submit.</p>}
         </section>
+  )
+}
+
+function SimilarNote({ eventId, submissionId, labelOf }: { eventId: string; submissionId: string; labelOf: (id: string) => string }) {
+  const sim = useEventSimilarity(eventId)
+  if (!sim.data?.pairs.some((p) => p.a === submissionId || p.b === submissionId)) return null
+  return (
+    <details className="rounded-lg border border-warning bg-warning-soft p-3 text-[13px]" open>
+      <summary className="cursor-pointer font-medium text-warning">This entry is similar to another entry</summary>
+      <div className="mt-2">
+        <SimilarityPanel eventId={eventId} only={submissionId} labelOf={(id) => labelOf(id)} />
+      </div>
+    </details>
   )
 }

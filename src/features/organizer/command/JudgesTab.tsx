@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input, Label } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { SimilarityPanel } from '@/features/evaluate/SimilarityPanel'
+import { useEventRegistrations } from '../api'
 import { AiSettings } from './AiSettings'
 import { useEventJudges, useInviteJudge, useRemoveJudge } from '../judges'
 
@@ -15,6 +17,8 @@ export function JudgesTab({ eventId }: { eventId: string }) {
   const invite = useInviteJudge(eventId)
   const remove = useRemoveJudge(eventId)
   const [email, setEmail] = useState('')
+  const regs = useEventRegistrations(eventId)
+  const names = new Map((regs.data ?? []).map((r) => [r.id, r.teamName ?? r.name]))
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card className="p-5">
@@ -56,6 +60,10 @@ export function JudgesTab({ eventId }: { eventId: string }) {
             <UserPlus /> Send invitation
           </Button>
         </form>
+      </Card>
+      <Card className="p-5 lg:col-span-2">
+        <h3 className="mb-3 font-semibold">Similarity check</h3>
+        <SimilarityPanel eventId={eventId} labelOf={(_id, regId) => names.get(regId) ?? 'Participant'} />
       </Card>
       <div className="lg:col-span-2">
         <AiSettings eventId={eventId} />

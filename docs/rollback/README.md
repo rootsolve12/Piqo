@@ -121,3 +121,7 @@ Restore `ai_grading_input` from migration 43 and the 2000-character `rounds_ai_g
 ## 20261215000046_late_registration
 
 Restore `assert_registration_open` from migration 4 (registration only while the event is `published`).
+
+## 20261215000047_coding_rounds
+
+`drop table public.coding_submissions, public.coding_attempts, public.coding_tests, public.coding_problems; drop function public.coding_start(uuid), public.coding_save(uuid, uuid, text, text), public.coding_submit(uuid), public.coding_enter(uuid), public.coding_violation(uuid), public.coding_grading_input(uuid), public.coding_record_result(uuid, jsonb), public.coding_payload(public.coding_attempts), public.coding_count_exit(uuid, text); alter table public.rounds drop column coding_languages;` The `coding` value stays in `round_type` (Postgres cannot drop an enum value); change any coding rounds to another type first.

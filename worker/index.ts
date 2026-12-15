@@ -10,6 +10,9 @@ type Env = {
   }
   SUPABASE_URL: string
   SUPABASE_KEY: string
+  /** Optional. A Judge0-compatible code runner, set as Worker secrets so no key is ever in the repo. */
+  RUNNER_URL?: string
+  RUNNER_TOKEN?: string
 }
 
 type Criterion = { name: string; max: number }
@@ -164,10 +167,55 @@ async function evaluate(req: Request, env: Env) {
   return json({ status: saved.data, criteria, reasons, feedback, verification: parsed.verification.slice(0, 500), files: files.map((f) => ({ name: f.name, read: f.text !== null })) })
 }
 
+const LANGUAGE_ID: Record<string, number> = { python: 71, javascript: 63, java: 62, cpp: 54, c: 50 }
+const MAX_TESTS = 20
+
+type CodeInput = { language: string; code: string; time_limit_ms: number; tests: { id: string; input: string; expected: string; weight: number }[] }
+
+const same = (a: string, b: string) => a.replace(/\r/g, '').trim().split('\n').map((l) => l.trimEnd()).join('\n') === b.replace(/\r/g, '').trim().split('\n').map((l) => l.trimEnd()).join('\n')
+
+/** Run one coding submission against its tests on the connected runner, then store pass or fail per test. */
+async function runCode(req: Request, env: Env) {
+  const auth = req.headers.get('authorization')
+  if (!auth?.toLowerCase().startsWith('bearer ')) return json({ error: 'Sign in first.' }, 401)
+  if (!env.RUNNER_URL) return json({ error: 'No code runner is connected yet. Ask the platform owner to connect one.' }, 503)
+  const { submission_id: submission } = (await req.json().catch(() => ({}))) as { submission_id?: string }
+  if (!submission || !/^[0-9a-f-]{36}$/i.test(submission)) return json({ error: 'Missing submission.' }, 400)
+  const input = await rpc<CodeInput>(env, auth, 'coding_grading_input', { p_submission: submission })
+  if (!input.ok) return json({ error: input.message }, 403)
+  const languageId = LANGUAGE_ID[input.data.language]
+  if (!languageId) return json({ error: 'Unsupported language.' }, 400)
+
+  const results: { test_id: string; passed: boolean; status: string }[] = []
+  for (const t of input.data.tests.slice(0, MAX_TESTS)) {
+    let status = 'error'
+    let passed = false
+    try {
+      const res = await fetch(`${env.RUNNER_URL.replace(/\/$/, '')}/submissions?base64_encoded=false&wait=true`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...(env.RUNNER_TOKEN ? { 'X-Auth-Token': env.RUNNER_TOKEN } : {}) },
+        body: JSON.stringify({ source_code: input.data.code, language_id: languageId, stdin: t.input, cpu_time_limit: Math.max(0.1, input.data.time_limit_ms / 1000) }),
+      })
+      const out = (await res.json()) as { status?: { id: number; description: string }; stdout?: string | null }
+      status = out.status?.description ?? 'error'
+      passed = out.status?.id === 3 && same(out.stdout ?? '', t.expected)
+      if (out.status?.id === 3 && !passed) status = 'Wrong answer'
+    } catch {
+      status = 'Runner unreachable'
+    }
+    results.push({ test_id: t.id, passed, status })
+  }
+  const saved = await rpc<number>(env, auth, 'coding_record_result', { p_submission: submission, p_results: results })
+  if (!saved.ok) return json({ error: saved.message }, 400)
+  // Only counts go back: expected output and test input stay on the server.
+  return json({ score: saved.data, passed: results.filter((r) => r.passed).length, total: results.length })
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(req.url)
     if (pathname === '/api/ai-evaluate' && req.method === 'POST') return evaluate(req, env)
+    if (pathname === '/api/run-code' && req.method === 'POST') return runCode(req, env)
     return json({ error: 'Not found' }, 404)
   },
 }

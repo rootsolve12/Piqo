@@ -15,7 +15,7 @@ export type EventStatus =
   | 'completed'
   | 'archived'
 export type EventMode = 'online' | 'offline' | 'hybrid'
-export type RoundType = 'submission' | 'quiz' | 'interview' | 'presentation' | 'offline' | 'other'
+export type RoundType = 'submission' | 'quiz' | 'interview' | 'presentation' | 'offline' | 'other' | 'coding'
 export type RegistrationStatus = 'pending' | 'approved' | 'rejected' | 'waitlisted' | 'withdrawn'
 
 // Shapes of the structured event fields (stored as jsonb). Text fields are markdown.
@@ -117,6 +117,7 @@ export type Round = {
   quiz_minutes: number | null
   quiz_pick: number | null
   quiz_max_exits: number
+  coding_languages: string[]
   ai_guidance: string | null
   position: number
   created_at: string
@@ -304,6 +305,10 @@ export type Database = {
       team_activity: Table<TeamActivity>
       quiz_questions: Table<QuizQuestionRow, 'round_id' | 'position' | 'prompt' | 'options' | 'correct_index'>
       quiz_attempts: Table<QuizAttemptRow>
+      coding_problems: Table<CodingProblemRow, 'round_id' | 'position' | 'title' | 'statement'>
+      coding_tests: Table<CodingTestRow, 'problem_id' | 'position' | 'expected'>
+      coding_attempts: Table<CodingAttemptRow>
+      coding_submissions: Table<CodingSubmissionRow>
       opportunities: Table<Opportunity, 'title' | 'company'>
       applications: Table<Application, 'opportunity_id'>
       event_judges: Table<EventJudge, 'event_id' | 'user_id'>
@@ -384,6 +389,11 @@ export type Database = {
       quiz_start: Fn<{ p_round: string }, QuizPayload>
       quiz_save: Fn<{ p_attempt: string; p_question: string; p_choice: number | null; p_flag?: boolean }, undefined>
       quiz_submit: Fn<{ p_attempt: string }, QuizPayload>
+      coding_start: Fn<{ p_round: string }, CodingPayload>
+      coding_save: Fn<{ p_attempt: string; p_problem: string; p_language: string; p_code: string }, null>
+      coding_submit: Fn<{ p_attempt: string }, CodingPayload>
+      coding_enter: Fn<{ p_attempt: string }, CodingPayload>
+      coding_violation: Fn<{ p_attempt: string }, CodingPayload>
       quiz_enter: Fn<{ p_attempt: string }, QuizPayload>
       quiz_violation: Fn<{ p_attempt: string }, QuizPayload>
       event_leaderboard: Fn<{ p_event: string }, LeaderboardRow[]>
@@ -672,6 +682,15 @@ export type CircleVote = { post_id: string; user_id: string }
 export type QuizQuestionRow = { id: string; round_id: string; position: number; prompt: string; options: string[]; correct_index: number; marks: number }
 export type QuizQuestion = { id: string; position: number; prompt: string; options: string[]; marks: number }
 export type QuizAttemptRow = { id: string; round_id: string; registration_id: string; started_at: string; deadline: string | null; answers: Record<string, number>; flagged: string[]; submitted_at: string | null; score: number | null; max_score: number | null; entered_at: string | null; exits: number; ended_reason: string | null }
+export type CodingProblemRow = { id: string; round_id: string; position: number; title: string; statement: string; marks: number; time_limit_ms: number; starter_code: Record<string, string> }
+export type CodingTestRow = { id: string; problem_id: string; position: number; input: string; expected: string; is_sample: boolean; weight: number }
+export type CodingAttemptRow = { id: string; round_id: string; registration_id: string; started_at: string; deadline: string | null; exits: number; ended_reason: string | null; submitted_at: string | null; score: number | null; max_score: number | null }
+export type CodingSubmissionRow = { id: string; attempt_id: string; problem_id: string; language: string; code: string; updated_at: string; results: { test_id: string; passed: boolean; status: string }[] | null; score: number | null; graded_at: string | null }
+export type CodingPayload = {
+  attempt: { id: string; round_id: string; deadline: string | null; submitted_at: string | null; score: number | null; max_score: number | null; exits: number; ended_reason: string | null; max_exits: number; languages: string[] }
+  problems: { id: string; position: number; title: string; statement: string; marks: number; time_limit_ms: number; starter_code: Record<string, string>; samples: { input: string; expected: string }[] }[]
+  submissions: { problem_id: string; language: string; code: string }[]
+}
 export type QuizPayload = { attempt: Omit<QuizAttemptRow, 'registration_id' | 'entered_at'> & { max_exits: number }; questions: QuizQuestion[] }
 
 export type OpportunityKind = 'internship' | 'job' | 'research' | 'fellowship'

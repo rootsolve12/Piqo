@@ -7,6 +7,7 @@ export const ROUND_TYPE_LABEL: Record<RoundType, string> = {
   presentation: 'Presentation',
   offline: 'On-site',
   other: 'Round',
+  coding: 'Coding',
 }
 
 export function roundState(round: Pick<Round, 'starts_at' | 'ends_at'>, now = new Date()) {

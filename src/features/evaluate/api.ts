@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useAuth } from '@/auth/useAuth'
 import { supabase } from '@/lib/supabase'
+import { findSimilar } from './similarity'
 
 const fail = (e: Error) => toast.error(e.message)
 
@@ -145,5 +146,25 @@ export function useAiEvaluate(submissionId: string) {
     mutationFn: () => aiEvaluate(submissionId),
     onSuccess: refresh,
     onError: fail,
+  })
+}
+
+/** Written entries for an event's non-quiz rounds, compared with each other for copying. */
+export function useEventSimilarity(eventId: string | undefined) {
+  return useQuery({
+    queryKey: ['evaluate', 'similarity', eventId],
+    enabled: Boolean(eventId),
+    queryFn: async () => {
+      const { data: rounds, error } = await supabase.from('rounds').select('id, instructions').eq('event_id', eventId!).neq('type', 'quiz')
+      if (error) throw error
+      if (!rounds.length) return { pairs: [], subs: [] }
+      const { data: subs, error: e2 } = await supabase.from('submissions').select('id, round_id, registration_id, content, links').in('round_id', rounds.map((r) => r.id))
+      if (e2) throw e2
+      const pairs = findSimilar(
+        subs.map((s) => ({ id: s.id, roundId: s.round_id, text: s.content ?? '', links: (s.links ?? []).map((l) => l.url) })),
+        Object.fromEntries(rounds.map((r) => [r.id, r.instructions ?? ''])),
+      )
+      return { pairs, subs }
+    },
   })
 }

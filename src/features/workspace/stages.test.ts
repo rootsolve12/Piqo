@@ -15,6 +15,7 @@ const round = (id: string, starts: string | null, ends: string | null): Round =>
   quiz_minutes: null,
   quiz_pick: null,
   quiz_max_exits: 0,
+  coding_languages: [],
   ai_guidance: null,
   position: 1,
   created_at: '',

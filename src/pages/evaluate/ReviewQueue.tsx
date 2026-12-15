@@ -7,6 +7,7 @@ import { Segmented } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEvent } from '@/features/events/api'
 import { Button } from '@/components/ui/button'
+import { SimilarityPanel } from '@/features/evaluate/SimilarityPanel'
 import { aiEvaluate, useQueue } from '@/features/evaluate/api'
 import { AI_MODE_LABEL } from '@/features/organizer/ai'
 import { useQueryClient } from '@tanstack/react-query'
@@ -83,6 +84,14 @@ export function ReviewQueue() {
       <PageHeader overline="Evaluate" title={event.data ? `${event.data.title} · Review queue` : 'Review queue'} description="Entries are anonymous. Declare a conflict if you know the team." />
       {event.data && event.data.ai_grading !== 'off' && (
         <AiBar mode={event.data.ai_grading} pending={(queue.data ?? []).filter((r) => r.status === 'todo').map((r) => r.submission_id)} />
+      )}
+      {(queue.data?.length ?? 0) > 1 && (
+        <details className="rounded-lg border bg-card p-4">
+          <summary className="cursor-pointer text-sm font-semibold">Similarity check</summary>
+          <div className="mt-3">
+            <SimilarityPanel eventId={eventId!} labelOf={(id) => queue.data?.find((q) => q.submission_id === id)?.label ?? 'Entry'} />
+          </div>
+        </details>
       )}
       <Segmented
         label="Filter"
