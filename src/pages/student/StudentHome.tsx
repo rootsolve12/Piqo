@@ -406,6 +406,29 @@ function WeekRecap() {
   )
 }
 
+/** Events running right now, open to everyone to look at. Joining needs an approved registration. */
+function LiveNow() {
+  const explore = useExploreEvents({ search: '', category: '', mode: '', when: 'upcoming' })
+  const colleges = useColleges()
+  const live = explore.data?.filter((e) => e.status === 'in_progress')
+  if (!live || live.length === 0) return null
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="flex items-end justify-between gap-4">
+        <h2 className="text-[19px] leading-[26px] font-semibold tracking-[-.015em]">Live now</h2>
+        <Link to="/explore" className="text-[13px] text-muted-foreground hover:text-foreground">
+          See all in Find events
+        </Link>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {live.slice(0, 4).map((e) => (
+          <EventCard key={e.id} event={e} collegeName={colleges.data?.get(e.college_id)?.name} />
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function PickedForYou() {
   const explore = useExploreEvents({ search: '', category: '', mode: '', when: 'upcoming' })
   const regs = useMyRegistrations()
@@ -510,6 +533,7 @@ export function StudentHome() {
         <Progress />
       </div>
       <WeekRecap />
+      <LiveNow />
       <PickedForYou />
       <GooeyFab
         items={[
