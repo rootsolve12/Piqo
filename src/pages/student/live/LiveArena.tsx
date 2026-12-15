@@ -1,4 +1,4 @@
-import { CheckCircle2, Megaphone, Radio } from 'lucide-react'
+import { CheckCircle2, Megaphone, Radio, Timer, Trophy } from 'lucide-react'
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
@@ -8,7 +8,9 @@ import { Button } from '@/components/ui/button'
 import { Segmented } from '@/components/ui/segmented'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEvent, useMyRegistration, useRounds } from '@/features/events/api'
+import { clock, quizLiveState, useMyQuizAttempts } from '@/features/events/quizLive'
 import { ROUND_TYPE_LABEL } from '@/features/events/rounds'
+import type { QuizAttemptRow, Round } from '@/lib/database.types'
 import { useJourney } from '@/features/student/api'
 import { useAnnouncements } from '@/features/workspace/api'
 import { format } from 'date-fns'
@@ -22,6 +24,47 @@ function useNow(ms = 1000) {
     return () => clearInterval(t)
   }, [ms])
   return now
+}
+
+/** A quiz round in the live arena: its own live card, driven by the real attempt and clock. */
+function LiveQuiz({ eventId, round, attempt, now }: { eventId: string; round: Round; attempt: QuizAttemptRow | undefined; now: number }) {
+  const s = quizLiveState(round, attempt, now)
+  const href = `/events/${eventId}/rounds/${round.id}/quiz`
+  const live = s.kind === 'open' || s.kind === 'running' || s.kind === 'timeup'
+  return (
+    <section className="relative overflow-hidden rounded-xl border border-violet-400/40 bg-gradient-to-br from-violet-600 to-indigo-700 p-5 text-white shadow-lg">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-widest uppercase">
+            {live && <span className="relative flex size-2"><span className="absolute inline-flex size-full animate-ping rounded-full bg-white/80" /><span className="relative inline-flex size-2 rounded-full bg-white" /></span>}
+            Quiz{live ? ' · live' : ''}
+          </p>
+          <h2 className="mt-1 text-xl font-semibold">{round.name}</h2>
+          <p className="mt-1 text-[13px] text-white/80" aria-live="polite">
+            {s.kind === 'upcoming' && `Opens in ${clock(s.msToOpen)}`}
+            {s.kind === 'open' && `${round.quiz_minutes ? `${round.quiz_minutes} minutes once you start` : 'Open now'}${s.msToClose !== null ? ` · closes in ${clock(s.msToClose)}` : ''}`}
+            {s.kind === 'running' && `${s.answered} answered · your timer is running`}
+            {s.kind === 'timeup' && `Time is up. ${s.answered} answers were saved. Submit to see your score.`}
+            {s.kind === 'done' && (s.score !== null ? `You scored ${s.score} of ${s.max} (${s.percent}%).` : 'Submitted. Your score will appear here.')}
+            {s.kind === 'missed' && 'This quiz has closed and you did not take it.'}
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          {s.kind === 'running' && (
+            <div className={cn('inline-flex items-center gap-2 rounded-lg bg-black/25 px-3 py-2 font-mono text-2xl font-semibold tabular-nums', s.urgent && 'animate-pulse bg-red-500/70')} aria-label="Time left in quiz">
+              <Timer className="size-5" /> {clock(s.msLeft)}
+            </div>
+          )}
+          {s.kind === 'done' && <Trophy className="size-8 text-amber-300" aria-hidden />}
+          {(s.kind === 'open' || s.kind === 'running' || s.kind === 'timeup') && (
+            <Button asChild variant="secondary">
+              <Link to={href}>{s.kind === 'open' ? 'Start quiz' : s.kind === 'running' ? 'Resume' : 'Submit'}</Link>
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
+  )
 }
 
 /** Entry: the live event I'm in, or a list when there are several (atlas STU-28W). */
@@ -57,6 +100,7 @@ export function LiveArena() {
   const rounds = useRounds(eventId)
   const reg = useMyRegistration(eventId)
   const announcements = useAnnouncements(eventId)
+  const attempts = useMyQuizAttempts(reg.data?.id)
   const now = useNow()
   const [day, setDay] = useState<string | null>(null)
 
@@ -73,6 +117,7 @@ export function LiveArena() {
   const activeDay = day ?? days.find((d) => d >= format(new Date(now), 'yyyy-MM-dd')) ?? days[0]
   const agenda = dated.filter((r) => format(new Date(r.starts_at!), 'yyyy-MM-dd') === activeDay)
   const list = [...(announcements.data ?? [])]
+  const quizzes = (rounds.data ?? []).filter((r) => r.type === 'quiz')
 
   return (
     <div className="grid gap-5">
@@ -92,6 +137,9 @@ export function LiveArena() {
           </div>
         )}
       </section>
+      {quizzes.map((q) => (
+        <LiveQuiz key={q.id} eventId={e.id} round={q} attempt={attempts.data?.find((a) => a.round_id === q.id)} now={now} />
+      ))}
       <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr_320px]">
         <section className="rounded-lg border bg-card">
           <div className="flex items-center justify-between gap-2 border-b p-4">
