@@ -6,7 +6,7 @@ import { Logo } from '@/components/Logo'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useEvent, useRounds } from '@/features/events/api'
-import { useQuiz, useSaveAnswer, useSubmitQuiz } from '@/features/events/quiz'
+import { useEnterQuiz, useQuiz, useReportExit, useSaveAnswer, useSubmitQuiz } from '@/features/events/quiz'
 import { useExamLock } from '@/features/quiz/examLock'
 import type { QuizPayload } from '@/lib/database.types'
 import { cn } from '@/lib/utils'
@@ -55,6 +55,8 @@ function QuizBody({ payload, roundId, eventId }: { payload: QuizPayload; roundId
   const { attempt, questions } = payload
   const save = useSaveAnswer(roundId)
   const submit = useSubmitQuiz(roundId)
+  const enterQuiz = useEnterQuiz(roundId)
+  const reportExit = useReportExit(roundId)
   const [answers, setAnswers] = useState<Record<string, number>>(attempt.answers)
   const [flagged, setFlagged] = useState<string[]>(attempt.flagged)
   const [index, setIndex] = useState(0)
@@ -64,6 +66,15 @@ function QuizBody({ payload, roundId, eventId }: { payload: QuizPayload; roundId
   const left = deadline ? Math.max(0, deadline - now) : null
   const autoSubmitted = useRef(false)
   const lock = useExamLock(!done)
+  const reported = useRef(0)
+  const { exits, max_exits: allowed } = attempt
+
+  useEffect(() => {
+    if (!done && lock.exits > reported.current) {
+      reported.current = lock.exits
+      reportExit.mutate(attempt.id)
+    }
+  }, [done, lock.exits, reportExit, attempt.id])
 
   useEffect(() => {
     if (done) return
@@ -83,8 +94,14 @@ function QuizBody({ payload, roundId, eventId }: { payload: QuizPayload; roundId
       <div className="mx-auto w-full max-w-xl p-8">
         <EmptyState
           icon={Timer}
-          title="Quiz submitted"
-          body={`You scored ${attempt.score} of ${attempt.max_score}. The organizers will use this when they publish round results.`}
+          title={attempt.ended_reason ? 'Quiz ended' : 'Quiz submitted'}
+          body={`${
+            attempt.ended_reason === 'left_fullscreen'
+              ? 'You left full screen more times than this quiz allows, so it was ended and submitted as it stood. It cannot be opened again. '
+              : attempt.ended_reason === 'reopened'
+                ? 'You left and came back to a quiz you had already started, so it was ended and submitted as it stood. It cannot be opened again. '
+                : ''
+          }You scored ${attempt.score} of ${attempt.max_score}. The organizers will use this when they publish round results.`}
           action={
             <Button asChild>
               <Link to={`/events/${eventId}/workspace`}>Back to workspace</Link>
@@ -104,9 +121,14 @@ function QuizBody({ payload, roundId, eventId }: { payload: QuizPayload; roundId
           <li>The quiz opens in full screen and stays that way until you submit.</li>
           <li>The Back button, reloading and leaving the page are blocked while it runs.</li>
           <li>{left === null ? 'There is no time limit.' : 'Your timer is already running and cannot be paused.'}</li>
-          <li>Leaving full screen or switching tabs is counted and shown on your screen, so keep this window in front.</li>
+          <li>
+            {allowed === 0
+              ? 'If you leave full screen, or close and reopen this quiz, it ends at once and is submitted as it stands. You cannot open it again.'
+              : `You may leave full screen ${allowed} ${allowed === 1 ? 'time' : 'times'} (used ${exits}). One more than that ends the quiz and you cannot open it again.`}
+          </li>
+          <li>Switching tabs is counted and shown on your screen, so keep this window in front.</li>
         </ul>
-        <Button size="lg" className="mx-auto" onClick={() => void lock.enter()}>
+        <Button size="lg" className="mx-auto" onClick={() => void lock.enter().then(() => enterQuiz.mutate(attempt.id))}>
           {Object.keys(answers).length > 0 ? 'Resume in full screen' : 'Start in full screen'}
         </Button>
       </div>
@@ -138,7 +160,7 @@ function QuizBody({ payload, roundId, eventId }: { payload: QuizPayload; roundId
         <div className="fixed inset-0 z-50 grid place-content-center gap-4 bg-background/95 p-8 text-center" role="alertdialog" aria-label="Return to full screen">
           <ShieldAlert className="mx-auto size-10 text-warning" aria-hidden />
           <h2 className="text-xl font-semibold">You left full screen</h2>
-          <p className="max-w-sm text-[14px] text-muted-foreground">Your timer is still running. Go back to full screen to keep answering. </p>
+          <p className="max-w-sm text-[14px] text-muted-foreground">Your timer is still running. Go back to full screen to keep answering. You have used {exits} of {allowed} allowed {allowed === 1 ? 'exit' : 'exits'}; leaving again ends the quiz. </p>
           <Button className="mx-auto" onClick={() => void lock.returnToFullscreen()}>
             Return to full screen
           </Button>

@@ -116,6 +116,7 @@ export type Round = {
   rubric: RubricCriterion[]
   quiz_minutes: number | null
   quiz_pick: number | null
+  quiz_max_exits: number
   ai_guidance: string | null
   position: number
   created_at: string
@@ -383,6 +384,8 @@ export type Database = {
       quiz_start: Fn<{ p_round: string }, QuizPayload>
       quiz_save: Fn<{ p_attempt: string; p_question: string; p_choice: number | null; p_flag?: boolean }, undefined>
       quiz_submit: Fn<{ p_attempt: string }, QuizPayload>
+      quiz_enter: Fn<{ p_attempt: string }, QuizPayload>
+      quiz_violation: Fn<{ p_attempt: string }, QuizPayload>
       event_leaderboard: Fn<{ p_event: string }, LeaderboardRow[]>
       save_project_version: Fn<{ p_project: string; p_label: string }, ProjectVersion>
       restore_project_version: Fn<{ p_version: string }, ProjectVersion>
@@ -668,8 +671,8 @@ export type CircleVote = { post_id: string; user_id: string }
 
 export type QuizQuestionRow = { id: string; round_id: string; position: number; prompt: string; options: string[]; correct_index: number; marks: number }
 export type QuizQuestion = { id: string; position: number; prompt: string; options: string[]; marks: number }
-export type QuizAttemptRow = { id: string; round_id: string; registration_id: string; started_at: string; deadline: string | null; answers: Record<string, number>; flagged: string[]; submitted_at: string | null; score: number | null; max_score: number | null }
-export type QuizPayload = { attempt: Omit<QuizAttemptRow, 'registration_id'>; questions: QuizQuestion[] }
+export type QuizAttemptRow = { id: string; round_id: string; registration_id: string; started_at: string; deadline: string | null; answers: Record<string, number>; flagged: string[]; submitted_at: string | null; score: number | null; max_score: number | null; entered_at: string | null; exits: number; ended_reason: string | null }
+export type QuizPayload = { attempt: Omit<QuizAttemptRow, 'registration_id' | 'entered_at'> & { max_exits: number }; questions: QuizQuestion[] }
 
 export type OpportunityKind = 'internship' | 'job' | 'research' | 'fellowship'
 export type ApplicationStatus = 'applied' | 'shortlisted' | 'interview' | 'offered' | 'not_selected' | 'withdrawn'

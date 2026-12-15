@@ -42,3 +42,19 @@ export function useSubmitQuiz(roundId: string) {
     onError: (e: Error) => toast.error(e.message),
   })
 }
+
+/** Press Start (first time is free; opening a started attempt again counts as leaving) and report exits from full screen. */
+function useLockCall(roundId: string, fn: 'quiz_enter' | 'quiz_violation') {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (attempt: string) => {
+      const { data, error } = await supabase.rpc(fn, { p_attempt: attempt })
+      if (error) throw error
+      return data
+    },
+    onSuccess: (data) => qc.setQueryData(['quiz', roundId], data),
+    onError: (e: Error) => toast.error(e.message),
+  })
+}
+export const useEnterQuiz = (roundId: string) => useLockCall(roundId, 'quiz_enter')
+export const useReportExit = (roundId: string) => useLockCall(roundId, 'quiz_violation')

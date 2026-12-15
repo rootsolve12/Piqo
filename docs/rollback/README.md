@@ -109,3 +109,7 @@ Attempts already started keep their drawn questions until the old functions repl
 ## 20261215000043_ai_grading
 
 `drop function public.ai_grading_input(uuid), public.save_ai_evaluation(uuid, jsonb, text); alter table public.scores drop column ai_assisted; alter table public.score_drafts drop column ai_assisted; alter table public.rounds drop column ai_guidance; alter table public.events drop column ai_grading;`
+
+## 20261215000044_quiz_lockdown
+
+`drop function public.quiz_violation(uuid), public.quiz_enter(uuid), public.quiz_count_exit(uuid, text);` restore `quiz_payload` from migration 42, then `alter table public.quiz_attempts drop column entered_at, drop column exits, drop column ended_reason; alter table public.rounds drop column quiz_max_exits;`.

@@ -81,6 +81,7 @@ export function QuizPanel({ round }: { round: Round }) {
   const setOutcomes = useSetOutcomes(round.id)
   const [minutes, setMins] = useState(round.quiz_minutes?.toString() ?? '')
   const [pick, setPick] = useState(round.quiz_pick?.toString() ?? '')
+  const [maxExits, setMaxExits] = useState(String(round.quiz_max_exits))
   const [editing, setEditing] = useState<{ draft: QuestionDraft; position: number } | null>(null)
   const [advance, setAdvance] = useState(round.cutoff?.toString() ?? '')
 
@@ -100,10 +101,14 @@ export function QuizPanel({ round }: { round: Round }) {
               <NumberInput id="pick" min={1} max={200} className="w-28" value={pick} onChange={(e) => setPick(e.target.value)} placeholder="All" />
             </div>
             <div className="grid gap-1">
+              <Label htmlFor="exits">Allowed exits</Label>
+              <NumberInput id="exits" min={0} max={10} className="w-24" value={maxExits} onChange={(e) => setMaxExits(e.target.value)} />
+            </div>
+            <div className="grid gap-1">
               <Label htmlFor="mins">Time limit (minutes)</Label>
               <NumberInput id="mins" min={1} max={600} className="w-28" value={minutes} onChange={(e) => setMins(e.target.value)} placeholder="Round window" />
             </div>
-            <Button variant="secondary" disabled={setMinutes.isPending} onClick={() => setMinutes.mutate({ minutes: minutes ? Number(minutes) : null, pick: pick ? Number(pick) : null })}>
+            <Button variant="secondary" disabled={setMinutes.isPending} onClick={() => setMinutes.mutate({ minutes: minutes ? Number(minutes) : null, pick: pick ? Number(pick) : null, maxExits: Math.min(10, Number(maxExits) || 0) })}>
               Save
             </Button>
             <Button onClick={() => setEditing({ draft: BLANK, position: (list.at(-1)?.position ?? 0) + 1 })}>
@@ -111,6 +116,11 @@ export function QuizPanel({ round }: { round: Round }) {
             </Button>
           </div>
         </div>
+        <p className="text-[13px] text-muted-foreground">
+          {Number(maxExits) === 0
+            ? 'Students who leave full screen, or close and reopen the quiz, are ended at once and cannot return.'
+            : `Students may leave full screen ${Number(maxExits)} ${Number(maxExits) === 1 ? 'time' : 'times'}; the next exit ends their quiz for good.`}
+        </p>
         {Number(pick) > 0 && (
           <p className="text-[13px] text-muted-foreground">
             {Number(pick) > list.length
@@ -154,6 +164,7 @@ export function QuizPanel({ round }: { round: Round }) {
           columns={[
             { key: 'who', header: 'Entrant', cell: (a) => names.get(a.registration_id) ?? 'Participant' },
             { key: 'score', header: 'Score', cell: (a) => `${a.score ?? 0} / ${a.max_score ?? 0}` },
+            { key: 'exits', header: 'Left full screen', cell: (a) => `${a.exits}${a.ended_reason ? (a.ended_reason === 'reopened' ? ' · ended (reopened)' : ' · ended') : ''}` },
           ]}
         />
         {done.length > 0 && (
