@@ -126,7 +126,12 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 
-internal fun friendly(e: Throwable) = (e as? ApiException)?.message ?: "Something went wrong. Try again."
+internal fun friendly(e: Throwable): String {
+    val m = (e as? ApiException)?.message ?: return "Something went wrong. Try again."
+    // Row-level security says no when the round is closed or not open yet; say that in plain words.
+    if (m.contains("row-level security", ignoreCase = true)) return "This round is not open for changes right now. It may have closed or not started yet."
+    return m
+}
 
 internal fun feeText(e: EventSummary): String {
     val fee = e.feeAmount ?: 0.0
@@ -424,6 +429,21 @@ private fun RoundCard(api: OrinApi, registrationId: String, round: RoundSummary,
             Text("${round.name} · ${label(round.type)}", style = MaterialTheme.typography.titleMedium)
             Text("Due ${whenText(round.endsAt)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             round.instructions?.let { Text(it, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp)) }
+            val now = OffsetDateTime.now()
+            val opens = round.startsAt?.let { runCatching { OffsetDateTime.parse(it) }.getOrNull() }
+            val closes = round.endsAt?.let { runCatching { OffsetDateTime.parse(it) }.getOrNull() }
+            val notOpen = opens != null && opens.isAfter(now)
+            val closed = closes != null && !closes.isAfter(now)
+            if (round.type != "quiz" && round.type != "coding" && (notOpen || closed)) {
+                Text(
+                    if (closed) "This round has closed, so submissions can no longer be changed." else "This round opens ${whenText(round.startsAt)}.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 10.dp),
+                )
+                existing?.content?.takeIf { it.isNotBlank() }?.let { Text("Your submission: $it", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 6.dp)) }
+                existing?.links?.forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+                existing?.files?.forEach { f -> Text("Attached: ${f.name}", style = MaterialTheme.typography.bodySmall) }
+                return@Column
+            }
             if (round.type == "quiz") {
                 Button(onClick = { onQuiz(round.id, round.name) }, modifier = Modifier.padding(top = 12.dp)) { Text("Open quiz round") }
                 return@Column

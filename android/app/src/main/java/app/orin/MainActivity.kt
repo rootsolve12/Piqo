@@ -34,6 +34,7 @@ import app.orin.ui.GateScreen
 import app.orin.ui.OnboardingScreen
 import app.orin.ui.ProfileEditScreen
 import app.orin.ui.WelcomeScreen
+import app.orin.ui.CodingScreen
 import app.orin.ui.QuizScreen
 import app.orin.ui.ReviewQueueScreen
 import app.orin.ui.ReviewScreen
