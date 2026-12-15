@@ -39,7 +39,7 @@ data class OrgPerson(val userId: String, val name: String, val note: String?)
 @Serializable private data class ScoreRaw(@SerialName("submission_id") val submissionId: String, val total: Double = 0.0)
 @Serializable private data class OutcomeRaw(@SerialName("registration_id") val registrationId: String, val outcome: String)
 
-data class RoundEntry(val registrationId: String, val name: String, val content: String?, val score: Double?, val outcome: String)
+data class RoundEntry(val registrationId: String, val name: String, val content: String?, val score: Double?, val outcome: String, val submissionId: String = "")
 
 @Serializable
 data class CertRow(
@@ -187,9 +187,12 @@ class StaffApi(private val api: OrinApi) {
         return subs.map { s ->
             val name = regs[s.registrationId]?.userId?.let { people[it]?.fullName } ?: "Participant"
             val total = scores[s.id]?.map { it.total }?.average()?.takeIf { !it.isNaN() }
-            RoundEntry(s.registrationId, name.ifBlank { "Participant" }, s.content, total, outcomes[s.registrationId] ?: "pending")
+            RoundEntry(s.registrationId, name.ifBlank { "Participant" }, s.content, total, outcomes[s.registrationId] ?: "pending", s.id)
         }.sortedByDescending { it.score ?: -1.0 }
     }
+
+    /** Asks the free AI checker to mark one entry. The organizer's AI setting decides whether it is allowed and what happens to the result. */
+    suspend fun aiEvaluate(submissionId: String): String = api.aiEvaluate(submissionId)
 
     /** Publishes a round: the advance list goes through, and everyone else still in the event is marked out, including people who never took part. */
     suspend fun publishResults(roundId: String, advanced: List<String>) {

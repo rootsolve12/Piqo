@@ -370,6 +370,24 @@ private fun RoundScreen(staff: StaffApi, round: RoundSummary, onBack: () -> Unit
                 list == null -> if (entries.error != null) Text(entries.error, color = MaterialTheme.colorScheme.error) else SkeletonList(2, 84.dp)
                 list.isEmpty() -> Text("No submissions in this round yet.", color = mutedColor())
                 else -> {
+                    val unscored = list.filter { it.score == null && it.submissionId.isNotBlank() }
+                    var aiNote by remember { mutableStateOf<String?>(null) }
+                    OutlinedButton(
+                        enabled = !run.busy && unscored.isNotEmpty(),
+                        onClick = {
+                            run.run(after = entries.reload) {
+                                var done = 0
+                                var failure: String? = null
+                                for (e in unscored) {
+                                    try { staff.aiEvaluate(e.submissionId); done++ } catch (x: Exception) { failure = friendly(x); break }
+                                }
+                                aiNote = "AI checked $done of ${unscored.size}." + (failure?.let { " $it" } ?: "")
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(if (unscored.isEmpty()) "Every entry has a score" else "Evaluate ${unscored.size} with AI") }
+                    aiNote?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = mutedColor()) }
+                    Text("Automatic evaluation follows the criteria you set and works only when the organizer has allowed AI checking for this event.", style = MaterialTheme.typography.bodySmall, color = mutedColor())
                     var topN by remember { mutableStateOf("3") }
                     var passMark by remember { mutableStateOf("") }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {

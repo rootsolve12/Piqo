@@ -10,6 +10,7 @@ import { Input, Label, NumberInput, Select, Textarea } from '@/components/ui/inp
 import { Skeleton } from '@/components/ui/skeleton'
 import { ConfirmButton } from '@/components/ConfirmButton'
 import { CodingPanel } from './CodingPanel'
+import { RoundAiBar } from './RoundAiBar'
 import { RoundControls } from './RoundControls'
 import { QuizPanel } from './QuizPanel'
 import { useOutcomesForEvent } from './useOutcomesForEvent'
@@ -178,6 +179,7 @@ function RoundReview({ round, earlierRounds }: { round: Round; earlierRounds: st
         {ROUND_TYPE_LABEL[round.type]} · scored out of {rubricMax(rubric)} across {rubric.length} criteria
         {round.cutoff ? ` · top ${round.cutoff} advance` : ''}. Ranked by average score.
       </p>
+      <RoundAiBar round={round} pending={(rows ?? []).filter((r) => r.submission && r.judges === 0).map((r) => r.submission!.id)} />
       <div className="flex flex-wrap items-end gap-3">
         <div className="grid gap-1">
           <Label htmlFor="pass-mark">Pass mark (average score)</Label>
