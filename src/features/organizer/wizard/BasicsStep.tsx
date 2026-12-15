@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { useColleges } from '@/features/events/api'
 import { z } from 'zod'
 import { Button } from '@/components/ui/button'
-import { Input, Select, Textarea } from '@/components/ui/input'
+import { Input, Select, Textarea, NumberInput } from '@/components/ui/input'
 import { EVENT_CATEGORIES } from '@/features/events/categories'
 import { useDepartments } from '@/features/profile/api'
 import { MODE_LABEL } from '@/features/events/registration'
@@ -267,15 +267,14 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
 
       <div className="grid gap-4 sm:grid-cols-3">
         <Field id="team_min" label="Min team size" error={errors.team_min}>
-          <Input id="team_min" type="number" min={1} value={v.team_min} onChange={(e) => set('team_min', Number(e.target.value))} />
+          <NumberInput id="team_min" min={1} value={v.team_min} onChange={(e) => set('team_min', Number(e.target.value))} />
         </Field>
         <Field id="team_max" label="Max team size" hint="1 means individual." error={errors.team_max}>
-          <Input id="team_max" type="number" min={1} value={v.team_max} onChange={(e) => set('team_max', Number(e.target.value))} />
+          <NumberInput id="team_max" min={1} value={v.team_max} onChange={(e) => set('team_max', Number(e.target.value))} />
         </Field>
         <Field id="capacity" label="Capacity (people)" hint="Empty for no limit. Extra people are waitlisted." error={errors.capacity}>
-          <Input
+          <NumberInput
             id="capacity"
-            type="number"
             min={1}
             value={v.capacity ?? ''}
             onChange={(e) => set('capacity', e.target.value ? Number(e.target.value) : null)}
@@ -296,9 +295,8 @@ export function BasicsStep({ event, onSaved }: { event?: OrinEvent; onSaved: (e:
         </Field>
         {v.fee_amount !== null && (
           <Field id="fee_amount" label="Fee per person (₹)" error={errors.fee_amount}>
-            <Input
+            <NumberInput
               id="fee_amount"
-              type="number"
               min={1}
               step="1"
               value={v.fee_amount}

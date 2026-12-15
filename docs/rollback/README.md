@@ -91,3 +91,11 @@ drop table if exists public.nps_prompt_state;
 drop table if exists public.nps_responses;
 ```
 This deletes every survey answer and comment. Take a backup first.
+
+## 41 creator reads own event
+```sql
+drop policy events_read on public.events;
+create policy events_read on public.events for select to anon, authenticated
+  using (public.can_view_event(id));
+```
+Rolling this back brings back the error on creating an event ("new row violates row-level security policy for table events").

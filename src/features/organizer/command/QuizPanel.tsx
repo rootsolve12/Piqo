@@ -5,7 +5,7 @@ import { EmptyState } from '@/components/EmptyState'
 import { ResponsiveTable } from '@/components/ResponsiveTable'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { Input, Label, Textarea } from '@/components/ui/input'
+import { Input, Label, Textarea, NumberInput } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { Round } from '@/lib/database.types'
 import { useEventRegistrations, useSetOutcomes } from '../api'
@@ -60,7 +60,7 @@ function QuestionDialog({ roundId, initial, position, onClose }: { roundId: stri
           </div>
           <div className="flex items-center gap-2">
             <Label htmlFor="qm">Marks</Label>
-            <Input id="qm" type="number" min={1} max={100} className="w-24" value={d.marks} onChange={(e) => setD({ ...d, marks: Math.max(1, Math.min(100, Number(e.target.value) || 1)) })} />
+            <NumberInput id="qm" min={1} max={100} className="w-24" value={d.marks} onChange={(e) => setD({ ...d, marks: Math.max(1, Math.min(100, Number(e.target.value) || 1)) })} />
           </div>
           <Button type="submit" disabled={!valid || save.isPending}>
             Save question
@@ -96,7 +96,7 @@ export function QuizPanel({ round }: { round: Round }) {
           <div className="flex items-end gap-2">
             <div className="grid gap-1">
               <Label htmlFor="mins">Time limit (minutes)</Label>
-              <Input id="mins" type="number" min={1} max={600} className="w-28" value={minutes} onChange={(e) => setMins(e.target.value)} placeholder="Round window" />
+              <NumberInput id="mins" min={1} max={600} className="w-28" value={minutes} onChange={(e) => setMins(e.target.value)} placeholder="Round window" />
             </div>
             <Button variant="secondary" disabled={setMinutes.isPending} onClick={() => setMinutes.mutate(minutes ? Number(minutes) : null)}>
               Save
@@ -147,7 +147,7 @@ export function QuizPanel({ round }: { round: Round }) {
         {done.length > 0 && (
           <div className="flex flex-wrap items-center justify-end gap-3">
             <Label htmlFor="adv">Advance the top</Label>
-            <Input id="adv" type="number" min={0} className="w-20" value={advance} onChange={(e) => setAdvance(e.target.value)} />
+            <NumberInput id="adv" min={0} className="w-20" value={advance} onChange={(e) => setAdvance(e.target.value)} />
             <ConfirmButton
               className="bg-primary text-primary-foreground hover:bg-primary-hover"
               disabled={setOutcomes.isPending || n === 0}

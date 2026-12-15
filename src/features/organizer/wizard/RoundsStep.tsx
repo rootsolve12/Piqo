@@ -4,7 +4,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { ChevronDown, ChevronUp, GripVertical, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { FieldError, Input, Select, Textarea } from '@/components/ui/input'
+import { FieldError, Input, Select, Textarea, NumberInput } from '@/components/ui/input'
 import { ROUND_TYPE_LABEL } from '@/features/events/rounds'
 import type { Round, RoundType, RubricCriterion } from '@/lib/database.types'
 import { fromLocalInput, toLocalInput } from '@/lib/datetime'
@@ -141,9 +141,8 @@ function RoundCard({
             <Textarea id={id('instructions')} rows={4} value={draft.instructions} onChange={(e) => onChange({ instructions: e.target.value })} />
           </Field>
           <Field id={id('cutoff')} label="How many advance? (optional)" hint="Leave empty if you’ll decide later.">
-            <Input
+            <NumberInput
               id={id('cutoff')}
-              type="number"
               min={1}
               className="max-w-40"
               value={draft.cutoff ?? ''}
@@ -170,9 +169,8 @@ function RoundCard({
                 renderItem={(c, update, i) => (
                   <div className="grid grid-cols-[1fr_6rem] gap-2">
                     <Input aria-label={`Criterion ${i + 1} name`} value={c.name} onChange={(e) => update({ name: e.target.value })} />
-                    <Input
+                    <NumberInput
                       aria-label={`Criterion ${i + 1} maximum points`}
-                      type="number"
                       min={1}
                       value={c.max}
                       onChange={(e) => update({ max: Number(e.target.value) || 1 })}

@@ -8,6 +8,23 @@ export function Input({ className, ...props }: ComponentProps<'input'>) {
   return <input className={cn(field, 'h-10', className)} {...props} />
 }
 
+/** A plain typing box for whole numbers: no up and down arrows, no scrolling to change it, digits only. */
+export function NumberInput({ onChange, ...props }: Omit<ComponentProps<'input'>, 'type'>) {
+  return (
+    <Input
+      {...props}
+      type="text"
+      inputMode="numeric"
+      pattern="[0-9]*"
+      autoComplete="off"
+      onChange={(e) => {
+        e.target.value = e.target.value.replace(/\D/g, '')
+        onChange?.(e)
+      }}
+    />
+  )
+}
+
 export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
   return <textarea className={cn(field, 'min-h-24 py-2', className)} {...props} />
 }
