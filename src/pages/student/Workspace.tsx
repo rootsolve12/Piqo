@@ -1,5 +1,5 @@
 import { ArrowLeft, Megaphone, QrCode, Ticket } from 'lucide-react'
-import { QRCodeSVG } from 'qrcode.react'
+import { EntryPass } from '@/features/events/EntryPass'
 import { Link, useParams } from 'react-router'
 import { useAuth } from '@/auth/useAuth'
 import { EmptyState } from '@/components/EmptyState'
@@ -151,11 +151,8 @@ export function Workspace() {
               <h2 className="flex items-center gap-2 font-semibold">
                 <QrCode className="size-4" aria-hidden /> Check-in pass
               </h2>
-              <div className="rounded-lg bg-surface p-3">
-                <QRCodeSVG value={`orin:checkin:${reg.id}`} size={168} level="M" aria-label="Check-in QR code" />
-              </div>
+              <EntryPass registrationId={reg.id} />
               <p className="text-sm font-medium">{profile?.full_name}</p>
-              <p className="font-mono text-[10px] break-all text-muted-foreground">{reg.id}</p>
               <p className="text-xs text-muted-foreground">
                 {reg.checked_in_at ? `Checked in ${formatDateTime(reg.checked_in_at)}` : 'Show this at the venue to check in.'}
               </p>

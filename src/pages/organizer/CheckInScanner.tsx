@@ -62,13 +62,23 @@ export function CheckInScanner() {
     let cancelled = false
     void (async () => {
       try {
+        if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('Camera needs a secure page', 'SecurityError')
+        // Ask for the camera ourselves first so the browser shows its permission prompt and we get a precise error.
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } } })
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop())
+          return
+        }
         const { BrowserQRCodeReader } = await import('@zxing/browser')
         const reader = new BrowserQRCodeReader()
-        const controls = await reader.decodeFromVideoDevice(undefined, videoRef.current!, (res) => {
+        const controls = await reader.decodeFromStream(stream, videoRef.current!, (res) => {
           if (res) void handle(res.getText())
         })
-        if (cancelled) controls.stop()
-        else stop = () => controls.stop()
+        stop = () => {
+          controls.stop()
+          stream.getTracks().forEach((t) => t.stop())
+        }
+        if (cancelled) stop()
       } catch (e) {
         setScanning(false)
         setResult({ tone: 'error', title: 'Couldn’t open the camera', detail: cameraProblem(e) })

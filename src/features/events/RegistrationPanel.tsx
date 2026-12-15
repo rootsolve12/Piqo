@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { formatDateTime } from '@/lib/dates'
 import type { OrinEvent, RegistrationStatus } from '@/lib/database.types'
 import { useMyRegistration, useWithdraw } from './api'
+import { EntryPass } from './EntryPass'
 import { NextStepCard } from './NextStepCard'
 import { TeamCode } from './TeamCode'
 import { closingNote, registrationWindow } from './registration'
@@ -47,6 +48,7 @@ export function RegistrationPanel({ event }: { event: OrinEvent }) {
           <s.icon className="mt-0.5 size-4 shrink-0" aria-hidden /> {s.text}
         </p>
         {reg.team_id && <TeamCode teamId={reg.team_id} />}
+        {reg.status === 'approved' && event.mode !== 'online' && <EntryPass registrationId={reg.id} size={140} />}
         {reg.status === 'approved' || reg.status === 'pending' ? (
           <NextStepCard event={event} reg={reg} />
         ) : null}

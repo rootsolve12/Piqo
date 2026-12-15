@@ -1,5 +1,5 @@
 import { CheckCircle2, Megaphone, Radio, Timer, Trophy } from 'lucide-react'
-import { QRCodeSVG } from 'qrcode.react'
+import { EntryPass } from '@/features/events/EntryPass'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { EmptyState } from '@/components/EmptyState'
@@ -185,9 +185,7 @@ export function LiveArena() {
           )}
         </section>
         <aside className="flex flex-col items-center gap-3 self-start rounded-lg border bg-card p-5 text-center">
-          <div className="rounded-lg bg-surface p-3">
-            <QRCodeSVG value={`orin:checkin:${reg.data.id}`} size={168} level="M" aria-label="Check-in QR code" />
-          </div>
+          <EntryPass registrationId={reg.data.id} />
           {reg.data.checked_in_at ? (
             <p className="inline-flex items-center gap-1.5 text-[13px] font-medium text-success">
               <CheckCircle2 className="size-4" /> Checked in {format(new Date(reg.data.checked_in_at), 'HH:mm')}
